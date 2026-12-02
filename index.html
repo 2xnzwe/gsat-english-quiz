@@ -181,15 +181,64 @@
       font-size: 0.85rem;
     }
 
+    textarea,
+    input[type="number"] {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+    }
+
     textarea {
       width: 100%;
       min-height: 82px;
       padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-family: inherit;
       font-size: 0.95rem;
       resize: vertical;
+    }
+
+    .tool-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .timer-display.urgent {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: #fecaca;
+    }
+
+    .importer-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .importer-panel.open {
+      display: block;
     }
 
     .controls-row {
@@ -537,6 +586,13 @@
       font-size: 0.9rem;
       margin-top: 10px;
     }
+
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
   </style>
 </head>
 <body>
@@ -554,7 +610,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新、考卷並列切換與每日重置機制。</p>
+      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新、考卷並列切換、自動暫存、計時器、題庫匯入與快捷鍵。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -562,6 +618,39 @@
         <button id="copyUrlBtn" type="button">複製分享網址</button>
       </div>
       <div id="copyStatus" class="muted" style="margin-top:6px;"></div>
+
+      <div class="tool-bar" aria-label="練習計時器與工具">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong>練習計時器</strong>
+          <span id="timerDisplay" class="timer-display">30:00</span>
+          <button id="timerToggleBtn" type="button" class="small">開始</button>
+          <button id="timerResetBtn" type="button" class="small secondary">重設</button>
+          <label class="muted">
+            分鐘：
+            <input id="timerMinutesInput" type="number" min="1" max="180" value="30" style="width:68px;" />
+          </label>
+          <button id="preset15Btn" type="button" class="small secondary">15分</button>
+          <button id="preset30Btn" type="button" class="small secondary">30分</button>
+          <button id="preset50Btn" type="button" class="small secondary">50分</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button id="toggleImporterBtn" type="button" class="small secondary">匯入題庫</button>
+          <button id="clearSavedProgressBtn" type="button" class="small secondary">清除本機暫存</button>
+        </div>
+      </div>
+      <div id="timerStatus" class="muted" style="margin-top:6px;"></div>
+
+      <div id="importerPanel" class="importer-panel">
+        <strong>供提供者匯入題庫（JSON 格式）</strong>
+        <p class="muted" style="margin-top:4px;">可貼上包含 <code>vocabQuestions</code>、<code>clozeSets</code> 或 <code>part3Sets</code> 的 JSON 資料並套用至本機題庫。</p>
+        <div class="controls-row" style="margin-bottom:8px;">
+          <button id="fillSampleJsonBtn" type="button" class="small secondary">填入匯入範例</button>
+          <button id="applyImportedBankBtn" type="button" class="small">套用匯入題庫</button>
+          <button id="restoreDefaultBankBtn" type="button" class="small secondary">還原預設題庫</button>
+        </div>
+        <textarea id="bankJsonInput" placeholder='{"vocabQuestions":[...],"clozeSets":[...],"part3Sets":[...]}'></textarea>
+        <div id="importerStatus" class="muted" style="margin-top:6px;"></div>
+      </div>
 
       <h3>今日新單字設定（主要套用於第一部分詞彙題）</h3>
       <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
@@ -593,15 +682,15 @@
         <div class="controls-row">
           <button id="updatePart1Btn" type="button">更新第一部分</button>
           <button id="updatePart2Btn" class="secondary" type="button">更新第二部分</button>
-          <button id="updatePart3Btn" class="secondary" type="button">更新第三部分</button>
+          <button id="updatePart3Btn" type="button" class="secondary">更新第三部分</button>
           <button id="updateAllBtn" type="button">更新全部</button>
-          <button id="noNewVocabBtn" class="secondary" type="button">清除新單字並更新第一部分</button>
+          <button id="noNewVocabBtn" type="button" class="secondary">清除新單字並更新第一部分</button>
         </div>
         <div id="vocabStatus" class="muted" style="margin-top:8px;"></div>
       </div>
 
       <div class="notice">
-        提醒：誤按更新後，可在各部分下方的「已刷出考卷並列」列點回先前考卷繼續作答，切回舊考卷不會扣除額度。額度與作答皆保存在本機瀏覽器中，不傳送至外部伺服器。
+        提醒：誤按更新後，可在各部分下方的「已刷出考卷並列」列點回先前考卷繼續作答，切回舊考卷不會扣除額度。額度、作答進度與匯入題庫皆自動暫存在本機瀏覽器中，不傳送至外部伺服器。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code> 選選項；第三部分按 <code>A–J</code> 填入目前空格；按 <code>R</code> 清空目前區塊作答。
       </div>
     </section>
 
@@ -629,12 +718,12 @@
 
     <section id="part3" class="card">
       <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
-      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；先點擊文章中的空格（如 <code>(21)</code>），再點擊浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
+      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；先點擊文章中的空格（如 <code>(21)</code>），再點擊浮動字彙視窗的英文單字（或按鍵盤 <code>A–J</code>）即可填入；再次點擊已填空格可清除。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart3Btn" type="button">批改第三部分</button>
-        <button id="clearPart3Btn" class="secondary" type="button">清空本份作答</button>
+        <button id="clearPart3Btn" type="button" class="secondary">清空本份作答</button>
         <span id="part3Score" class="muted"></span>
       </div>
     </section>
@@ -655,6 +744,8 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v2";
+    const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
 
     const WORD_GLOSSARY = {
@@ -680,7 +771,7 @@
       spontaneous: { zh: "自發的；非刻意的", usage: "" }
     };
 
-    const QUESTION_BANK = [
+    const DEFAULT_QUESTION_BANK = [
       {
         id: "v1",
         prompt: "After ignoring the early warning signs, the team had to face the serious ______ of their delay.",
@@ -753,7 +844,7 @@
       }
     ];
 
-    const CLOZE_POOL = [
+    const DEFAULT_CLOZE_POOL = [
       {
         title: "克漏字組合 A",
         passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
@@ -800,7 +891,7 @@
       }
     ];
 
-    const PART3_POOL = [
+    const DEFAULT_PART3_POOL = [
       {
         title: "文意選填篇目 1：社區圖書館轉型",
         words: [
@@ -911,6 +1002,34 @@
       }
     ];
 
+    let questionBank = [...DEFAULT_QUESTION_BANK];
+    let clozePool = [...DEFAULT_CLOZE_POOL];
+    let part3Pool = [...DEFAULT_PART3_POOL];
+
+    function loadCustomBankIfAny() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_BANK_STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        let applied = false;
+        if (Array.isArray(data.vocabQuestions) && data.vocabQuestions.length > 0) {
+          questionBank = data.vocabQuestions;
+          applied = true;
+        }
+        if (Array.isArray(data.clozeSets) && data.clozeSets.length > 0) {
+          clozePool = data.clozeSets;
+          applied = true;
+        }
+        if (Array.isArray(data.part3Sets) && data.part3Sets.length > 0) {
+          part3Pool = data.part3Sets;
+          applied = true;
+        }
+        return applied;
+      } catch (err) {
+        return false;
+      }
+    }
+
     function getCurrentGmt8CycleKey(nowMs = Date.now()) {
       const shiftedMs = nowMs + GMT8_OFFSET_MS - FOUR_HOURS_MS;
       const cycleDayIndex = Math.floor(shiftedMs / ONE_DAY_MS);
@@ -995,9 +1114,9 @@
     }
 
     function buildPart1Sheet(sheetNumber, offset, customVocab) {
-      const list = QUESTION_BANK.map((q, idx) => {
-        const rotatedIdx = (idx + offset) % QUESTION_BANK.length;
-        return QUESTION_BANK[rotatedIdx];
+      const list = questionBank.map((q, idx) => {
+        const rotatedIdx = (idx + offset) % questionBank.length;
+        return questionBank[rotatedIdx];
       });
 
       if (customVocab && customVocab.length > 0) {
@@ -1033,8 +1152,8 @@
     }
 
     function buildPart2Sheet(sheetNumber, p2Index) {
-      const firstSet = CLOZE_POOL[p2Index % CLOZE_POOL.length];
-      const secondSet = CLOZE_POOL[(p2Index + 1) % CLOZE_POOL.length];
+      const firstSet = clozePool[p2Index % clozePool.length];
+      const secondSet = clozePool[(p2Index + 1) % clozePool.length];
       return {
         sheetNumber,
         p2Index,
@@ -1061,7 +1180,7 @@
     }
 
     function buildPart3Sheet(sheetNumber, p3Index) {
-      const poolItem = PART3_POOL[p3Index % PART3_POOL.length];
+      const poolItem = part3Pool[p3Index % part3Pool.length];
       return {
         sheetNumber,
         p3Index,
@@ -1073,20 +1192,81 @@
       };
     }
 
-    let state = {
-      p1Offset: 0,
-      p2Index: 0,
-      p3Index: 1,
-      customVocab: [],
-      isVip: loadVipState(),
-      quota: loadQuotaState(),
-      part1Sheets: [buildPart1Sheet(1, 0, [])],
-      activePart1SheetIdx: 0,
-      part2Sheets: [buildPart2Sheet(1, 0)],
-      activePart2SheetIdx: 0,
-      part3Sheets: [buildPart3Sheet(1, 1)],
-      activePart3SheetIdx: 0
-    };
+    function createInitialState() {
+      return {
+        p1Offset: 0,
+        p2Index: 0,
+        p3Index: 1 % part3Pool.length,
+        customVocab: [],
+        isVip: loadVipState(),
+        quota: loadQuotaState(),
+        part1Sheets: [buildPart1Sheet(1, 0, [])],
+        activePart1SheetIdx: 0,
+        part2Sheets: [buildPart2Sheet(1, 0)],
+        activePart2SheetIdx: 0,
+        part3Sheets: [buildPart3Sheet(1, 1 % part3Pool.length)],
+        activePart3SheetIdx: 0,
+        timerSeconds: 30 * 60,
+        timerRunning: false
+      };
+    }
+
+    function persistProgress() {
+      const cycle = getCurrentGmt8CycleKey();
+      try {
+        const payload = {
+          cycleId: cycle.cycleId,
+          p1Offset: state.p1Offset,
+          p2Index: state.p2Index,
+          p3Index: state.p3Index,
+          customVocab: state.customVocab,
+          part1Sheets: state.part1Sheets,
+          activePart1SheetIdx: state.activePart1SheetIdx,
+          part2Sheets: state.part2Sheets,
+          activePart2SheetIdx: state.activePart2SheetIdx,
+          part3Sheets: state.part3Sheets,
+          activePart3SheetIdx: state.activePart3SheetIdx,
+          timerSeconds: state.timerSeconds
+        };
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadProgressIfSameCycle() {
+      const cycle = getCurrentGmt8CycleKey();
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (saved.cycleId !== cycle.cycleId) return false;
+        if (!Array.isArray(saved.part1Sheets) || saved.part1Sheets.length === 0) return false;
+        if (!Array.isArray(saved.part2Sheets) || saved.part2Sheets.length === 0) return false;
+        if (!Array.isArray(saved.part3Sheets) || saved.part3Sheets.length === 0) return false;
+
+        state.p1Offset = Number(saved.p1Offset) || 0;
+        state.p2Index = Number(saved.p2Index) || 0;
+        state.p3Index = Number(saved.p3Index) || 0;
+        state.customVocab = Array.isArray(saved.customVocab) ? saved.customVocab : [];
+        state.part1Sheets = saved.part1Sheets;
+        state.activePart1SheetIdx = Math.min(Number(saved.activePart1SheetIdx) || 0, state.part1Sheets.length - 1);
+        state.part2Sheets = saved.part2Sheets;
+        state.activePart2SheetIdx = Math.min(Number(saved.activePart2SheetIdx) || 0, state.part2Sheets.length - 1);
+        state.part3Sheets = saved.part3Sheets;
+        state.activePart3SheetIdx = Math.min(Number(saved.activePart3SheetIdx) || 0, state.part3Sheets.length - 1);
+        if (typeof saved.timerSeconds === "number" && saved.timerSeconds >= 0) {
+          state.timerSeconds = saved.timerSeconds;
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    loadCustomBankIfAny();
+    let state = createInitialState();
+    const restoredProgress = loadProgressIfSameCycle();
 
     function getActivePart1Sheet() {
       return state.part1Sheets[state.activePart1SheetIdx] || state.part1Sheets[0];
@@ -1140,7 +1320,7 @@
       const btnsHtml = state.part1Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart1SheetIdx;
-          const vocabTag = sheet.customVocab.length > 0 ? `（含 ${sheet.customVocab.length} 新字）` : "";
+          const vocabTag = sheet.customVocab && sheet.customVocab.length > 0 ? `（含 ${sheet.customVocab.length} 新字）` : "";
           return `
             <button
               type="button"
@@ -1158,6 +1338,7 @@
     function switchPart1Sheet(idx) {
       if (idx < 0 || idx >= state.part1Sheets.length) return;
       state.activePart1SheetIdx = idx;
+      persistProgress();
       renderPart1();
       updateShareUrl();
     }
@@ -1208,6 +1389,7 @@
     function savePart1Answer(num, val) {
       const sheet = getActivePart1Sheet();
       sheet.answers[num] = val;
+      persistProgress();
     }
 
     function gradeSinglePart1(num) {
@@ -1235,6 +1417,7 @@
         <ul style="margin:8px 0 0; padding-left:20px;">${detailsHtml}</ul>
       `;
 
+      persistProgress();
       return isCorrect;
     }
 
@@ -1249,6 +1432,7 @@
       const scoreText = `第一部分（考卷 #${sheet.sheetNumber}）得分：${correctCount} / ${sheet.questions.length}`;
       sheet.scoreText = scoreText;
       document.getElementById("part1Score").textContent = scoreText;
+      persistProgress();
     }
 
     function renderPart2Tabs() {
@@ -1274,6 +1458,7 @@
     function switchPart2Sheet(idx) {
       if (idx < 0 || idx >= state.part2Sheets.length) return;
       state.activePart2SheetIdx = idx;
+      persistProgress();
       renderPart2();
       updateShareUrl();
     }
@@ -1281,6 +1466,7 @@
     function savePart2Answer(num, val) {
       const sheet = getActivePart2Sheet();
       sheet.answers[num] = val;
+      persistProgress();
     }
 
     function prioritizeClozeQuestion(setKey, qNum, shouldScroll = true) {
@@ -1288,6 +1474,7 @@
       const targetSet = sheet.sets.find((s) => s.key === setKey);
       if (!targetSet) return;
       targetSet.priorityNum = qNum;
+      persistProgress();
       renderPart2();
 
       if (shouldScroll) {
@@ -1336,7 +1523,7 @@
           .map((q) => {
             const savedAns = sheet.answers[q.num] || null;
             const isTopPriority = set.priorityNum === q.num;
-            const fbData = sheet.feedbacks[q.num] || null;
+            const fbData = sheet.feedbacks && sheet.feedbacks[q.num] ? sheet.feedbacks[q.num] : null;
             const opts = q.options
               .map(
                 (opt, idx) => `
@@ -1390,6 +1577,7 @@
 
     function gradePart2() {
       const sheet = getActivePart2Sheet();
+      sheet.feedbacks = sheet.feedbacks || {};
       let correct = 0;
       let total = 0;
       sheet.sets.forEach((set) => {
@@ -1419,6 +1607,7 @@
       const scoreText = `第二部分（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
       sheet.scoreText = scoreText;
       document.getElementById("part2Score").textContent = scoreText;
+      persistProgress();
     }
 
     function renderPart3Tabs() {
@@ -1444,6 +1633,7 @@
     function switchPart3Sheet(idx) {
       if (idx < 0 || idx >= state.part3Sheets.length) return;
       state.activePart3SheetIdx = idx;
+      persistProgress();
       renderPart3();
       updateShareUrl();
     }
@@ -1531,10 +1721,12 @@
       if (sheet.answers[slotNum]) {
         delete sheet.answers[slotNum];
         sheet.selectedSlot = slotNum;
+        persistProgress();
         renderPart3();
         return;
       }
       sheet.selectedSlot = slotNum;
+      persistProgress();
       renderPart3();
     }
 
@@ -1551,6 +1743,7 @@
         }
       }
       sheet.selectedSlot = nextSlot;
+      persistProgress();
       renderPart3();
     }
 
@@ -1561,6 +1754,7 @@
       sheet.scoreText = "";
       sheet.graded = false;
       document.getElementById("part3Score").textContent = "";
+      persistProgress();
       renderPart3();
     }
 
@@ -1577,6 +1771,7 @@
       sheet.graded = true;
       const scoreText = `第三部分（考卷 #${sheet.sheetNumber}）得分：${correct} / 10`;
       sheet.scoreText = scoreText;
+      persistProgress();
       renderPart3();
       document.getElementById("part3Score").textContent = scoreText;
     }
@@ -1589,11 +1784,12 @@
           .map((w) => w.trim().toLowerCase())
           .filter(Boolean);
       }
-      state.p1Offset = (state.p1Offset + 1) % QUESTION_BANK.length;
+      state.p1Offset = (state.p1Offset + 1) % questionBank.length;
       const nextSheetNumber = state.part1Sheets.length + 1;
       const newSheet = buildPart1Sheet(nextSheetNumber, state.p1Offset, state.customVocab);
       state.part1Sheets.push(newSheet);
       state.activePart1SheetIdx = state.part1Sheets.length - 1;
+      persistProgress();
       renderPart1();
     }
 
@@ -1602,11 +1798,12 @@
         state.quota.part2Used += 1;
         saveQuotaState(state.quota);
       }
-      state.p2Index = (state.p2Index + 1) % CLOZE_POOL.length;
+      state.p2Index = (state.p2Index + 1) % clozePool.length;
       const nextSheetNumber = state.part2Sheets.length + 1;
       const newSheet = buildPart2Sheet(nextSheetNumber, state.p2Index);
       state.part2Sheets.push(newSheet);
       state.activePart2SheetIdx = state.part2Sheets.length - 1;
+      persistProgress();
       renderPart2();
     }
 
@@ -1615,11 +1812,12 @@
         state.quota.part3Used += 1;
         saveQuotaState(state.quota);
       }
-      state.p3Index = (state.p3Index + 1) % PART3_POOL.length;
+      state.p3Index = (state.p3Index + 1) % part3Pool.length;
       const nextSheetNumber = state.part3Sheets.length + 1;
       const newSheet = buildPart3Sheet(nextSheetNumber, state.p3Index);
       state.part3Sheets.push(newSheet);
       state.activePart3SheetIdx = state.part3Sheets.length - 1;
+      persistProgress();
       renderPart3();
     }
 
@@ -1760,6 +1958,291 @@
       }
     }
 
+    function formatTimer(sec) {
+      const safeSec = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(safeSec / 60)).padStart(2, "0");
+      const ss = String(safeSec % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function refreshTimerUI() {
+      const display = document.getElementById("timerDisplay");
+      const toggleBtn = document.getElementById("timerToggleBtn");
+      display.textContent = formatTimer(state.timerSeconds);
+      display.classList.toggle("urgent", state.timerSeconds > 0 && state.timerSeconds <= 180);
+      toggleBtn.textContent = state.timerRunning ? "暫停" : "開始";
+    }
+
+    function setTimerMinutes(mins) {
+      const parsed = Math.max(1, Math.min(180, Number(mins) || 30));
+      state.timerRunning = false;
+      state.timerSeconds = parsed * 60;
+      document.getElementById("timerMinutesInput").value = String(parsed);
+      document.getElementById("timerStatus").textContent = `已設定計時器為 ${parsed} 分鐘。`;
+      persistProgress();
+      refreshTimerUI();
+    }
+
+    function initTimerControls() {
+      const toggleBtn = document.getElementById("timerToggleBtn");
+      const resetBtn = document.getElementById("timerResetBtn");
+      const minInput = document.getElementById("timerMinutesInput");
+      const statusEl = document.getElementById("timerStatus");
+
+      toggleBtn.addEventListener("click", () => {
+        if (state.timerSeconds <= 0) {
+          setTimerMinutes(minInput.value);
+        }
+        state.timerRunning = !state.timerRunning;
+        statusEl.textContent = state.timerRunning ? "計時進行中。" : "計時已暫停。";
+        refreshTimerUI();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        setTimerMinutes(minInput.value);
+      });
+
+      minInput.addEventListener("change", () => {
+        setTimerMinutes(minInput.value);
+      });
+
+      document.getElementById("preset15Btn").addEventListener("click", () => setTimerMinutes(15));
+      document.getElementById("preset30Btn").addEventListener("click", () => setTimerMinutes(30));
+      document.getElementById("preset50Btn").addEventListener("click", () => setTimerMinutes(50));
+
+      setInterval(() => {
+        if (!state.timerRunning) return;
+        if (state.timerSeconds > 0) {
+          state.timerSeconds -= 1;
+          refreshTimerUI();
+          if (state.timerSeconds % 15 === 0) {
+            persistProgress();
+          }
+          if (state.timerSeconds === 0) {
+            state.timerRunning = false;
+            refreshTimerUI();
+            persistProgress();
+            statusEl.textContent = "時間到！可按「重設」重新計時或直接批改作答。";
+          }
+        }
+      }, 1000);
+    }
+
+    function initImporterControls() {
+      const toggleBtn = document.getElementById("toggleImporterBtn");
+      const panel = document.getElementById("importerPanel");
+      const fillBtn = document.getElementById("fillSampleJsonBtn");
+      const applyBtn = document.getElementById("applyImportedBankBtn");
+      const restoreBtn = document.getElementById("restoreDefaultBankBtn");
+      const textarea = document.getElementById("bankJsonInput");
+      const statusEl = document.getElementById("importerStatus");
+
+      toggleBtn.addEventListener("click", () => {
+        panel.classList.toggle("open");
+      });
+
+      fillBtn.addEventListener("click", () => {
+        const sample = {
+          vocabQuestions: [
+            {
+              id: "imp_v1",
+              prompt: "Scientists continue to ______ how sleep patterns influence memory consolidation.",
+              options: ["scrutinize", "fluctuate", "prohibit", "hesitate"],
+              answer: "scrutinize",
+              explanation: "scrutinize 意為「仔細研究、檢視」，符合科學家持續研究睡眠對記憶的影響。"
+            }
+          ]
+        };
+        textarea.value = JSON.stringify(sample, null, 2);
+        statusEl.textContent = "已填入精簡匯入範例，可直接按「套用匯入題庫」或修改後套用。";
+      });
+
+      applyBtn.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(textarea.value);
+          if (!parsed || typeof parsed !== "object") {
+            statusEl.textContent = "JSON 格式無效，請輸入物件格式。";
+            return;
+          }
+
+          let updatedCount = 0;
+          if (Array.isArray(parsed.vocabQuestions) && parsed.vocabQuestions.length > 0) {
+            questionBank = [...parsed.vocabQuestions, ...DEFAULT_QUESTION_BANK];
+            updatedCount += parsed.vocabQuestions.length;
+          }
+          if (Array.isArray(parsed.clozeSets) && parsed.clozeSets.length > 0) {
+            clozePool = [...parsed.clozeSets, ...DEFAULT_CLOZE_POOL];
+            updatedCount += parsed.clozeSets.length;
+          }
+          if (Array.isArray(parsed.part3Sets) && parsed.part3Sets.length > 0) {
+            part3Pool = [...parsed.part3Sets, ...DEFAULT_PART3_POOL];
+            updatedCount += parsed.part3Sets.length;
+          }
+
+          if (updatedCount === 0) {
+            statusEl.textContent = "未偵測到有效的 vocabQuestions、clozeSets 或 part3Sets 陣列資料。";
+            return;
+          }
+
+          localStorage.setItem(CUSTOM_BANK_STORAGE_KEY, JSON.stringify(parsed));
+          state.p1Offset = 0;
+          state.p2Index = 0;
+          state.p3Index = 0;
+          state.part1Sheets = [buildPart1Sheet(1, 0, state.customVocab)];
+          state.activePart1SheetIdx = 0;
+          state.part2Sheets = [buildPart2Sheet(1, 0)];
+          state.activePart2SheetIdx = 0;
+          state.part3Sheets = [buildPart3Sheet(1, 0)];
+          state.activePart3SheetIdx = 0;
+          persistProgress();
+
+          renderPart1();
+          renderPart2();
+          renderPart3();
+          refreshQuotaUI();
+          statusEl.textContent = `已匯入並套用 ${updatedCount} 項新題組（已存至本機瀏覽器）。`;
+        } catch (err) {
+          statusEl.textContent = `JSON 解析失敗：${err.message}`;
+        }
+      });
+
+      restoreBtn.addEventListener("click", () => {
+        localStorage.removeItem(CUSTOM_BANK_STORAGE_KEY);
+        questionBank = [...DEFAULT_QUESTION_BANK];
+        clozePool = [...DEFAULT_CLOZE_POOL];
+        part3Pool = [...DEFAULT_PART3_POOL];
+        state.p1Offset = 0;
+        state.p2Index = 0;
+        state.p3Index = 1 % part3Pool.length;
+        state.part1Sheets = [buildPart1Sheet(1, 0, state.customVocab)];
+        state.activePart1SheetIdx = 0;
+        state.part2Sheets = [buildPart2Sheet(1, 0)];
+        state.activePart2SheetIdx = 0;
+        state.part3Sheets = [buildPart3Sheet(1, state.p3Index)];
+        state.activePart3SheetIdx = 0;
+        persistProgress();
+
+        renderPart1();
+        renderPart2();
+        renderPart3();
+        refreshQuotaUI();
+        statusEl.textContent = "已還原為預設題庫。";
+      });
+    }
+
+    function initClearProgressButton() {
+      document.getElementById("clearSavedProgressBtn").addEventListener("click", () => {
+        localStorage.removeItem(PROGRESS_STORAGE_KEY);
+        const keepVip = state.isVip;
+        const keepQuota = { ...state.quota };
+        state = createInitialState();
+        state.isVip = keepVip;
+        state.quota = keepQuota;
+        document.getElementById("vocabInput").value = "";
+        document.getElementById("vocabStatus").textContent = "已清除本機作答暫存，並回到初始考卷 #1。";
+        renderPart1();
+        renderPart2();
+        renderPart3();
+        refreshQuotaUI();
+        refreshTimerUI();
+      });
+    }
+
+    function getCurrentFocusedSection() {
+      const active = document.activeElement;
+      if (active && active.closest) {
+        if (active.closest("#part3")) return "part3";
+        if (active.closest("#part2")) return "part2";
+        if (active.closest("#part1")) return "part1";
+      }
+      const p1 = document.getElementById("part1").getBoundingClientRect();
+      const p2 = document.getElementById("part2").getBoundingClientRect();
+      const p3 = document.getElementById("part3").getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      if (p3.top < vh * 0.65 && p3.bottom > 120) return "part3";
+      if (p2.top < vh * 0.65 && p2.bottom > 120) return "part2";
+      return "part1";
+    }
+
+    function initKeyboardShortcuts() {
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        const key = e.key.toUpperCase();
+        const section = getCurrentFocusedSection();
+
+        if (key === "R") {
+          if (section === "part3") {
+            clearPart3();
+            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第三部分考卷作答。";
+          } else if (section === "part2") {
+            const sheet = getActivePart2Sheet();
+            sheet.answers = {};
+            sheet.feedbacks = {};
+            sheet.scoreText = "";
+            persistProgress();
+            renderPart2();
+            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第二部分考卷作答。";
+          } else {
+            const sheet = getActivePart1Sheet();
+            sheet.answers = {};
+            sheet.scoreText = "";
+            persistProgress();
+            renderPart1();
+            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第一部分考卷作答。";
+          }
+          return;
+        }
+
+        if (section === "part3" && /^[A-J]$/.test(key)) {
+          const idx = key.charCodeAt(0) - 65;
+          const sheet = getActivePart3Sheet();
+          const word = sheet.data.words[idx];
+          if (word) {
+            e.preventDefault();
+            fillSelectedSlot(word);
+          }
+          return;
+        }
+
+        let optionIdx = -1;
+        if (["1", "2", "3", "4"].includes(e.key)) {
+          optionIdx = Number(e.key) - 1;
+        } else if (["A", "B", "C", "D"].includes(key)) {
+          optionIdx = key.charCodeAt(0) - 65;
+        }
+
+        if (optionIdx >= 0 && optionIdx <= 3 && (section === "part1" || section === "part2")) {
+          const containerId = section === "part1" ? "part1Container" : "part2Container";
+          const inputs = Array.from(document.querySelectorAll(`#${containerId} input[type="radio"]`));
+          const activeEl = document.activeElement;
+          let targetGroupName = null;
+
+          if (activeEl && activeEl.type === "radio" && activeEl.closest(`#${containerId}`)) {
+            targetGroupName = activeEl.name;
+          } else {
+            const firstUnanswered = inputs.find((inp) => {
+              const group = inputs.filter((x) => x.name === inp.name);
+              return !group.some((x) => x.checked);
+            });
+            targetGroupName = firstUnanswered ? firstUnanswered.name : inputs[0] && inputs[0].name;
+          }
+
+          if (targetGroupName) {
+            const groupRadios = inputs.filter((x) => x.name === targetGroupName);
+            const chosen = groupRadios[optionIdx];
+            if (chosen) {
+              e.preventDefault();
+              chosen.checked = true;
+              chosen.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        }
+      });
+    }
+
     function initSecretControls() {
       const triggerBtn = document.getElementById("secretTriggerBtn");
       const box = document.getElementById("secretBox");
@@ -1883,14 +2366,27 @@
     document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
     document.getElementById("clearPart3Btn").addEventListener("click", clearPart3);
 
+    if (state.customVocab.length > 0) {
+      document.getElementById("vocabInput").value = state.customVocab.join(", ");
+    }
+
     renderPart1();
     renderPart2();
     renderPart3();
     refreshQuotaUI();
+    refreshTimerUI();
+    initTimerControls();
+    initImporterControls();
+    initClearProgressButton();
+    initKeyboardShortcuts();
     initSecretControls();
     initDraggableBank();
     initNavigationHighlight();
     updatePart3BankVisibility();
+
+    if (restoredProgress) {
+      document.getElementById("vocabStatus").textContent = "已自動還原今天稍早的作答與考卷進度。";
+    }
 
     setInterval(() => {
       const prevCycleId = state.quota.cycleId;
