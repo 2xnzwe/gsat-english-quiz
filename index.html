@@ -716,7 +716,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 25 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
         </div>
@@ -812,7 +812,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v6";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v7";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -1535,9 +1535,45 @@
       }
     }
 
-    function selectPart1Questions(customVocab) {
-      const seenSet = new Set(state.seenVocabIds || []);
-      const wrongSet = new Set(state.wrongVocabIds || []);
+    function createInitialState() {
+      const initState = {
+        customVocab: [],
+        isVip: loadVipState(),
+        quota: loadQuotaState(),
+        seenVocabIds: [],
+        wrongVocabIds: [],
+        seenClozeIds: [],
+        seenPart3Ids: [],
+        mistakeVocab: {},
+        mistakePhrases: {},
+        part1Sheets: [],
+        activePart1SheetIdx: 0,
+        part2Sheets: [],
+        activePart2SheetIdx: 0,
+        part3Sheets: [],
+        activePart3SheetIdx: 0,
+        timerSeconds: 30 * 60,
+        timerRunning: false
+      };
+
+      initState.part1Sheets = [buildPart1SheetWithState(initState, 1, [])];
+
+      const idx0 = 0;
+      const idx1 = clozePool.length > 1 ? 1 : 0;
+      initState.seenClozeIds = [clozePool[idx0].id];
+      if (idx1 !== idx0) initState.seenClozeIds.push(clozePool[idx1].id);
+      initState.part2Sheets = [buildPart2Sheet(1, idx0, idx1)];
+
+      const p3Idx = 0;
+      initState.seenPart3Ids = [part3Pool[p3Idx].id];
+      initState.part3Sheets = [buildPart3Sheet(1, p3Idx)];
+
+      return initState;
+    }
+
+    function buildPart1SheetWithState(targetState, sheetNumber, customVocab) {
+      const seenSet = new Set(targetState.seenVocabIds || []);
+      const wrongSet = new Set(targetState.wrongVocabIds || []);
       const unseen = questionBank.filter((q) => !seenSet.has(q.id));
 
       const picked = [];
@@ -1568,7 +1604,7 @@
         }
       }
 
-      state.seenVocabIds = Array.from(seenSet);
+      targetState.seenVocabIds = Array.from(seenSet);
 
       if (customVocab && customVocab.length > 0) {
         const count = Math.min(4, customVocab.length, picked.length);
@@ -1577,12 +1613,12 @@
           const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
           const opts = [
             word,
-            distractorPool[(i * 3 + state.part1Sheets.length) % distractorPool.length],
-            distractorPool[(i * 5 + 1 + state.part1Sheets.length) % distractorPool.length],
-            distractorPool[(i * 7 + 2 + state.part1Sheets.length) % distractorPool.length]
+            distractorPool[(i * 3 + sheetNumber) % distractorPool.length],
+            distractorPool[(i * 5 + 1 + sheetNumber) % distractorPool.length],
+            distractorPool[(i * 7 + 2 + sheetNumber) % distractorPool.length]
           ];
           picked[i] = {
-            id: `custom_${state.part1Sheets.length + 1}_${i}_${word}`,
+            id: `custom_${sheetNumber}_${i}_${word}`,
             prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
             options: opts,
             answer: word,
@@ -1593,16 +1629,11 @@
         }
       }
 
-      return picked;
-    }
-
-    function buildPart1Sheet(sheetNumber, customVocab) {
-      const rawQuestions = selectPart1Questions(customVocab);
-      const letters = generateDistributedLetterSequence(rawQuestions.length, sheetNumber);
+      const letters = generateDistributedLetterSequence(picked.length, sheetNumber);
       return {
         sheetNumber,
         customVocab: [...(customVocab || [])],
-        questions: rawQuestions.map((q, idx) => ({
+        questions: picked.map((q, idx) => ({
           ...q,
           displayNum: idx + 1,
           correctLetter: letters[idx],
@@ -1611,6 +1642,10 @@
         answers: {},
         scoreText: ""
       };
+    }
+
+    function buildPart1Sheet(sheetNumber, customVocab) {
+      return buildPart1SheetWithState(state, sheetNumber, customVocab);
     }
 
     function pickNextUnseenClozeIndex(excludeSet = new Set()) {
@@ -1625,16 +1660,18 @@
     }
 
     function buildPart2Sheet(sheetNumber, idx0, idx1) {
-      const firstSet = clozePool[idx0];
-      const secondSet = clozePool[idx1];
+      const safeIdx0 = Math.max(0, Math.min(clozePool.length - 1, idx0 || 0));
+      const safeIdx1 = Math.max(0, Math.min(clozePool.length - 1, idx1 ?? 0));
+      const firstSet = clozePool[safeIdx0];
+      const secondSet = clozePool[safeIdx1];
 
-      const letters0 = generateDistributedLetterSequence(firstSet.questions.length, idx0 + sheetNumber);
-      const letters1 = generateDistributedLetterSequence(secondSet.questions.length, idx1 + sheetNumber + 2);
+      const letters0 = generateDistributedLetterSequence(firstSet.questions.length, safeIdx0 + sheetNumber);
+      const letters1 = generateDistributedLetterSequence(secondSet.questions.length, safeIdx1 + sheetNumber + 2);
 
       return {
         sheetNumber,
-        set0PoolIdx: idx0,
-        set1PoolIdx: idx1,
+        set0PoolIdx: safeIdx0,
+        set1PoolIdx: safeIdx1,
         sets: [
           {
             key: "set0",
@@ -1680,53 +1717,17 @@
     }
 
     function buildPart3Sheet(sheetNumber, p3Index) {
-      const poolItem = part3Pool[p3Index];
+      const safeIdx = Math.max(0, Math.min(part3Pool.length - 1, p3Index || 0));
+      const poolItem = part3Pool[safeIdx];
       return {
         sheetNumber,
-        p3Index,
+        p3Index: safeIdx,
         data: poolItem,
         selectedSlot: 21,
         answers: {},
         scoreText: "",
         graded: false
       };
-    }
-
-    function createInitialState() {
-      const initState = {
-        customVocab: [],
-        isVip: loadVipState(),
-        quota: loadQuotaState(),
-        seenVocabIds: [],
-        wrongVocabIds: [],
-        seenClozeIds: [],
-        seenPart3Ids: [],
-        mistakeVocab: {},
-        mistakePhrases: {},
-        part1Sheets: [],
-        activePart1SheetIdx: 0,
-        part2Sheets: [],
-        activePart2SheetIdx: 0,
-        part3Sheets: [],
-        activePart3SheetIdx: 0,
-        timerSeconds: 30 * 60,
-        timerRunning: false
-      };
-
-      const p1Sheet = buildPart1Sheet(1, []);
-      initState.part1Sheets = [p1Sheet];
-
-      const idx0 = 0;
-      const idx1 = clozePool.length > 1 ? 1 : 0;
-      initState.seenClozeIds = [clozePool[idx0].id];
-      if (idx1 !== idx0) initState.seenClozeIds.push(clozePool[idx1].id);
-      initState.part2Sheets = [buildPart2Sheet(1, idx0, idx1)];
-
-      const p3Idx = 0;
-      initState.seenPart3Ids = [part3Pool[p3Idx].id];
-      initState.part3Sheets = [buildPart3Sheet(1, p3Idx)];
-
-      return initState;
     }
 
     function persistProgress() {
@@ -1761,7 +1762,7 @@
         const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
         if (!raw) return false;
         const saved = JSON.parse(raw);
-        if (saved.cycleId !== cycle.cycleId) return false;
+        if (!saved || saved.cycleId !== cycle.cycleId) return false;
         if (!Array.isArray(saved.part1Sheets) || saved.part1Sheets.length === 0) return false;
         if (!Array.isArray(saved.part2Sheets) || saved.part2Sheets.length === 0) return false;
         if (!Array.isArray(saved.part3Sheets) || saved.part3Sheets.length === 0) return false;
@@ -1774,11 +1775,11 @@
         state.mistakeVocab = saved.mistakeVocab && typeof saved.mistakeVocab === "object" ? saved.mistakeVocab : {};
         state.mistakePhrases = saved.mistakePhrases && typeof saved.mistakePhrases === "object" ? saved.mistakePhrases : {};
         state.part1Sheets = saved.part1Sheets;
-        state.activePart1SheetIdx = Math.min(Number(saved.activePart1SheetIdx) || 0, state.part1Sheets.length - 1);
+        state.activePart1SheetIdx = Math.min(Math.max(0, Number(saved.activePart1SheetIdx) || 0), state.part1Sheets.length - 1);
         state.part2Sheets = saved.part2Sheets;
-        state.activePart2SheetIdx = Math.min(Number(saved.activePart2SheetIdx) || 0, state.part2Sheets.length - 1);
+        state.activePart2SheetIdx = Math.min(Math.max(0, Number(saved.activePart2SheetIdx) || 0), state.part2Sheets.length - 1);
         state.part3Sheets = saved.part3Sheets;
-        state.activePart3SheetIdx = Math.min(Number(saved.activePart3SheetIdx) || 0, state.part3Sheets.length - 1);
+        state.activePart3SheetIdx = Math.min(Math.max(0, Number(saved.activePart3SheetIdx) || 0), state.part3Sheets.length - 1);
         if (typeof saved.timerSeconds === "number" && saved.timerSeconds >= 0) {
           state.timerSeconds = saved.timerSeconds;
         }
@@ -1829,6 +1830,7 @@
     function renderMistakeNotebook() {
       const vocabEl = document.getElementById("vocabMistakesList");
       const phraseEl = document.getElementById("phraseMistakesList");
+      if (!vocabEl || !phraseEl) return;
 
       const vocabEntries = Object.values(state.mistakeVocab || {});
       if (vocabEntries.length === 0) {
@@ -1913,6 +1915,7 @@
 
     function renderPart1Tabs() {
       const tabsEl = document.getElementById("part1ExamTabs");
+      if (!tabsEl) return;
       const labelPrefix = `<span class="muted">已刷出考卷並列：</span>`;
       const btnsHtml = state.part1Sheets
         .map((sheet, idx) => {
@@ -1944,6 +1947,7 @@
       renderPart1Tabs();
       const sheet = getActivePart1Sheet();
       const container = document.getElementById("part1Container");
+      if (!sheet || !container) return;
       container.innerHTML = "";
       document.getElementById("part1Score").textContent = sheet.scoreText || "";
 
@@ -2052,6 +2056,7 @@
 
     function renderPart2Tabs() {
       const tabsEl = document.getElementById("part2ExamTabs");
+      if (!tabsEl) return;
       const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
       const btnsHtml = state.part2Sheets
         .map((sheet, idx) => {
@@ -2113,6 +2118,7 @@
       renderPart2Tabs();
       const sheet = getActivePart2Sheet();
       const container = document.getElementById("part2Container");
+      if (!sheet || !container) return;
       container.innerHTML = "";
       document.getElementById("part2Score").textContent = sheet.scoreText || "";
 
@@ -2249,6 +2255,7 @@
 
     function renderPart3Tabs() {
       const tabsEl = document.getElementById("part3ExamTabs");
+      if (!tabsEl) return;
       const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
       const btnsHtml = state.part3Sheets
         .map((sheet, idx) => {
@@ -2303,8 +2310,9 @@
     function renderPart3() {
       renderPart3Tabs();
       const sheet = getActivePart3Sheet();
-      const currentP3 = sheet.data;
+      const currentP3 = sheet && sheet.data;
       const container = document.getElementById("part3Container");
+      if (!currentP3 || !container) return;
       document.getElementById("part3Score").textContent = sheet.scoreText || "";
 
       let html = `<div class="muted" style="margin-bottom:6px;">目前：考卷 #${sheet.sheetNumber} — ${currentP3.title}</div><div class="passage-box">`;
@@ -2332,8 +2340,9 @@
     function renderFloatingBank() {
       const body = document.getElementById("floatingBody");
       const sheet = getActivePart3Sheet();
-      const currentP3 = sheet.data;
-      const usedWords = new Set(Object.values(sheet.answers));
+      const currentP3 = sheet && sheet.data;
+      if (!body || !currentP3) return;
+      const usedWords = new Set(Object.values(sheet.answers || {}));
       const bankWords = currentP3.words.map((w, idx) => ({
         letter: String.fromCharCode(65 + idx),
         word: w
