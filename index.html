@@ -716,9 +716,11 @@
    </div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
-        <button id="gradePart2Btn" type="button">批改第二部分</button>
-        <span id="part2Score" class="muted"></span>
-      </div>
+     <button id="gradePart2FirstBtn" type="button" class="secondary">批改第一篇（11–15題）</button>
+     <button id="gradePart2SecondBtn" type="button" class="secondary">批改第二篇（16–20題）</button>
+     <button id="gradePart2Btn" type="button">批改第二部分（全部）</button>
+     <span id="part2Score" class="muted"></span>
+   </div>
     </section>
 
     <section id="part3" class="card">
@@ -1584,40 +1586,47 @@
       });
     }
 
-    function gradePart2() {
-      const sheet = getActivePart2Sheet();
-      sheet.feedbacks = sheet.feedbacks || {};
-      let correct = 0;
-      let total = 0;
-      sheet.sets.forEach((set) => {
-        set.questions.forEach((q) => {
-          total += 1;
-          const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
-          const userVal = picked ? picked.value : sheet.answers[q.num] || null;
-          sheet.answers[q.num] = userVal;
+    function gradePart2(targetSetKey = null) {
+   const sheet = getActivePart2Sheet();
+   sheet.feedbacks = sheet.feedbacks || {};
+   let correct = 0;
+   let total = 0;
 
-          const ok = userVal === q.answer;
-          if (ok) correct += 1;
+   sheet.sets.forEach((set) => {
+     if (targetSetKey && set.key !== targetSetKey) return;
+     set.questions.forEach((q) => {
+       total += 1;
+       const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
+       const userVal = picked ? picked.value : sheet.answers[q.num] || null;
+       sheet.answers[q.num] = userVal;
 
-          const fbContent = `
-            <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
-            <div style="margin-top:4px;">${q.zh}</div>
-          `;
-          sheet.feedbacks[q.num] = { ok, html: fbContent };
+       const ok = userVal === q.answer;
+       if (ok) correct += 1;
 
-          const fb = document.getElementById(`p2_fb_${q.num}`);
-          if (fb) {
-            fb.style.display = "block";
-            fb.className = `feedback ${ok ? "correct" : "wrong"}`;
-            fb.innerHTML = fbContent;
-          }
-        });
-      });
-      const scoreText = `第二部分（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
-      sheet.scoreText = scoreText;
-      document.getElementById("part2Score").textContent = scoreText;
-      persistProgress();
-    }
+       const fbContent = `
+         <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
+         <div style="margin-top:4px;">${q.zh}</div>
+       `;
+       sheet.feedbacks[q.num] = { ok, html: fbContent };
+
+       const fb = document.getElementById(`p2_fb_${q.num}`);
+       if (fb) {
+         fb.style.display = "block";
+         fb.className = `feedback ${ok ? "correct" : "wrong"}`;
+         fb.innerHTML = fbContent;
+       }
+     });
+   });
+
+   let label = "第二部分";
+   if (targetSetKey === "set0") label = "克漏字第一篇（11–15題）";
+   if (targetSetKey === "set1") label = "克漏字第二篇（16–20題）";
+
+   const scoreText = `${label}（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
+   sheet.scoreText = scoreText;
+   document.getElementById("part2Score").textContent = scoreText;
+   persistProgress();
+ }
 
     function renderPart3Tabs() {
       const tabsEl = document.getElementById("part3ExamTabs");
@@ -2406,7 +2415,9 @@
     });
 
     document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
-    document.getElementById("gradePart2Btn").addEventListener("click", gradePart2);
+    document.getElementById("gradePart2FirstBtn").addEventListener("click", () => gradePart2("set0"));
+    document.getElementById("gradePart2SecondBtn").addEventListener("click", () => gradePart2("set1"));
+    document.getElementById("gradePart2Btn").addEventListener("click", () => gradePart2(null));
     document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
     document.getElementById("clearPart3Btn").addEventListener("click", clearPart3);
 
