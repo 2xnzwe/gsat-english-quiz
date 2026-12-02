@@ -651,7 +651,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">支援未出題優先出題、各區題庫全出完即鎖定更新、單字尾端補錯題，並內建單字與片語錯題本專區。</p>
+      <p class="muted">支援新單字拼字自動糾錯、未出題優先出題、各區題庫全出完即鎖定更新、單字尾端補錯題，並內建單字與片語錯題本專區。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -693,8 +693,8 @@
         <div id="importerStatus" class="muted" style="margin-top:6px;"></div>
       </div>
 
-      <h3>今日新單字設定（主要套用於第一部分詞彙題）</h3>
-      <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
+      <h3>今日新單字設定（支援拼字自動糾錯，套用於第一部分詞彙題）</h3>
+      <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：visualize, consequence, reluctant, sustain, alleviate）"></textarea>
 
       <div class="quota-panel">
         <div class="quota-header">
@@ -716,7 +716,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 40 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 50 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
         </div>
@@ -812,12 +812,16 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v8";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v9";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
     const WORD_GLOSSARY = {
+      visualize: {
+        zh: "想像；在腦海中描繪",
+        collocations: ["visualize the outcome / process（想像結果／過程）", "easily visualize（容易在腦中描繪）"]
+      },
       consequence: {
         zh: "後果；結果",
         collocations: ["face the consequences（承擔後果）", "serious consequences（嚴重後果）", "as a consequence of（由於……的結果）"]
@@ -977,8 +981,134 @@
       detrimental: {
         zh: "有害的；不利的",
         collocations: ["be detrimental to（對……有害）", "detrimental effects（不良影響）"]
+      },
+      anticipate: {
+        zh: "預期；預料",
+        collocations: ["anticipate demand / challenges（預期需求／挑戰）", "widely anticipated（備受預期）"]
+      },
+      comprehend: {
+        zh: "理解；領會",
+        collocations: ["comprehend instructions / concepts（理解指令／概念）", "readily comprehend（迅速理解）"]
+      },
+      substantiate: {
+        zh: "證實；提供證據支持",
+        collocations: ["substantiate a claim / theory（證實說法／理論）", "substantiate findings（佐證研究結果）"]
+      },
+      flawless: {
+        zh: "無瑕疵的；完美的",
+        collocations: ["a flawless execution（無懈可擊的執行）", "flawless logic（嚴密無瑕的邏輯）"]
+      },
+      reiterate: {
+        zh: "重申；反覆說明",
+        collocations: ["reiterate a point / warning（重申觀點／警告）", "repeatedly reiterate（反覆重申）"]
+      },
+      pragmatic: {
+        zh: "務實的；講求實際的",
+        collocations: ["a pragmatic approach / solution（務實的做法／方案）", "remain pragmatic（保持務實）"]
+      },
+      unprecedented: {
+        zh: "前所未有的",
+        collocations: ["at an unprecedented scale（以前所未有的規模）", "unprecedented growth（空前成長）"]
+      },
+      consolidate: {
+        zh: "鞏固；整合",
+        collocations: ["consolidate gains / resources（鞏固成果／整合資源）", "consolidate data（彙整資料）"]
+      },
+      dilemma: {
+        zh: "兩難困境",
+        collocations: ["face a dilemma（面臨兩難）", "resolve a dilemma（解決困境）"]
       }
     };
+
+    const SPELLING_REFERENCE_WORDS = Array.from(
+      new Set([
+        ...Object.keys(WORD_GLOSSARY),
+        "simulate", "evaluate", "articulate", "collaborate", "accelerate",
+        "demonstrate", "generate", "illustrate", "facilitate", "negotiate",
+        "prioritize", "stabilize", "optimize", "synthesize", "emphasize",
+        "environment", "independent", "maintenance", "occurrence", "guarantee",
+        "accommodation", "embarrass", "millennium", "necessary", "privilege",
+        "questionnaire", "recommendation", "separate", "threshold", "autonomous"
+      ])
+    );
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function correctSingleWordSpelling(rawToken) {
+      const cleaned = String(rawToken || "").trim().toLowerCase().replace(/[^a-z'-]/g, "");
+      if (!cleaned) return { word: "", correctedFrom: null };
+
+      const refSet = new Set(SPELLING_REFERENCE_WORDS);
+      if (refSet.has(cleaned)) {
+        return { word: cleaned, correctedFrom: null };
+      }
+
+      if (cleaned.endsWith("ise") && cleaned.length >= 6) {
+        const americanVariant = `${cleaned.slice(0, -3)}ize`;
+        if (refSet.has(americanVariant)) {
+          return { word: americanVariant, correctedFrom: cleaned };
+        }
+      }
+
+      let bestCandidate = null;
+      let bestDist = Infinity;
+      const maxAllowedDist = cleaned.length <= 5 ? 1 : cleaned.length <= 8 ? 2 : 3;
+
+      for (const candidate of refSet) {
+        if (Math.abs(candidate.length - cleaned.length) > maxAllowedDist) continue;
+        const dist = levenshteinDistance(cleaned, candidate);
+        if (dist > 0 && dist <= maxAllowedDist && dist < bestDist) {
+          bestDist = dist;
+          bestCandidate = candidate;
+        }
+      }
+
+      if (bestCandidate) {
+        return { word: bestCandidate, correctedFrom: cleaned };
+      }
+
+      return { word: cleaned, correctedFrom: null };
+    }
+
+    function parseAndCorrectVocabInput(rawText) {
+      const tokens = String(rawText || "")
+        .split(/[\s,，;；\n]+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const words = [];
+      const corrections = [];
+      for (const token of tokens) {
+        const res = correctSingleWordSpelling(token);
+        if (!res.word) continue;
+        if (!words.includes(res.word)) {
+          words.push(res.word);
+        }
+        if (res.correctedFrom) {
+          corrections.push(`${res.correctedFrom} → ${res.word}`);
+        }
+      }
+      return { words, corrections };
+    }
 
     const PHRASE_GLOSSARY = {
       "be reluctant to": {
@@ -1343,6 +1473,86 @@
         answer: "detrimental",
         phrase: "be detrimental to",
         explanation: "be detrimental to 意為「對……有害」，指長期睡眠不足對記憶與免疫力都有害。"
+      },
+      {
+        id: "v41",
+        prompt: "Clear diagrams help learners ______ how the solar pump operates under varying light.",
+        options: ["visualize", "fluctuate", "prohibit", "deteriorate"],
+        answer: "visualize",
+        phrase: "",
+        explanation: "visualize 意為「想像、在腦海中描繪」，指清楚圖表有助於在腦中描繪運作方式。"
+      },
+      {
+        id: "v42",
+        prompt: "Organizers must ______ higher attendance after the public transit extension opens.",
+        options: ["anticipate", "deteriorate", "exacerbate", "discrepancy"],
+        answer: "anticipate",
+        phrase: "",
+        explanation: "anticipate 意為「預期、預料」，指主辦單位需預估路線延伸後的客流量成長。"
+      },
+      {
+        id: "v43",
+        prompt: "Summarizing each paragraph in your own words helps you ______ dense academic texts.",
+        options: ["comprehend", "fluctuate", "prohibit", "exacerbate"],
+        answer: "comprehend",
+        phrase: "",
+        explanation: "comprehend 意為「理解、領會」，指用自己的話摘要有助理解艱深文本。"
+      },
+      {
+        id: "v44",
+        prompt: "The research team collected two years of air-quality data to ______ their hypothesis.",
+        options: ["substantiate", "hesitate", "fluctuate", "deteriorate"],
+        answer: "substantiate",
+        phrase: "",
+        explanation: "substantiate 意為「證實、提供證據支持」，指以兩年數據佐證假設。"
+      },
+      {
+        id: "v45",
+        prompt: "Thanks to thorough rehearsals, the students delivered a nearly ______ stage performance.",
+        options: ["flawless", "ambiguous", "obsolete", "detrimental"],
+        answer: "flawless",
+        phrase: "",
+        explanation: "flawless 意為「無瑕疵的、完美的」，指排練充分使演出幾乎無可挑剔。"
+      },
+      {
+        id: "v46",
+        prompt: "The guide chose to ______ the safety rules before leading hikers onto the steep ridge.",
+        options: ["reiterate", "fluctuate", "deteriorate", "exacerbate"],
+        answer: "reiterate",
+        phrase: "",
+        explanation: "reiterate 意為「重申、反覆說明」，指領隊在走上陡坡前再次強調安全規範。"
+      },
+      {
+        id: "v47",
+        prompt: "Starting with a small pilot program proved a ______ way to test the new workflow.",
+        options: ["pragmatic", "spontaneous", "obsolete", "detrimental"],
+        answer: "pragmatic",
+        phrase: "",
+        explanation: "pragmatic 意為「務實的、講求實際的」，指先做小規模試行是務實的做法。"
+      },
+      {
+        id: "v48",
+        prompt: "The city saw an ______ surge in bicycle commuting after adding protected bike lanes.",
+        options: ["unprecedented", "ambiguous", "obsolete", "reluctant"],
+        answer: "unprecedented",
+        phrase: "",
+        explanation: "unprecedented 意為「前所未有的」，指增設專用車道後出現空前的騎行通勤成長。"
+      },
+      {
+        id: "v49",
+        prompt: "The library plans to ______ digital archives into a single searchable portal.",
+        options: ["consolidate", "fluctuate", "deteriorate", "exacerbate"],
+        answer: "consolidate",
+        phrase: "",
+        explanation: "consolidate 意為「鞏固、整合」，指將分散的數位館藏整合進單一檢索平台。"
+      },
+      {
+        id: "v50",
+        prompt: "Balancing study time with part-time work created a common ______ for many students.",
+        options: ["dilemma", "consensus", "discrepancy", "momentum"],
+        answer: "dilemma",
+        phrase: "",
+        explanation: "dilemma 意為「兩難困境」，指兼顧課業與打工是許多學生常見的兩難。"
       }
     ];
 
@@ -1417,6 +1627,30 @@
           { num: 18, options: ["undermine", "bolster", "sustain", "verify"], answer: "undermine", phrase: "", zh: "undermine 意為「削弱、破壞」，指錯誤資訊會破壞學習習慣。" },
           { num: 19, options: ["verify", "fluctuate", "hesitate", "alleviate"], answer: "verify", phrase: "", zh: "verify 意為「核實、查證」，指對照可靠資料查證說法。" },
           { num: 20, options: ["bolster", "diminish", "exacerbate", "undermine"], answer: "bolster", phrase: "", zh: "bolster 意為「提振、增強」，指同儕回饋能增強學習者信心。" }
+        ]
+      },
+      {
+        id: "cloze_6",
+        title: "克漏字組合 G（視覺化學習與實驗驗證）",
+        passage: "When students study abstract scientific models, mind maps help them __11__ how variables interact. Educators often __12__ higher participation during open-lab hours when equipment is easy to book. To __13__ a new hypothesis, researchers collect repeated measurements rather than relying on a single trial. A __14__ schedule lets teams test assumptions step by step without rushing. Mentors also __15__ core safety reminders before every field trip.",
+        questions: [
+          { num: 11, options: ["visualize", "fluctuate", "prohibit", "deteriorate"], answer: "visualize", phrase: "", zh: "visualize 意為「想像、在腦海中描繪」，指心智圖有助於描繪變項互動。" },
+          { num: 12, options: ["anticipate", "deteriorate", "exacerbate", "undermine"], answer: "anticipate", phrase: "", zh: "anticipate 意為「預期、預料」，指預估開放時段參與度會提升。" },
+          { num: 13, options: ["substantiate", "hesitate", "fluctuate", "postpone"], answer: "substantiate", phrase: "", zh: "substantiate 意為「證實、佐證」，指以重複測量驗證假設。" },
+          { num: 14, options: ["pragmatic", "obsolete", "detrimental", "ambiguous"], answer: "pragmatic", phrase: "", zh: "pragmatic 意為「務實的、講求實際的」，指務實的時程安排。" },
+          { num: 15, options: ["reiterate", "fluctuate", "deteriorate", "exacerbate"], answer: "reiterate", phrase: "", zh: "reiterate 意為「重申、再次強調」，指每次外出前再次提醒安全事項。" }
+        ]
+      },
+      {
+        id: "cloze_7",
+        title: "克漏字組合 H（資訊整合與跨部門協作）",
+        passage: "Growing organizations frequently face the __16__ of balancing rapid innovation with stable operations. Project coordinators __17__ weekly status notes into a shared summary so everyone stays aligned. Clearer charts also help newcomers __18__ complex workflows more quickly. When unexpected delays occur, teams should avoid panic and __19__ practical adjustments. With consistent effort, departments can __20__ lasting improvements across daily routines.",
+        questions: [
+          { num: 16, options: ["dilemma", "consensus", "discrepancy", "fluctuation"], answer: "dilemma", phrase: "", zh: "dilemma 意為「兩難困境」，指兼顧創新與穩健營運的兩難。" },
+          { num: 17, options: ["consolidate", "fluctuate", "prohibit", "deteriorate"], answer: "consolidate", phrase: "", zh: "consolidate 意為「整合、彙整」，指將每週進度彙整為摘要。" },
+          { num: 18, options: ["comprehend", "fluctuate", "prohibit", "exacerbate"], answer: "comprehend", phrase: "", zh: "comprehend 意為「理解、領會」，指幫助新進人員更快理解流程。" },
+          { num: 19, options: ["implement", "deteriorate", "exacerbate", "undermine"], answer: "implement", phrase: "", zh: "implement 意為「實施、執行」，指落實務實的調整。" },
+          { num: 20, options: ["sustain", "fluctuate", "deteriorate", "exacerbate"], answer: "sustain", phrase: "", zh: "sustain 意為「維持、延續」，指維持長期的日常改善。" }
         ]
       }
     ];
@@ -1627,6 +1861,88 @@
           28: "compelling 意為「令人信服的」，指具說服力的例子讓論點更清楚。",
           29: "deteriorate 意為「惡化」，指若瓶頸開始惡化。",
           30: "foster 意為「促進、培養」，指促進長期合作。"
+        }
+      },
+      {
+        id: "p3_5",
+        title: "文意選填篇目 6：心像練習與實驗驗證",
+        words: [
+          "visualize", "anticipate", "comprehend", "substantiate", "flawless",
+          "reiterate", "pragmatic", "unprecedented", "consolidate", "dilemma"
+        ],
+        passageParts: [
+          "Before running a lab simulation, students often ",
+          " how molecules move under changing heat. Educators also ",
+          " higher demand during evening review hours. Clear diagrams help learners ",
+          " abstract models without getting lost in jargon. To ",
+          " a claim, teams record repeated trials rather than guessing. A ",
+          " schedule keeps experiments realistic within lab hours. Mentors ",
+          " key safety steps before every session. Recent open-data archives offer ",
+          " access to reference sets. Still, deciding between speed and depth remains a common ",
+          ". After testing, groups ",
+          " findings into a concise report and aim for a ",
+          " presentation."
+        ],
+        answers: [
+          "visualize", "anticipate", "comprehend", "substantiate", "pragmatic",
+          "reiterate", "unprecedented", "dilemma", "consolidate", "flawless"
+        ],
+        phraseMap: {
+          28: "have a profound impact on"
+        },
+        explanations: {
+          21: "visualize 意為「在腦中描繪、想像」，指模擬前想像分子運動。",
+          22: "anticipate 意為「預期、預料」，指預估晚間複習時段的需求。",
+          23: "comprehend 意為「理解」，指圖表幫助理解抽象模型。",
+          24: "substantiate 意為「證實、佐證」，指以重複實驗佐證說法。",
+          25: "pragmatic 意為「務實的」，指在實驗時數內務實安排時程。",
+          26: "reiterate 意為「重申」，指每次開始前重申安全步驟。",
+          27: "unprecedented 意為「前所未有的」，指前所未有的資料近用機會。",
+          28: "dilemma 意為「兩難困境」，指速度與深度的取捨兩難。",
+          29: "consolidate 意為「整合、彙整」，指將結果彙整為簡明報告。",
+          30: "flawless 意為「無瑕疵的」，指追求無瑕疵的簡報呈現。"
+        }
+      },
+      {
+        id: "p3_6",
+        title: "文意選填篇目 7：永續城市與風險管理",
+        words: [
+          "mitigate", "resilient", "stringent", "verify", "exacerbate",
+          "endorse", "reconcile", "plausible", "profound", "allocate"
+        ],
+        passageParts: [
+          "Coastal cities invest in floodwalls and wetlands to ",
+          " storm surge damage. Urban planners must ",
+          " zoning rules with housing needs when growing neighborhoods. City councils often ",
+          " green-building incentives that meet ",
+          " energy standards. Before approving projects, engineers ",
+          " soil stability reports and test whether proposals sound ",
+          ". Poor drainage can ",
+          " street flooding during cloudbursts, whereas healthy parks have a ",
+          " effect on cooling. Officials also ",
+          " emergency funds fairly so every district remains ",
+          " under severe weather."
+        ],
+        answers: [
+          "mitigate", "reconcile", "endorse", "stringent", "verify",
+          "plausible", "exacerbate", "profound", "allocate", "resilient"
+        ],
+        phraseMap: {
+          28: "have a profound impact on",
+          29: "allocate resources to",
+          30: "be vulnerable to"
+        },
+        explanations: {
+          21: "mitigate 意為「減輕、緩和」，指減緩風暴潮損害。",
+          22: "reconcile 意為「調和、協調」，指協調分區規定與住房需求。",
+          23: "endorse 意為「支持、認可」，指市議會支持綠建築獎勵。",
+          24: "stringent 意為「嚴格的」，指符合嚴格能源標準。",
+          25: "verify 意為「核實、查證」，指查核土壤穩定報告。",
+          26: "plausible 意為「看似合理的」，指評估方案是否合情合理。",
+          27: "exacerbate 意為「加劇」，指排水不良會加劇淹水。",
+          28: "profound 意為「深遠的」，have a profound effect on 指產生深遠影響。",
+          29: "allocate 意為「分配」，allocate emergency funds 指分配緊急經費。",
+          30: "resilient 意為「有韌性的」，指各區在極端天氣下更具韌性。"
         }
       }
     ];
@@ -1891,6 +2207,7 @@
             distractorPool[(i * 5 + 1 + sheetNumber) % distractorPool.length],
             distractorPool[(i * 7 + 2 + sheetNumber) % distractorPool.length]
           ];
+          const glossaryItem = WORD_GLOSSARY[word];
           picked[i] = {
             id: `custom_${sheetNumber}_${i}_${word}`,
             prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
@@ -1898,7 +2215,7 @@
             answer: word,
             phrase: "",
             isSupplement: false,
-            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中使用最符合語意。`
+            explanation: `本題針對你輸入的單字「${word}」（${glossaryItem ? glossaryItem.zh : "核心詞彙"}），在句中使用最符合語意。`
           };
         }
       }
@@ -2707,13 +3024,16 @@
     }
 
     function performPart1Update(fromVocabInput = true) {
-      if (isPart1Exhausted()) return false;
+      if (isPart1Exhausted()) return { ok: false, corrections: [] };
+      let corrections = [];
       if (fromVocabInput) {
         const raw = document.getElementById("vocabInput").value;
-        state.customVocab = raw
-          .split(/[\s,，;；\n]+/)
-          .map((w) => w.trim().toLowerCase())
-          .filter(Boolean);
+        const parsed = parseAndCorrectVocabInput(raw);
+        state.customVocab = parsed.words;
+        corrections = parsed.corrections;
+        if (state.customVocab.length > 0) {
+          document.getElementById("vocabInput").value = state.customVocab.join(", ");
+        }
       }
       const nextSheetNumber = state.part1Sheets.length + 1;
       const newSheet = buildPart1Sheet(nextSheetNumber, state.customVocab);
@@ -2721,7 +3041,7 @@
       state.activePart1SheetIdx = state.part1Sheets.length - 1;
       persistProgress();
       renderPart1();
-      return true;
+      return { ok: true, corrections };
     }
 
     function performPart2Update() {
@@ -2925,11 +3245,14 @@
           "第一部分題庫已全部出完，無法再更新；可切換考卷標籤複習。";
         return;
       }
-      performPart1Update(true);
+      const res = performPart1Update(true);
       refreshQuotaUI();
       const sheetNum = getActivePart1Sheet().sheetNumber;
+      const corrNote = res.corrections.length > 0
+        ? `（已自動拼字修正：${res.corrections.join("、")}）`
+        : "";
       document.getElementById("vocabStatus").textContent =
-        `已新增第一部分考卷 #${sheetNum}（優先出未出過題目；尾端不足 10 題會補做錯題）。`;
+        `已新增第一部分考卷 #${sheetNum}${corrNote}（優先出未出過題目；尾端不足 10 題會補做錯題）。`;
     }
 
     function handleUpdatePart2() {
@@ -2980,8 +3303,9 @@
       if (isPart1Exhausted()) {
         notes.push("第一部分題庫已全出完（鎖定）");
       } else {
-        performPart1Update(true);
-        notes.push(`第一部分已新增考卷 #${getActivePart1Sheet().sheetNumber}`);
+        const p1Res = performPart1Update(true);
+        const corrText = p1Res.corrections.length > 0 ? `，修正拼字 ${p1Res.corrections.join("、")}` : "";
+        notes.push(`第一部分已新增考卷 #${getActivePart1Sheet().sheetNumber}${corrText}`);
       }
 
       if (isPart2Exhausted()) {
