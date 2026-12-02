@@ -709,6 +709,11 @@
       <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
       <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；若不小心按了更新，也可點下方考卷標籤回到先前那份作答。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
+      <div class="controls-row" style="margin-bottom:10px;">
+     <button id="updateClozeSet0Btn" type="button" class="small secondary">換克漏字第一篇（11–15題）</button>
+     <button id="updateClozeSet1Btn" type="button" class="small secondary">換克漏字第二篇（16–20題）</button>
+     <span id="part2SubStatus" class="muted"></span>
+   </div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart2Btn" type="button">批改第二部分</button>
@@ -1151,33 +1156,37 @@
       };
     }
 
-    function buildPart2Sheet(sheetNumber, p2Index) {
-      const firstSet = clozePool[p2Index % clozePool.length];
-      const secondSet = clozePool[(p2Index + 1) % clozePool.length];
-      return {
-        sheetNumber,
-        p2Index,
-        sets: [
-          {
-            key: "set0",
-            priorityNum: null,
-            title: `第一篇（第 11–15 題）— ${firstSet.title}`,
-            passage: firstSet.passage,
-            questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
-          },
-          {
-            key: "set1",
-            priorityNum: null,
-            title: `第二篇（第 16–20 題）— ${secondSet.title}`,
-            passage: secondSet.passage,
-            questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
-          }
-        ],
-        answers: {},
-        feedbacks: {},
-        scoreText: ""
-      };
-    }
+   function buildPart2Sheet(sheetNumber, p2Index, set0Idx = null, set1Idx = null) {
+   const idx0 = (set0Idx !== null ? set0Idx : p2Index) % clozePool.length;
+   const idx1 = (set1Idx !== null ? set1Idx : p2Index + 1) % clozePool.length;
+   const firstSet = clozePool[idx0];
+   const secondSet = clozePool[idx1];
+   return {
+     sheetNumber,
+     p2Index: idx0,
+     set0PoolIdx: idx0,
+     set1PoolIdx: idx1,
+     sets: [
+       {
+         key: "set0",
+         priorityNum: null,
+         title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+         passage: firstSet.passage,
+         questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
+       },
+       {
+         key: "set1",
+         priorityNum: null,
+         title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+         passage: secondSet.passage,
+         questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
+       }
+     ],
+     answers: {},
+     feedbacks: {},
+     scoreText: ""
+   };
+ }
 
     function buildPart3Sheet(sheetNumber, p3Index) {
       const poolItem = part3Pool[p3Index % part3Pool.length];
@@ -1807,6 +1816,39 @@
       renderPart2();
     }
 
+    function updateSingleClozeSet(setIndex) {
+   if (!state.isVip && getRemainingQuota("part2") <= 0) {
+     refreshQuotaUI();
+     document.getElementById("part2SubStatus").textContent =
+       "第二部分今日更新次數已達上限，但仍可切回舊考卷作答。";
+     return;
+   }
+
+   if (!state.isVip) {
+     state.quota.part2Used += 1;
+     saveQuotaState(state.quota);
+   }
+
+   const sheet = getActivePart2Sheet();
+   const currentIdx0 = typeof sheet.set0PoolIdx === "number" ? sheet.set0PoolIdx : sheet.p2Index;
+   const currentIdx1 = typeof sheet.set1PoolIdx === "number" ? sheet.set1PoolIdx : (sheet.p2Index + 1) % clozePool.length;
+
+   const nextIdx0 = setIndex === 0 ? (currentIdx0 + 1) % clozePool.length : currentIdx0;
+   const nextIdx1 = setIndex === 1 ? (currentIdx1 + 1) % clozePool.length : currentIdx1;
+
+   const nextSheetNumber = state.part2Sheets.length + 1;
+   const newSheet = buildPart2Sheet(nextSheetNumber, nextIdx0, nextIdx0, nextIdx1);
+   state.part2Sheets.push(newSheet);
+   state.activePart2SheetIdx = state.part2Sheets.length - 1;
+
+   persistProgress();
+   renderPart2();
+   refreshQuotaUI();
+
+   document.getElementById("part2SubStatus").textContent =
+     `已更新克漏字第 ${setIndex === 0 ? "一" : "二"} 篇並新增為考卷 #${nextSheetNumber}（也可切回舊考卷）。`;
+ }
+
     function performPart3Update() {
       if (!state.isVip) {
         state.quota.part3Used += 1;
@@ -1931,7 +1973,7 @@
       const url = new URL(window.location.href);
       url.searchParams.delete("admin");
       url.searchParams.set("p1", String(getActivePart1Sheet().offset + 1));
-      url.searchParams.set("p2", String(getActivePart2Sheet().p2Index + 1));
+      url.searchParams.set("p2", String((getActivePart2Sheet().set0PoolIdx ?? getActivePart2Sheet().p2Index) + 1));
       url.searchParams.set("p3", String(getActivePart3Sheet().p3Index + 1));
       document.getElementById("shareUrlInput").value = url.toString();
     }
@@ -2349,6 +2391,8 @@
     document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
     document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
     document.getElementById("updatePart2Btn").addEventListener("click", handleUpdatePart2);
+    document.getElementById("updateClozeSet0Btn").addEventListener("click", () => updateSingleClozeSet(0));
+    document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
     document.getElementById("updatePart3Btn").addEventListener("click", handleUpdatePart3);
     document.getElementById("updateAllBtn").addEventListener("click", handleUpdateAll);
 
