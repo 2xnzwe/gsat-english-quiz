@@ -784,7 +784,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 60 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 70 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
         </div>
@@ -859,7 +859,7 @@
           <p class="muted" style="margin-bottom:0;">自動收錄答錯或雙擊加入的單字與片語，也可自行輸入單字或片語，系統會自動補充搭配詞與常用片語用法。</p>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="small secondary open-notebook-float-btn">開啟浮動視窗</button>
+          <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
           <button id="clearMistakesBtn" type="button" class="small secondary">清空錯題本</button>
         </div>
       </div>
@@ -868,11 +868,11 @@
         <strong>自行新增單字或片語至錯題本（輸入單字後自動補充搭配詞與常用片語）</strong>
         <div class="manual-inputs-grid">
           <div>
-            <label class="muted" for="manualVocabInput">新增單字（可輸入多個，用逗號或空白分隔）：</label>
+            <label class="muted" for="manualVocabInput">新增單字（可輸入多個，用逗號、空白或換行分隔）：</label>
             <input id="manualVocabInput" type="text" style="width:100%; margin-top:4px;" placeholder="例如：visualize, feasible, mitigate" />
           </div>
           <div>
-            <label class="muted" for="manualPhraseInput">新增片語（可輸入多個，用逗號或分號分隔）：</label>
+            <label class="muted" for="manualPhraseInput">新增片語（可輸入多個，用逗號、分號或換行分隔）：</label>
             <input id="manualPhraseInput" type="text" style="width:100%; margin-top:4px;" placeholder="例如：be reluctant to, reach a consensus" />
           </div>
         </div>
@@ -923,7 +923,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v10";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v11";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -1794,6 +1794,86 @@
         answer: "culminated",
         phrase: "culminate in",
         explanation: "culminate in 意為「最終形成／以……告終」，指原型測試最終產出可靠裝置。"
+      },
+      {
+        id: "v61",
+        prompt: "Teachers use visual timelines to help students ______ historical turning points.",
+        options: ["visualize", "fluctuate", "prohibit", "deteriorate"],
+        answer: "visualize",
+        phrase: "",
+        explanation: "visualize 意為「想像、在腦海中描繪」，指時間軸有助於描繪歷史轉折。"
+      },
+      {
+        id: "v62",
+        prompt: "The council must ______ both housing supply and green space preservation.",
+        options: ["reconcile", "obsolete", "stringent", "detrimental"],
+        answer: "reconcile",
+        phrase: "",
+        explanation: "reconcile 意為「調和、兼顧」，指兼顧住宅供給與綠地保留。"
+      },
+      {
+        id: "v63",
+        prompt: "Frequent power surges can be ______ to delicate laboratory instruments.",
+        options: ["detrimental", "feasible", "explicit", "resilient"],
+        answer: "detrimental",
+        phrase: "be detrimental to",
+        explanation: "be detrimental to 意為「對……有害」，指電湧對精密儀器有害。"
+      },
+      {
+        id: "v64",
+        prompt: "Researchers found a slight ______ between survey estimates and actual attendance.",
+        options: ["discrepancy", "consensus", "dilemma", "flawlessness"],
+        answer: "discrepancy",
+        phrase: "",
+        explanation: "discrepancy 意為「差異、不一致」，指調查預估與實際出席人數有落差。"
+      },
+      {
+        id: "v65",
+        prompt: "Energy-saving habits have become increasingly ______ in modern office buildings.",
+        options: ["pervasive", "obsolete", "stringent", "reluctant"],
+        answer: "pervasive",
+        phrase: "",
+        explanation: "pervasive 意為「普遍存在的」，指節能習慣在現代辦公大樓日漸普遍。"
+      },
+      {
+        id: "v66",
+        prompt: "Clear feedback from mentors helped ______ the interns' confidence during presentations.",
+        options: ["bolster", "deteriorate", "exacerbate", "discrepancy"],
+        answer: "bolster",
+        phrase: "",
+        explanation: "bolster 意為「提振、增強」，指導師回饋增強實習生簡報信心。"
+      },
+      {
+        id: "v67",
+        prompt: "The lab enforces ______ rules on chemical storage to prevent accidents.",
+        options: ["stringent", "obsolete", "pervasive", "spontaneous"],
+        answer: "stringent",
+        phrase: "",
+        explanation: "stringent 意為「嚴格的」，指實驗室執行嚴格化學品存放規定。"
+      },
+      {
+        id: "v68",
+        prompt: "Her theory sounded ______ at first, yet required more field data to confirm.",
+        options: ["plausible", "obsolete", "stringent", "detrimental"],
+        answer: "plausible",
+        phrase: "",
+        explanation: "plausible 意為「看似合理的、可信的」，指理論初聽合理但仍需實證。"
+      },
+      {
+        id: "v69",
+        prompt: "The town launched an ______ campaign to plant ten thousand native trees.",
+        options: ["unprecedented", "ambiguous", "obsolete", "reluctant"],
+        answer: "unprecedented",
+        phrase: "",
+        explanation: "unprecedented 意為「前所未有的」，指前所未有的植樹行動。"
+      },
+      {
+        id: "v70",
+        prompt: "Students often face a ______ when choosing between two elective courses at the same hour.",
+        options: ["dilemma", "consensus", "discrepancy", "fluctuation"],
+        answer: "dilemma",
+        phrase: "",
+        explanation: "dilemma 意為「兩難困境」，指撞堂時的選課兩難。"
       }
     ];
 
@@ -1916,6 +1996,30 @@
           { num: 18, options: ["eligible", "reluctant", "vulnerable", "obsolete"], answer: "eligible", phrase: "be eligible for", zh: "be eligible for 意為「有資格獲得……」。" },
           { num: 19, options: ["diminish", "bolster", "verify", "endorse"], answer: "diminish", phrase: "", zh: "diminish 意為「減弱、消退」，指熱情不致在首月後消退。" },
           { num: 20, options: ["sustain", "exacerbate", "prohibit", "deteriorate"], answer: "sustain", phrase: "", zh: "sustain 意為「維持、延續」，指年復一年維持綠色習慣。" }
+        ]
+      },
+      {
+        id: "cloze_10",
+        title: "克漏字組合 K（再生能源與電網調度）",
+        passage: "Power grids integrating wind and solar energy must handle output that can __11__ throughout the day. Engineers use storage batteries to __12__ peak demand periods. Regular inspections help __13__ potential equipment faults before outages occur. Regulators set __14__ safety standards so backup systems operate reliably. Through coordinated planning, utilities can __15__ clean power supply across seasons.",
+        questions: [
+          { num: 11, options: ["fluctuate", "prohibit", "deteriorate", "endorse"], answer: "fluctuate", phrase: "", zh: "fluctuate 意為「波動、起伏」，指風光發電輸出隨日照與風速起伏。" },
+          { num: 12, options: ["alleviate", "exacerbate", "undermine", "hesitate"], answer: "alleviate", phrase: "", zh: "alleviate 意為「緩解」，alleviate peak demand 指緩解用電尖峰壓力。" },
+          { num: 13, options: ["scrutinize", "fluctuate", "reluctant", "ambiguous"], answer: "scrutinize", phrase: "", zh: "scrutinize 意為「仔細檢視、查核」，指定期檢視潛在故障。" },
+          { num: 14, options: ["stringent", "obsolete", "spontaneous", "fluctuating"], answer: "stringent", phrase: "", zh: "stringent 意為「嚴格的」，指訂定嚴格安全標準。" },
+          { num: 15, options: ["sustain", "deteriorate", "exacerbate", "prohibit"], answer: "sustain", phrase: "", zh: "sustain 意為「維持、延續」，指跨季維持潔淨電力供應。" }
+        ]
+      },
+      {
+        id: "cloze_11",
+        title: "克漏字組合 L（學術寫作與證據論證）",
+        passage: "Strong academic essays present a clear thesis and __16__ every major claim with reliable evidence. Writers avoid __17__ phrasing so readers immediately grasp the core argument. When sources conflict, researchers __18__ opposing viewpoints carefully before drawing conclusions. Mentors often __19__ the value of outlining paragraphs first. With steady revision, students can __20__ persuasive arguments on complex topics.",
+        questions: [
+          { num: 16, options: ["substantiate", "fluctuate", "prohibit", "deteriorate"], answer: "substantiate", phrase: "", zh: "substantiate 意為「證實、佐證」，指以可靠證據支持論點。" },
+          { num: 17, options: ["ambiguous", "feasible", "resilient", "prudent"], answer: "ambiguous", phrase: "", zh: "ambiguous 意為「模稜兩可的」，指避免含糊措辭。" },
+          { num: 18, options: ["reconcile", "exacerbate", "deteriorate", "prohibit"], answer: "reconcile", phrase: "", zh: "reconcile 意為「調和、審慎整合」，指審慎處理對立觀點。" },
+          { num: 19, options: ["reiterate", "fluctuate", "deteriorate", "exacerbate"], answer: "reiterate", phrase: "", zh: "reiterate 意為「重申、再次強調」，指導師反覆強調先列大綱的價值。" },
+          { num: 20, options: ["consolidate", "diminish", "undermine", "hesitate"], answer: "consolidate", phrase: "", zh: "consolidate 意為「鞏固、整合」，指整合形成具說服力的論證。" }
         ]
       }
     ];
@@ -2291,6 +2395,88 @@
           28: "bolster 指「提振、增強」，bolster confidence 指增強信心。",
           29: "flawless 指「無瑕疵的」，指追求嚴謹無瑕的研究方法。",
           30: "culminate in 指「最終演變為／以……告終」，指最終舉辦公開研討會。"
+        }
+      },
+      {
+        id: "p3_9",
+        title: "文意選填篇目 10：智慧校園與學習分析",
+        words: [
+          "visualize", "eligible", "anticipate", "comprehend", "substantiate",
+          "allocate", "reiterate", "pragmatic", "consolidate", "resilient"
+        ],
+        passageParts: [
+          "Interactive charts help students ",
+          " trends in long-term practice logs. Course coordinators ",
+          " peak study traffic before midterms and finals. Clear summaries help learners ",
+          " key concepts faster. To ",
+          " teaching improvements, faculty track quiz accuracy over time. Students meeting attendance rules are ",
+          " for extra lab sessions. Departments ",
+          " tutoring hours fairly across courses. Instructors ",
+          " academic integrity guidelines at orientation. A ",
+          " revision plan keeps daily goals achievable. Finally, teams ",
+          " study notes into a ",
+          " review guide."
+        ],
+        answers: [
+          "visualize", "anticipate", "comprehend", "substantiate", "eligible",
+          "allocate", "reiterate", "pragmatic", "consolidate", "resilient"
+        ],
+        phraseMap: {
+          25: "be eligible for",
+          26: "allocate resources to"
+        },
+        explanations: {
+          21: "visualize 意為「在腦中描繪、視覺化」，指圖表幫助呈現趨勢。",
+          22: "anticipate 意為「預期、預料」，指預估期中期末前的讀書尖峰。",
+          23: "comprehend 意為「理解」，指摘要幫助更快理解核心概念。",
+          24: "substantiate 意為「證實、佐證」，指以準確率追蹤佐證教學改善。",
+          25: "eligible 意為「有資格的」，be eligible for 指符合額外實驗時段資格。",
+          26: "allocate 意為「分配」，指公平分配輔導時數。",
+          27: "reiterate 意為「重申」，指迎新時重申學術誠信規範。",
+          28: "pragmatic 意為「務實的」，指務實的複習計畫。",
+          29: "consolidate 意為「彙整、整合」，指將筆記彙整成複習指南。",
+          30: "resilient 意為「具韌性的」，指能支撐長期穩健複習的指南。"
+        }
+      },
+      {
+        id: "p3_10",
+        title: "文意選填篇目 11：環境監測與跨界治理",
+        words: [
+          "mitigate", "consensus", "dilemma", "verify", "exacerbate",
+          "endorse", "reconcile", "plausible", "profound", "unprecedented"
+        ],
+        passageParts: [
+          "Watershed partnerships aim to ",
+          " erosion and runoff impacts across river basins. Local leaders often balance short-term costs against long-term gains in a familiar ",
+          ". Public forums help stakeholders build a ",
+          " on restoration priorities. Scientists ",
+          " water-quality readings and examine whether explanations sound ",
+          ". Unchecked construction runoff can ",
+          " turbidity, whereas riparian buffers have a ",
+          " effect on habitat health. Regional boards ",
+          " joint action plans at an ",
+          " scale and ",
+          " differing municipal schedules."
+        ],
+        answers: [
+          "mitigate", "dilemma", "consensus", "verify", "plausible",
+          "exacerbate", "profound", "endorse", "unprecedented", "reconcile"
+        ],
+        phraseMap: {
+          23: "reach a consensus",
+          27: "have a profound impact on"
+        },
+        explanations: {
+          21: "mitigate 意為「減輕、緩和」，指減輕侵蝕與逕流影響。",
+          22: "dilemma 意為「兩難困境」，指短期成本與長期效益的兩難。",
+          23: "consensus 意為「共識」，build a consensus 指建立共識。",
+          24: "verify 意為「核實、查證」，指查核水質讀數。",
+          25: "plausible 意為「看似合理的」，指檢視解釋是否合情合理。",
+          26: "exacerbate 意為「加劇」，指未受控逕流會加劇混濁度。",
+          27: "profound 意為「深遠的」，have a profound effect on 指深遠影響。",
+          28: "endorse 意為「支持、認可」，指區域委員會認可聯合行動計畫。",
+          29: "unprecedented 意為「前所未有的」，指前所未有的規模。",
+          30: "reconcile 意為「調和、協調」，指協調不同市鎮的時程。"
         }
       }
     ];
@@ -2786,7 +2972,8 @@
       return {
         phrase: phraseKey,
         zh: "常用片語／搭配結構",
-        usage: `片語「${phraseKey}」：建議搭配完整句子記憶主詞與受詞（或動名詞／介系詞）結構，並留意時態變化。`
+        usage: `片語「${phraseKey}」：建議搭配完整句子記憶主詞與受詞（或動名詞／介系詞）結構，並留意時態變化。`,
+        count: existingCount + 1
       };
     }
 
