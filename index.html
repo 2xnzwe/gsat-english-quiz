@@ -208,6 +208,67 @@
       border: 1px solid var(--border);
     }
 
+    .quota-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secret-trigger {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.55;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .secret-trigger:hover:not(:disabled) {
+      background: none;
+      color: var(--primary-dark);
+      opacity: 1;
+    }
+
+    .secret-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .secret-box.open {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secret-input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      min-width: 190px;
+    }
+
+    .vip-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
     .quota-badges {
       display: flex;
       flex-wrap: wrap;
@@ -228,6 +289,12 @@
       background: var(--danger-soft);
       border-color: #fecaca;
       color: var(--danger);
+    }
+
+    .quota-badge.vip {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
     }
 
     .exam-tabs-bar {
@@ -452,10 +519,24 @@
       <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
 
       <div class="quota-panel">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-          <strong>題組更新控制與每日額度（每天 04:00 GMT+8 重置）</strong>
-          <span id="resetCountdownText" class="muted"></span>
+        <div class="quota-header">
+          <div>
+            <strong>題組更新控制與每日額度（每天 04:00 GMT+8 重置）</strong>
+            <span id="vipStatusBadge" class="vip-pill" style="display:none; margin-left:6px;">特權無限更新已啟用</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="resetCountdownText" class="muted"></span>
+            <button id="secretTriggerBtn" type="button" class="secret-trigger">特權</button>
+          </div>
         </div>
+
+        <div id="secretBox" class="secret-box">
+          <input id="secretPassInput" class="secret-input" type="password" placeholder="輸入特權通行碼" />
+          <button id="unlockVipBtn" type="button" class="small">啟用無限更新</button>
+          <button id="lockVipBtn" type="button" class="small secondary" style="display:none;">關閉特權</button>
+          <span id="secretMsg" class="muted"></span>
+        </div>
+
         <div class="quota-badges">
           <span id="quotaPart1Badge" class="quota-badge">第一部分：不限次數</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
@@ -525,6 +606,8 @@
     const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
+    const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
+    const ADMIN_PASSCODE = "GSAT-VIP-2026";
 
     const WORD_GLOSSARY = {
       consequence: { zh: "後果；結果", usage: "face the consequences of（承擔……的後果）" },
@@ -806,6 +889,31 @@
       return `${yyyy}/${mm}/${dd} ${hh}:${min} (GMT+8)`;
     }
 
+    function loadVipState() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("admin") === ADMIN_PASSCODE) {
+          sessionStorage.setItem(VIP_STORAGE_KEY, "1");
+          return true;
+        }
+        return sessionStorage.getItem(VIP_STORAGE_KEY) === "1";
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function saveVipState(enabled) {
+      try {
+        if (enabled) {
+          sessionStorage.setItem(VIP_STORAGE_KEY, "1");
+        } else {
+          sessionStorage.removeItem(VIP_STORAGE_KEY);
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
     function loadQuotaState() {
       const cycle = getCurrentGmt8CycleKey();
       const fallback = {
@@ -917,6 +1025,7 @@
       p2Index: 0,
       p3Index: 1,
       customVocab: [],
+      isVip: loadVipState(),
       quota: loadQuotaState(),
       part1Sheets: [buildPart1Sheet(1, 0, [])],
       activePart1SheetIdx: 0,
@@ -952,6 +1061,7 @@
     }
 
     function getRemainingQuota(partKey) {
+      if (state.isVip) return Infinity;
       syncDailyCycleIfNeeded();
       if (partKey === "part2") {
         return Math.max(0, DAILY_LIMIT - state.quota.part2Used);
@@ -1375,8 +1485,10 @@
     }
 
     function performPart2Update() {
-      state.quota.part2Used += 1;
-      saveQuotaState(state.quota);
+      if (!state.isVip) {
+        state.quota.part2Used += 1;
+        saveQuotaState(state.quota);
+      }
       state.p2Index = (state.p2Index + 1) % CLOZE_POOL.length;
       const nextSheetNumber = state.part2Sheets.length + 1;
       const newSheet = buildPart2Sheet(nextSheetNumber, state.p2Index);
@@ -1386,8 +1498,10 @@
     }
 
     function performPart3Update() {
-      state.quota.part3Used += 1;
-      saveQuotaState(state.quota);
+      if (!state.isVip) {
+        state.quota.part3Used += 1;
+        saveQuotaState(state.quota);
+      }
       state.p3Index = (state.p3Index + 1) % PART3_POOL.length;
       const nextSheetNumber = state.part3Sheets.length + 1;
       const newSheet = buildPart3Sheet(nextSheetNumber, state.p3Index);
@@ -1398,21 +1512,36 @@
 
     function refreshQuotaUI() {
       const cycle = syncDailyCycleIfNeeded();
-      const rem2 = getRemainingQuota("part2");
-      const rem3 = getRemainingQuota("part3");
-
       const badge2 = document.getElementById("quotaPart2Badge");
       const badge3 = document.getElementById("quotaPart3Badge");
       const btn2 = document.getElementById("updatePart2Btn");
       const btn3 = document.getElementById("updatePart3Btn");
+      const vipBadge = document.getElementById("vipStatusBadge");
+      const lockBtn = document.getElementById("lockVipBtn");
 
-      badge2.textContent = `第二部分：剩餘 ${rem2} / ${DAILY_LIMIT} 次`;
-      badge2.className = `quota-badge ${rem2 === 0 ? "exhausted" : ""}`;
-      btn2.disabled = rem2 <= 0;
+      if (state.isVip) {
+        vipBadge.style.display = "inline-block";
+        lockBtn.style.display = "inline-block";
+        badge2.textContent = "第二部分：特權無限次";
+        badge2.className = "quota-badge vip";
+        badge3.textContent = "第三部分：特權無限次";
+        badge3.className = "quota-badge vip";
+        btn2.disabled = false;
+        btn3.disabled = false;
+      } else {
+        vipBadge.style.display = "none";
+        lockBtn.style.display = "none";
+        const rem2 = getRemainingQuota("part2");
+        const rem3 = getRemainingQuota("part3");
 
-      badge3.textContent = `第三部分：剩餘 ${rem3} / ${DAILY_LIMIT} 次`;
-      badge3.className = `quota-badge ${rem3 === 0 ? "exhausted" : ""}`;
-      btn3.disabled = rem3 <= 0;
+        badge2.textContent = `第二部分：剩餘 ${rem2} / ${DAILY_LIMIT} 次`;
+        badge2.className = `quota-badge ${rem2 === 0 ? "exhausted" : ""}`;
+        btn2.disabled = rem2 <= 0;
+
+        badge3.textContent = `第三部分：剩餘 ${rem3} / ${DAILY_LIMIT} 次`;
+        badge3.className = `quota-badge ${rem3 === 0 ? "exhausted" : ""}`;
+        btn3.disabled = rem3 <= 0;
+      }
 
       document.getElementById("resetCountdownText").textContent =
         `下次重置：${formatGmt8DateTime(cycle.nextResetUtcMs)}`;
@@ -1432,7 +1561,7 @@
     }
 
     function handleUpdatePart2() {
-      if (getRemainingQuota("part2") <= 0) {
+      if (!state.isVip && getRemainingQuota("part2") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
           "第二部分今日更新次數已達 2 次上限，但你仍可點選下方考卷標籤回到已刷出的考卷作答。";
@@ -1441,12 +1570,13 @@
       performPart2Update();
       refreshQuotaUI();
       const sheetNum = getActivePart2Sheet().sheetNumber;
-      document.getElementById("vocabStatus").textContent =
-        `已新增第二部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
+      document.getElementById("vocabStatus").textContent = state.isVip
+        ? `（特權模式）已新增第二部分考卷 #${sheetNum}（不扣次數）。`
+        : `已新增第二部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
     }
 
     function handleUpdatePart3() {
-      if (getRemainingQuota("part3") <= 0) {
+      if (!state.isVip && getRemainingQuota("part3") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
           "第三部分今日更新次數已達 2 次上限，但你仍可點選下方考卷標籤回到已刷出的考卷作答。";
@@ -1455,14 +1585,15 @@
       performPart3Update();
       refreshQuotaUI();
       const sheetNum = getActivePart3Sheet().sheetNumber;
-      document.getElementById("vocabStatus").textContent =
-        `已新增第三部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
+      document.getElementById("vocabStatus").textContent = state.isVip
+        ? `（特權模式）已新增第三部分考卷 #${sheetNum}（不扣次數）。`
+        : `已新增第三部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
     }
 
     function handleUpdateAll() {
       performPart1Update(true);
-      const can2 = getRemainingQuota("part2") > 0;
-      const can3 = getRemainingQuota("part3") > 0;
+      const can2 = state.isVip || getRemainingQuota("part2") > 0;
+      const can3 = state.isVip || getRemainingQuota("part3") > 0;
       if (can2) performPart2Update();
       if (can3) performPart3Update();
       refreshQuotaUI();
@@ -1470,12 +1601,16 @@
       const notes = [`第一部分已新增考卷 #${getActivePart1Sheet().sheetNumber}`];
       notes.push(
         can2
-          ? `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（剩 ${getRemainingQuota("part2")} 次）`
+          ? state.isVip
+            ? `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（特權無限）`
+            : `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（剩 ${getRemainingQuota("part2")} 次）`
           : "第二部分今日已達上限（可切回舊卷寫）"
       );
       notes.push(
         can3
-          ? `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（剩 ${getRemainingQuota("part3")} 次）`
+          ? state.isVip
+            ? `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（特權無限）`
+            : `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（剩 ${getRemainingQuota("part3")} 次）`
           : "第三部分今日已達上限（可切回舊卷寫）"
       );
       document.getElementById("vocabStatus").textContent = `更新全部處理完成：${notes.join("；")}。`;
@@ -1483,7 +1618,8 @@
 
     function updateShareUrl() {
       const url = new URL(window.location.href);
-      url.searchParams.set("p1", String(getActivePart1Sheet().p1Index + 1 || state.p1Offset + 1));
+      url.searchParams.delete("admin");
+      url.searchParams.set("p1", String(getActivePart1Sheet().offset + 1));
       url.searchParams.set("p2", String(getActivePart2Sheet().p2Index + 1));
       url.searchParams.set("p3", String(getActivePart3Sheet().p3Index + 1));
       document.getElementById("shareUrlInput").value = url.toString();
@@ -1509,6 +1645,41 @@
         document.execCommand("copy");
         status.textContent = "已複製網址！";
       }
+    }
+
+    function initSecretControls() {
+      const triggerBtn = document.getElementById("secretTriggerBtn");
+      const box = document.getElementById("secretBox");
+      const input = document.getElementById("secretPassInput");
+      const unlockBtn = document.getElementById("unlockVipBtn");
+      const lockBtn = document.getElementById("lockVipBtn");
+      const msg = document.getElementById("secretMsg");
+
+      triggerBtn.addEventListener("click", () => {
+        box.classList.toggle("open");
+        if (box.classList.contains("open")) {
+          input.focus();
+        }
+      });
+
+      unlockBtn.addEventListener("click", () => {
+        if (input.value === ADMIN_PASSCODE) {
+          state.isVip = true;
+          saveVipState(true);
+          input.value = "";
+          msg.textContent = "已啟用特權無限更新。";
+          refreshQuotaUI();
+        } else {
+          msg.textContent = "通行碼不正確。";
+        }
+      });
+
+      lockBtn.addEventListener("click", () => {
+        state.isVip = false;
+        saveVipState(false);
+        msg.textContent = "已關閉特權模式，恢復一般每日額度限制。";
+        refreshQuotaUI();
+      });
     }
 
     function initDraggableBank() {
@@ -1587,6 +1758,7 @@
     renderPart2();
     renderPart3();
     refreshQuotaUI();
+    initSecretControls();
     initDraggableBank();
     initNavigationHighlight();
 
