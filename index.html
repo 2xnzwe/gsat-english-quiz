@@ -35,7 +35,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.65;
-      padding-bottom: 120px;
+      padding-bottom: 130px;
     }
 
     .topbar {
@@ -155,11 +155,16 @@
       font-weight: 600;
       background: var(--primary);
       color: #fff;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: var(--primary-dark);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     button.secondary {
@@ -167,7 +172,7 @@
       color: var(--ink);
     }
 
-    button.secondary:hover {
+    button.secondary:hover:not(:disabled) {
       background: #cbd5e1;
     }
 
@@ -178,7 +183,7 @@
 
     textarea {
       width: 100%;
-      min-height: 86px;
+      min-height: 82px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -193,6 +198,36 @@
       align-items: center;
       gap: 10px;
       margin-top: 10px;
+    }
+
+    .quota-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .quota-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quota-badge {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .quota-badge.exhausted {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
     }
 
     .question-item {
@@ -263,7 +298,7 @@
 
     .blank-slot {
       display: inline-block;
-      min-width: 78px;
+      min-width: 82px;
       text-align: center;
       padding: 2px 8px;
       margin: 0 2px;
@@ -290,7 +325,7 @@
       position: fixed;
       right: 18px;
       bottom: 18px;
-      width: 270px;
+      width: 275px;
       max-width: calc(100vw - 36px);
       background: #ffffff;
       border: 1.5px solid var(--primary);
@@ -339,7 +374,7 @@
       border: 1px solid #bfdbfe;
     }
 
-    .bank-word-btn:hover {
+    .bank-word-btn:hover:not(:disabled) {
       background: var(--primary);
       color: #fff;
     }
@@ -370,7 +405,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題），並支援每日新單字出題與逐題/全卷批改。</p>
+      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新與每日重置機制。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -378,18 +413,33 @@
         <button id="copyUrlBtn" type="button">複製分享網址</button>
       </div>
       <div id="copyStatus" class="muted" style="margin-top:6px;"></div>
-      <div class="notice">
-        提醒：此檔案需上傳到公開網址（如 GitHub Pages）後，別人才能透過該公開網址開啟；若題目有更新，需重新上傳更新後的檔案，且已開啟舊頁面的朋友需重新整理才會看到新內容。
+
+      <h3>今日新單字設定（主要套用於第一部分詞彙題）</h3>
+      <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
+
+      <div class="quota-panel">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <strong>題組更新控制與每日額度（每天 04:00 GMT+8 重置）</strong>
+          <span id="resetCountdownText" class="muted"></span>
+        </div>
+        <div class="quota-badges">
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：不限次數</span>
+          <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
+          <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
+        </div>
+        <div class="controls-row">
+          <button id="updatePart1Btn" type="button">更新第一部分</button>
+          <button id="updatePart2Btn" class="secondary" type="button">更新第二部分</button>
+          <button id="updatePart3Btn" class="secondary" type="button">更新第三部分</button>
+          <button id="updateAllBtn" type="button">更新全部</button>
+          <button id="noNewVocabBtn" class="secondary" type="button">清除新單字並更新第一部分</button>
+        </div>
+        <div id="vocabStatus" class="muted" style="margin-top:8px;"></div>
       </div>
 
-      <h3>今日新單字設定</h3>
-      <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
-      <div class="controls-row">
-        <button id="generateWithVocabBtn" type="button">依新單字產生新題目</button>
-        <button id="noNewVocabBtn" class="secondary" type="button">今天沒有提供新單字</button>
-        <button id="newSetBtn" class="secondary" type="button">換一份全新題組</button>
+      <div class="notice">
+        提醒：更新額度與作答紀錄皆保存在本機瀏覽器中，不傳送至外部伺服器；因無後端伺服器，若刻意清除瀏覽器資料或更改系統時間，前端計數可能被重置。
       </div>
-      <div id="vocabStatus" class="muted" style="margin-top:8px;"></div>
     </section>
 
     <section id="part1" class="card">
@@ -413,7 +463,7 @@
 
     <section id="part3" class="card">
       <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
-      <p class="muted">先點擊文章中的空格（如 <code>(31)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
+      <p class="muted">先點擊文章中的空格（如 <code>(21)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart3Btn" type="button">批改第三部分</button>
@@ -432,6 +482,12 @@
   </aside>
 
   <script>
+    const DAILY_LIMIT = 2;
+    const GMT8_OFFSET_MS = 8 * 60 * 60 * 1000;
+    const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
+
     const WORD_GLOSSARY = {
       consequence: { zh: "後果；結果", usage: "face the consequences of（承擔……的後果）" },
       reluctant: { zh: "勉強的；不情願的", usage: "be reluctant to + V（不願意做……）" },
@@ -458,79 +514,79 @@
     const QUESTION_BANK = [
       {
         id: "v1",
-        prompt: "1. After ignoring the early warning signs, the team had to face the serious ______ of their delay.",
+        prompt: "After ignoring the early warning signs, the team had to face the serious ______ of their delay.",
         options: ["consequence", "consensus", "fluctuate", "spontaneous"],
         answer: "consequence",
         explanation: "句意為「忽略早期警訊後，團隊必須面對延誤所帶來的嚴重後果」。consequence 意為「後果」。"
       },
       {
         id: "v2",
-        prompt: "2. Many commuters were ______ to switch to the new route until they saw how much time it saved.",
+        prompt: "Many commuters were ______ to switch to the new route until they saw how much time it saved.",
         options: ["reluctant", "feasible", "explicit", "eligible"],
         answer: "reluctant",
         explanation: "be reluctant to + 原形動詞表示「不情願做……」，符合「看到省下多少時間前都不太願意換路線」的語意。"
       },
       {
         id: "v3",
-        prompt: "3. Local habitats require clean water and diverse plants to ______ wildlife populations year-round.",
+        prompt: "Local habitats require clean water and diverse plants to ______ wildlife populations year-round.",
         options: ["sustain", "diminish", "undermine", "scrutinize"],
         answer: "sustain",
         explanation: "sustain 在此指「維持、支撐（生命或生態）」，與後面的 wildlife populations 搭配最恰當。"
       },
       {
         id: "v4",
-        prompt: "4. Short stretching breaks during long study sessions can help ______ neck and shoulder tension.",
+        prompt: "Short stretching breaks during long study sessions can help ______ neck and shoulder tension.",
         options: ["alleviate", "fluctuate", "allocate", "implement"],
         answer: "alleviate",
         explanation: "alleviate 意為「減輕、緩解」，常與 tension、pain、stress 等詞搭配。"
       },
       {
         id: "v5",
-        prompt: "5. The instruction manual was so ______ that readers interpreted the safety steps in completely different ways.",
+        prompt: "The instruction manual was so ______ that readers interpreted the safety steps in completely different ways.",
         options: ["ambiguous", "resilient", "profound", "eligible"],
         answer: "ambiguous",
         explanation: "ambiguous 指「模稜兩可的、語意不清的」，造成讀者對安全步驟有不同解讀。"
       },
       {
         id: "v6",
-        prompt: "6. Before launching the project, engineers must confirm that the budget is realistic and ______.",
+        prompt: "Before launching the project, engineers must confirm that the budget is realistic and ______.",
         options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
         answer: "feasible",
         explanation: "feasible 意為「可行的、行得通的」，與 realistic 並列描述計畫條件。"
       },
       {
         id: "v7",
-        prompt: "7. When a city grows rapidly, some adjustments to public transportation become ______.",
+        prompt: "When a city grows rapidly, some adjustments to public transportation become ______.",
         options: ["inevitable", "ambiguous", "resilient", "explicit"],
         answer: "inevitable",
         explanation: "inevitable 意為「不可避免的、必然的」，符合都市快速成長下的交通調整需求。"
       },
       {
         id: "v8",
-        prompt: "8. After hours of discussion, the committee finally reached a ______ on the new campus guidelines.",
+        prompt: "After hours of discussion, the committee finally reached a ______ on the new campus guidelines.",
         options: ["consensus", "consequence", "fluctuate", "diminish"],
         answer: "consensus",
         explanation: "reach a consensus on 為常見搭配詞，意為「就……達成共識」。"
       },
       {
         id: "v9",
-        prompt: "9. Weekend ticket sales tend to ______ depending on weather conditions and local events.",
+        prompt: "Weekend ticket sales tend to ______ depending on weather conditions and local events.",
         options: ["fluctuate", "allocate", "sustain", "alleviate"],
         answer: "fluctuate",
         explanation: "fluctuate 指「波動、起伏」，對應天氣與活動帶來的銷量變化。"
       },
       {
         id: "v10",
-        prompt: "10. Students who maintain a high attendance record are ______ for the exchange scholarship.",
+        prompt: "Students who maintain a high attendance record are ______ for the exchange scholarship.",
         options: ["eligible", "vulnerable", "ambiguous", "inevitable"],
         answer: "eligible",
         explanation: "be eligible for 表示「具備……的資格」，符合申請交換獎學金的語境。"
       }
     ];
 
-    const CLOZE_SETS = [
+    const CLOZE_POOL = [
       {
-        title: "第一篇（第 11–15 題）",
+        title: "克漏字組合 A（第 11–15 題）",
         passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
         questions: [
           { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", zh: "alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
@@ -541,7 +597,7 @@
         ]
       },
       {
-        title: "第二篇（第 16–20 題）",
+        title: "克漏字組合 B（第 16–20 題）",
         passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
         questions: [
           { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", zh: "profound 意為「深遠的、深刻的」，指對複雜概念有更深入的理解。" },
@@ -550,55 +606,251 @@
           { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", zh: "consequences 在此指「成果／後果」，與後文 cramming gains 相呼應。" },
           { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", zh: "fluctuate 指「波動、變動」，指即使行程有所變動仍能維持習慣。" }
         ]
+      },
+      {
+        title: "克漏字組合 C（第 11–15 題）",
+        passage: "Public transit agencies increasingly rely on real-time sensor data to track delays and crowd density. When trains are held up by signal faults, clear updates help passengers __11__ frustration and plan alternative routes. Rather than leaving riders guessing, transparent communication can __12__ public trust. Analysts also __13__ passenger flow patterns to decide where to add shuttle buses. While system upgrades remain __14__ after severe storms, modern backup protocols make recovery far more __15__ than in the past.",
+        questions: [
+          { num: 11, options: ["alleviate", "provoke", "imitate", "conceal"], answer: "alleviate", zh: "alleviate 意為「緩解」，alleviate frustration 指「緩解乘客的挫折與焦躁」。" },
+          { num: 12, options: ["sustain", "undermine", "forbid", "postpone"], answer: "sustain", zh: "sustain 意為「維持」，指透明溝通能維持公眾信任。" },
+          { num: 13, options: ["scrutinize", "hesitate", "protest", "decorate"], answer: "scrutinize", zh: "scrutinize 意為「仔細分析、檢視」，指分析師仔細檢視人流模式。" },
+          { num: 14, options: ["inevitable", "ambiguous", "spontaneous", "reluctant"], answer: "inevitable", zh: "inevitable 意為「不可避免的」，指風暴後的系統升級調整在所難免。" },
+          { num: 15, options: ["feasible", "fragile", "passive", "indifferent"], answer: "feasible", zh: "feasible 意為「可行的」，指備援機制讓復原更可行有效。" }
+        ]
+      },
+      {
+        title: "克漏字組合 D（第 16–20 題）",
+        passage: "Small businesses often face tough choices when expanding into new markets. A careful survey helps founders gather __16__ feedback from potential customers before investing heavily. Leaders must also __17__ funds wisely so marketing costs do not crowd out product quality. If early trials reveal flaws, teams should stay __18__ and refine their workflow rather than giving up. Over time, steady execution yields meaningful __19__ as demand gradually grows and seasonal swings __20__.",
+        questions: [
+          { num: 16, options: ["explicit", "vague", "accidental", "fragile"], answer: "explicit", zh: "explicit 意為「明確的、具體的」，指取得明確的顧客回饋。" },
+          { num: 17, options: ["allocate", "conceal", "hesitate", "protest"], answer: "allocate", zh: "allocate 意為「分配」，allocate funds wisely 指「妥善分配資金」。" },
+          { num: 18, options: ["resilient", "fragile", "passive", "indifferent"], answer: "resilient", zh: "resilient 意為「有韌性的、能迅速調適的」。" },
+          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", zh: "consequences 在此指「成果／成效」，對應穩健執行帶來的成果。" },
+          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", zh: "fluctuate 指「波動、起伏」，對應季節性波動。" }
+        ]
       }
     ];
 
-    const PART3_DATA = {
-      words: [
-        "sustain", "reluctant", "consensus", "vulnerable", "implement",
-        "spontaneous", "scrutinize", "inevitable", "alleviate", "feasible"
-      ],
-      passageParts: [
-        "Urban libraries are evolving from quiet book repositories into active learning centers. Many now host workshops where teenagers are no longer ",
-        " to speak up in group discussions. To ",
-        " these programs over time, librarians partner with local educators and volunteers. When staff members ",
-        " which activities draw the highest participation, they can adjust schedules to better serve working families. Reaching a ",
-        " among funding partners is often the first hurdle before launching a new initiative. Once leaders ",
-        " a clear plan, community response can be surprisingly ",
-        ", sparking study clubs and peer tutoring. Of course, budget shifts are ",
-        ", especially when municipal grants tighten. Older buildings may also be ",
-        " to weather damage or aging equipment, so upgrades must remain ",
-        " within modest limits. Together, these efforts help ",
-        " educational gaps across neighborhoods."
-      ],
-      answers: [
-        "reluctant", "sustain", "scrutinize", "consensus", "implement",
-        "spontaneous", "inevitable", "vulnerable", "feasible", "alleviate"
-      ],
-      explanations: {
-        21: "be reluctant to + V 為「不情願做……」，符合青少年不再怯於在討論中發聲。",
-        22: "sustain these programs 指「長期維持這些計畫」。",
-        23: "scrutinize 指「仔細檢視、分析」，搭配找出參與度最高的活動。",
-        24: "reach a consensus 指「達成共識」。",
-        25: "implement a clear plan 指「落實／執行明確計畫」。",
-        26: "spontaneous 指「自發的、自然的」，形容社群產生的讀書會與互助。",
-        27: "inevitable 指「不可避免的」，指預算變動是常態。",
-        28: "be vulnerable to 指「容易受到……影響／損害」。",
-        29: "feasible 指「可行的」，指在有限預算下仍可執行。",
-        30: "alleviate educational gaps 指「縮小／緩解教育落差」。"
+    const PART3_POOL = [
+      {
+        title: "文意選填篇目 1：社區圖書館轉型",
+        words: [
+          "sustain", "reluctant", "consensus", "vulnerable", "implement",
+          "spontaneous", "scrutinize", "inevitable", "alleviate", "feasible"
+        ],
+        passageParts: [
+          "Urban libraries are evolving from quiet book repositories into active learning centers. Many now host workshops where teenagers are no longer ",
+          " to speak up in group discussions. To ",
+          " these programs over time, librarians partner with local educators and volunteers. When staff members ",
+          " which activities draw the highest participation, they can adjust schedules to better serve working families. Reaching a ",
+          " among funding partners is often the first hurdle before launching a new initiative. Once leaders ",
+          " a clear plan, community response can be surprisingly ",
+          ", sparking study clubs and peer tutoring. Of course, budget shifts are ",
+          ", especially when municipal grants tighten. Older buildings may also be ",
+          " to weather damage or aging equipment, so upgrades must remain ",
+          " within modest limits. Together, these efforts help ",
+          " educational gaps across neighborhoods."
+        ],
+        answers: [
+          "reluctant", "sustain", "scrutinize", "consensus", "implement",
+          "spontaneous", "inevitable", "vulnerable", "feasible", "alleviate"
+        ],
+        explanations: {
+          21: "be reluctant to + V 為「不情願做……」，符合青少年不再怯於在討論中發聲。",
+          22: "sustain these programs 指「長期維持這些計畫」。",
+          23: "scrutinize 指「仔細檢視、分析」，搭配找出參與度最高的活動。",
+          24: "reach a consensus 指「達成共識」。",
+          25: "implement a clear plan 指「落實／執行明確計畫」。",
+          26: "spontaneous 指「自發的、自然的」，形容社群產生的讀書會與互助。",
+          27: "inevitable 指「不可避免的」，指預算變動是常態。",
+          28: "be vulnerable to 指「容易受到……影響／損害」。",
+          29: "feasible 指「可行的」，指在有限預算下仍可執行。",
+          30: "alleviate educational gaps 指「縮小／緩解教育落差」。"
+        }
+      },
+      {
+        title: "文意選填篇目 2：城市綠化與永續校園",
+        words: [
+          "allocate", "ambiguous", "profound", "eligible", "diminish",
+          "explicit", "undermine", "resilient", "consequence", "fluctuate"
+        ],
+        passageParts: [
+          "Many schools are redesigning courtyards to combine outdoor classrooms with rainwater gardens. First, administrators set ",
+          " environmental goals so students and teachers share a clear vision. Next, committees ",
+          " small grants to native shrubs and permeable paving. Unclear rules can easily ",
+          " daily maintenance, so guidelines should never remain ",
+          ". Research shows that hands-on nature projects can have a ",
+          " effect on students' focus and calm. Even when midday temperatures ",
+          ", shaded walkways help ",
+          " heat stress between classes. Students who complete field logs may become ",
+          " for summer ecology internships. While heavy downpours remain a ",
+          " of extreme weather, well-drained beds prove far more ",
+          " and gradually ",
+          " runoff peaks."
+        ],
+        passageParts10: [
+          "Many schools are redesigning courtyards to combine outdoor classrooms with rainwater gardens. First, administrators set ",
+          " environmental goals so students and teachers share a clear vision. Next, committees ",
+          " small grants to native shrubs and permeable paving. Unclear rules can easily ",
+          " daily maintenance, so guidelines should never remain ",
+          ". Research shows that hands-on nature projects can have a ",
+          " effect on students' focus and calm. Even when midday temperatures ",
+          ", shaded walkways help ",
+          " heat stress between classes. Students who complete field logs may become ",
+          " for summer ecology internships. Well-drained beds also prove far more ",
+          " during storms and help ",
+          " runoff peaks."
+        ],
+        answers: [
+          "explicit", "allocate", "undermine", "ambiguous", "profound",
+          "fluctuate", "alleviate", "eligible", "resilient", "diminish"
+        ],
+        explanations: {
+          21: "explicit 指「明確的」，set explicit environmental goals 指「訂定明確環境目標」。",
+          22: "allocate 指「分配」，allocate small grants to 指「將小額補助分配給……」。",
+          23: "undermine 指「削弱、破壞」，指模糊規則會破壞日常維護。",
+          24: "ambiguous 指「模稜兩可的」，規範不應含糊不清。",
+          25: "profound 指「深遠的」，have a profound effect on 指「對……產生深遠影響」。",
+          26: "fluctuate 指「波動、起伏」，指午間氣溫起伏。",
+          27: "alleviate 指「緩解」，alleviate heat stress 指「緩解熱壓力」。",
+          28: "eligible 指「有資格的」，be eligible for 指「有資格獲得……」。",
+          29: "resilient 指「有韌性的」，指排水良好的植栽床在風雨中更有韌性。",
+          30: "diminish 指「減少、減弱」，diminish runoff peaks 指「降低逕流尖峰」。"
+        }
+      },
+      {
+        title: "文意選填篇目 3：跨領域專案合作",
+        words: [
+          "consensus", "feasible", "inevitable", "scrutinize", "implement",
+          "reluctant", "sustain", "vulnerable", "spontaneous", "alleviate"
+        ],
+        passageParts: [
+          "When designers and engineers collaborate on a new prototype, early misunderstandings are often ",
+          ". At first, some team members may feel ",
+          " to share rough drafts before polishing details. However, open reviews allow everyone to ",
+          " potential risks early on. Once the group reaches a ",
+          " on core priorities, they can test which features are truly ",
+          " within the timeline. Short daily check-ins also help ",
+          " workload bottlenecks before deadlines approach. Occasionally, a ",
+          " sketch during brainstorming sparks a breakthrough idea. Teams must then ",
+          " changes carefully so schedules stay ",
+          " and momentum can ",
+          " through the final launch."
+        ],
+        answers: [
+          "inevitable", "reluctant", "scrutinize", "consensus", "feasible",
+          "alleviate", "spontaneous", "implement", "vulnerable", "sustain"
+        ],
+        explanations: {
+          21: "inevitable 指「不可避免的」，合作初期的誤解常難以避免。",
+          22: "reluctant 指「不情願的」，be reluctant to share 指「不願意分享」。",
+          23: "scrutinize 指「仔細檢視」，指仔細審查潛在風險。",
+          24: "consensus 指「共識」，reach a consensus 指「達成共識」。",
+          25: "feasible 指「可行的」，指檢視哪些功能在時程內可行。",
+          26: "alleviate 指「緩解」，alleviate bottlenecks 指「緩解瓶頸」。",
+          27: "spontaneous 指「自發的」，指腦力激盪時自發畫出的草圖。",
+          28: "implement 指「執行、落實」，implement changes 指「落實調整」。",
+          29: "vulnerable 指「脆弱的、易受影響的」，指維持時程不致脆弱失控。",
+          30: "sustain 指「維持」，sustain momentum 指「維持動能」。"
+        }
       }
-    };
+    ];
+
+    function getCurrentGmt8CycleKey(nowMs = Date.now()) {
+      const shiftedMs = nowMs + GMT8_OFFSET_MS - FOUR_HOURS_MS;
+      const cycleDayIndex = Math.floor(shiftedMs / ONE_DAY_MS);
+      const startShiftedMs = cycleDayIndex * ONE_DAY_MS + FOUR_HOURS_MS;
+      const startUtcMs = startShiftedMs - GMT8_OFFSET_MS;
+      const nextResetUtcMs = startUtcMs + ONE_DAY_MS;
+      const d = new Date(startShiftedMs);
+      const yyyy = d.getUTCFullYear();
+      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(d.getUTCDate()).padStart(2, "0");
+      return {
+        cycleId: `${yyyy}-${mm}-${dd}_0400_GMT8`,
+        nextResetUtcMs
+      };
+    }
+
+    function formatGmt8DateTime(utcMs) {
+      const d = new Date(utcMs + GMT8_OFFSET_MS);
+      const yyyy = d.getUTCFullYear();
+      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(d.getUTCDate()).padStart(2, "0");
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const min = String(d.getUTCMinutes()).padStart(2, "0");
+      return `${yyyy}/${mm}/${dd} ${hh}:${min} (GMT+8)`;
+    }
+
+    function loadQuotaState() {
+      const cycle = getCurrentGmt8CycleKey();
+      const fallback = {
+        cycleId: cycle.cycleId,
+        part2Used: 0,
+        part3Used: 0
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (parsed.cycleId !== cycle.cycleId) {
+          return fallback;
+        }
+        return {
+          cycleId: cycle.cycleId,
+          part2Used: Number(parsed.part2Used) || 0,
+          part3Used: Number(parsed.part3Used) || 0
+        };
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveQuotaState(quota) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(quota));
+      } catch (err) {
+        // Ignore storage quota errors in restricted environments
+      }
+    }
 
     let state = {
-      seedOffset: 0,
+      p1Offset: 0,
+      p2Index: 0,
+      p3Index: 1,
       selectedSlot: 21,
       part3Answers: {},
-      customVocab: []
+      customVocab: [],
+      quota: loadQuotaState()
     };
+
+    function syncDailyCycleIfNeeded() {
+      const cycle = getCurrentGmt8CycleKey();
+      if (state.quota.cycleId !== cycle.cycleId) {
+        state.quota = {
+          cycleId: cycle.cycleId,
+          part2Used: 0,
+          part3Used: 0
+        };
+        saveQuotaState(state.quota);
+      }
+      return cycle;
+    }
+
+    function getRemainingQuota(partKey) {
+      syncDailyCycleIfNeeded();
+      if (partKey === "part2") {
+        return Math.max(0, DAILY_LIMIT - state.quota.part2Used);
+      }
+      if (partKey === "part3") {
+        return Math.max(0, DAILY_LIMIT - state.quota.part3Used);
+      }
+      return Infinity;
+    }
 
     function getPart1Questions() {
       const list = QUESTION_BANK.map((q, idx) => {
-        const rotatedIdx = (idx + state.seedOffset) % QUESTION_BANK.length;
+        const rotatedIdx = (idx + state.p1Offset) % QUESTION_BANK.length;
         return QUESTION_BANK[rotatedIdx];
       });
 
@@ -606,21 +858,20 @@
         const count = Math.min(4, state.customVocab.length, list.length);
         for (let i = 0; i < count; i++) {
           const word = state.customVocab[i];
-          const base = list[i];
           const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
           const opts = [
             word,
-            distractorPool[(i * 3 + state.seedOffset) % distractorPool.length],
-            distractorPool[(i * 5 + 1 + state.seedOffset) % distractorPool.length],
-            distractorPool[(i * 7 + 2 + state.seedOffset) % distractorPool.length]
+            distractorPool[(i * 3 + state.p1Offset) % distractorPool.length],
+            distractorPool[(i * 5 + 1 + state.p1Offset) % distractorPool.length],
+            distractorPool[(i * 7 + 2 + state.p1Offset) % distractorPool.length]
           ];
-          const rotatedOpts = opts.map((_, k) => opts[(k + state.seedOffset + i) % opts.length]);
+          const rotatedOpts = opts.map((_, k) => opts[(k + state.p1Offset + i) % opts.length]);
           list[i] = {
             id: `custom_${i}_${word}`,
-            prompt: `${i + 1}. Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
+            prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
             options: rotatedOpts,
             answer: word,
-            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中作及物動詞使用，最符合語意。`
+            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中使用最符合語意。`
           };
         }
       }
@@ -644,13 +895,13 @@
       const container = document.getElementById("part1Container");
       const questions = getPart1Questions();
       container.innerHTML = "";
+      document.getElementById("part1Score").textContent = "";
 
       questions.forEach((q) => {
         const div = document.createElement("div");
         div.className = "question-item";
         div.id = `p1_q_${q.displayNum}`;
 
-        const cleanPrompt = q.prompt.replace(/^\d+\.\s*/, "");
         const optionsHtml = q.options
           .map(
             (opt, oIdx) => `
@@ -667,7 +918,7 @@
             <strong>第 ${q.displayNum} 題</strong>
             <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
           </div>
-          <p>${q.displayNum}. ${cleanPrompt}</p>
+          <p>${q.displayNum}. ${q.prompt}</p>
           <div class="options-grid">${optionsHtml}</div>
           <div id="p1_fb_${q.displayNum}" class="feedback" style="display:none;"></div>
         `;
@@ -712,11 +963,30 @@
       document.getElementById("part1Score").textContent = `第一部分得分：${correctCount} / ${questions.length}`;
     }
 
+    function getActiveClozeSets() {
+      const firstSet = CLOZE_POOL[state.p2Index % CLOZE_POOL.length];
+      const secondSet = CLOZE_POOL[(state.p2Index + 1) % CLOZE_POOL.length];
+      return [
+        {
+          ...firstSet,
+          title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+          questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
+        },
+        {
+          ...secondSet,
+          title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+          questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
+        }
+      ];
+    }
+
     function renderPart2() {
       const container = document.getElementById("part2Container");
       container.innerHTML = "";
+      document.getElementById("part2Score").textContent = "";
 
-      CLOZE_SETS.forEach((set) => {
+      const activeSets = getActiveClozeSets();
+      activeSets.forEach((set) => {
         const block = document.createElement("div");
         block.style.marginBottom = "24px";
 
@@ -755,7 +1025,8 @@
     function gradePart2() {
       let correct = 0;
       let total = 0;
-      CLOZE_SETS.forEach((set) => {
+      const activeSets = getActiveClozeSets();
+      activeSets.forEach((set) => {
         set.questions.forEach((q) => {
           total += 1;
           const picked = document.querySelector(`input[name="p2_${q.num}"]:checked`);
@@ -775,13 +1046,18 @@
       document.getElementById("part2Score").textContent = `第二部分得分：${correct} / ${total}`;
     }
 
+    function getCurrentPart3Data() {
+      return PART3_POOL[state.p3Index % PART3_POOL.length];
+    }
+
     function renderPart3() {
       const container = document.getElementById("part3Container");
-      let html = '<div class="passage-box">';
+      const currentP3 = getCurrentPart3Data();
+      let html = `<div class="muted" style="margin-bottom:6px;">目前篇目：${currentP3.title}</div><div class="passage-box">`;
 
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
-        html += PART3_DATA.passageParts[i];
+        html += currentP3.passageParts[i];
         const filledWord = state.part3Answers[slotNum] || "";
         const isActive = state.selectedSlot === slotNum;
         const classes = ["blank-slot"];
@@ -791,7 +1067,7 @@
         html += `<span id="slot_${slotNum}" class="${classes.join(" ")}" onclick="selectSlot(${slotNum})">(${slotNum}) ${filledWord || "______"}</span>`;
       }
 
-      html += PART3_DATA.passageParts[10];
+      html += currentP3.passageParts[10];
       html += '</div><div id="part3FeedbackContainer"></div>';
       container.innerHTML = html;
 
@@ -800,8 +1076,9 @@
 
     function renderFloatingBank() {
       const body = document.getElementById("floatingBody");
+      const currentP3 = getCurrentPart3Data();
       const usedWords = new Set(Object.values(state.part3Answers));
-      const bankWords = PART3_DATA.words.map((w, idx) => ({
+      const bankWords = currentP3.words.map((w, idx) => ({
         letter: String.fromCharCode(65 + idx),
         word: w
       }));
@@ -857,18 +1134,19 @@
     }
 
     function gradePart3() {
+      const currentP3 = getCurrentPart3Data();
       let correct = 0;
       const items = [];
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
-        const ans = PART3_DATA.answers[i];
+        const ans = currentP3.answers[i];
         const userAns = state.part3Answers[slotNum] || "未作答";
         const ok = userAns === ans;
         if (ok) correct += 1;
         items.push(`
           <div class="feedback ${ok ? "correct" : "wrong"}" style="margin-top:8px;">
             <strong>第 ${slotNum} 題：${ok ? "正確" : `錯誤（作答：${userAns}；正解：${ans}）`}</strong>
-            <div style="margin-top:4px;">${PART3_DATA.explanations[slotNum]}</div>
+            <div style="margin-top:4px;">${currentP3.explanations[slotNum]}</div>
           </div>
         `);
       }
@@ -876,9 +1154,114 @@
       document.getElementById("part3Score").textContent = `第三部分得分：${correct} / 10`;
     }
 
+    function performPart1Update(fromVocabInput = true) {
+      if (fromVocabInput) {
+        const raw = document.getElementById("vocabInput").value;
+        state.customVocab = raw
+          .split(/[\s,，;；\n]+/)
+          .map((w) => w.trim().toLowerCase())
+          .filter(Boolean);
+      }
+      state.p1Offset = (state.p1Offset + 1) % QUESTION_BANK.length;
+      renderPart1();
+    }
+
+    function performPart2Update() {
+      state.quota.part2Used += 1;
+      saveQuotaState(state.quota);
+      state.p2Index = (state.p2Index + 1) % CLOZE_POOL.length;
+      renderPart2();
+    }
+
+    function performPart3Update() {
+      state.quota.part3Used += 1;
+      saveQuotaState(state.quota);
+      state.p3Index = (state.p3Index + 1) % PART3_POOL.length;
+      state.part3Answers = {};
+      state.selectedSlot = 21;
+      document.getElementById("part3Score").textContent = "";
+      renderPart3();
+    }
+
+    function refreshQuotaUI() {
+      const cycle = syncDailyCycleIfNeeded();
+      const rem2 = getRemainingQuota("part2");
+      const rem3 = getRemainingQuota("part3");
+
+      const badge2 = document.getElementById("quotaPart2Badge");
+      const badge3 = document.getElementById("quotaPart3Badge");
+      const btn2 = document.getElementById("updatePart2Btn");
+      const btn3 = document.getElementById("updatePart3Btn");
+
+      badge2.textContent = `第二部分：剩餘 ${rem2} / ${DAILY_LIMIT} 次`;
+      badge2.className = `quota-badge ${rem2 === 0 ? "exhausted" : ""}`;
+      btn2.disabled = rem2 <= 0;
+
+      badge3.textContent = `第三部分：剩餘 ${rem3} / ${DAILY_LIMIT} 次`;
+      badge3.className = `quota-badge ${rem3 === 0 ? "exhausted" : ""}`;
+      btn3.disabled = rem3 <= 0;
+
+      document.getElementById("resetCountdownText").textContent =
+        `下次重置：${formatGmt8DateTime(cycle.nextResetUtcMs)}`;
+
+      updateShareUrl();
+    }
+
+    function handleUpdatePart1() {
+      performPart1Update(true);
+      refreshQuotaUI();
+      const msg =
+        state.customVocab.length > 0
+          ? `已更新第一部分（不限次數），並套用 ${state.customVocab.length} 個新單字：${state.customVocab.join("、")}`
+          : "已更新第一部分（不限次數）。";
+      document.getElementById("vocabStatus").textContent = msg;
+    }
+
+    function handleUpdatePart2() {
+      if (getRemainingQuota("part2") <= 0) {
+        refreshQuotaUI();
+        document.getElementById("vocabStatus").textContent =
+          "第二部分今日更新次數已達 2 次上限，將於每日 04:00 (GMT+8) 重置。";
+        return;
+      }
+      performPart2Update();
+      refreshQuotaUI();
+      document.getElementById("vocabStatus").textContent =
+        `已更新第二部分（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次）。`;
+    }
+
+    function handleUpdatePart3() {
+      if (getRemainingQuota("part3") <= 0) {
+        refreshQuotaUI();
+        document.getElementById("vocabStatus").textContent =
+          "第三部分今日更新次數已達 2 次上限，將於每日 04:00 (GMT+8) 重置。";
+        return;
+      }
+      performPart3Update();
+      refreshQuotaUI();
+      document.getElementById("vocabStatus").textContent =
+        `已更新第三部分（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次）。`;
+    }
+
+    function handleUpdateAll() {
+      performPart1Update(true);
+      const can2 = getRemainingQuota("part2") > 0;
+      const can3 = getRemainingQuota("part3") > 0;
+      if (can2) performPart2Update();
+      if (can3) performPart3Update();
+      refreshQuotaUI();
+
+      const notes = ["第一部分已更新"];
+      notes.push(can2 ? `第二部分已更新（剩 ${getRemainingQuota("part2")} 次）` : "第二部分今日已達上限未更新");
+      notes.push(can3 ? `第三部分已更新（剩 ${getRemainingQuota("part3")} 次）` : "第三部分今日已達上限未更新");
+      document.getElementById("vocabStatus").textContent = `更新全部完成：${notes.join("；")}。`;
+    }
+
     function updateShareUrl() {
       const url = new URL(window.location.href);
-      url.searchParams.set("set", String(state.seedOffset + 1));
+      url.searchParams.set("p1", String(state.p1Offset + 1));
+      url.searchParams.set("p2", String(state.p2Index + 1));
+      url.searchParams.set("p3", String(state.p3Index + 1));
       document.getElementById("shareUrlInput").value = url.toString();
     }
 
@@ -957,36 +1340,17 @@
     }
 
     document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
-    document.getElementById("generateWithVocabBtn").addEventListener("click", () => {
-      const raw = document.getElementById("vocabInput").value;
-      const words = raw
-        .split(/[\s,，;；\n]+/)
-        .map((w) => w.trim().toLowerCase())
-        .filter(Boolean);
-      state.customVocab = words;
-      state.seedOffset += 1;
-      document.getElementById("vocabStatus").textContent =
-        words.length > 0
-          ? `已套用 ${words.length} 個新單字並產生新題組：${words.join("、")}`
-          : "未輸入新單字，已為您產生新的題組。";
-      renderPart1();
-      updateShareUrl();
-    });
+    document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
+    document.getElementById("updatePart2Btn").addEventListener("click", handleUpdatePart2);
+    document.getElementById("updatePart3Btn").addEventListener("click", handleUpdatePart3);
+    document.getElementById("updateAllBtn").addEventListener("click", handleUpdateAll);
 
     document.getElementById("noNewVocabBtn").addEventListener("click", () => {
       state.customVocab = [];
-      state.seedOffset += 1;
       document.getElementById("vocabInput").value = "";
-      document.getElementById("vocabStatus").textContent = "已設為「今天沒有提供新單字」，為您產生新一組學測題目。";
-      renderPart1();
-      updateShareUrl();
-    });
-
-    document.getElementById("newSetBtn").addEventListener("click", () => {
-      state.seedOffset += 1;
-      document.getElementById("vocabStatus").textContent = `已切換至第 ${state.seedOffset + 1} 份練習題組。`;
-      renderPart1();
-      updateShareUrl();
+      performPart1Update(false);
+      refreshQuotaUI();
+      document.getElementById("vocabStatus").textContent = "已清除新單字並更新第一部分（不限次數）。";
     });
 
     document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
@@ -997,9 +1361,18 @@
     renderPart1();
     renderPart2();
     renderPart3();
-    updateShareUrl();
+    refreshQuotaUI();
     initDraggableBank();
     initNavigationHighlight();
+
+    setInterval(() => {
+      const prevCycleId = state.quota.cycleId;
+      refreshQuotaUI();
+      if (prevCycleId !== state.quota.cycleId) {
+        document.getElementById("vocabStatus").textContent =
+          "已到達 04:00 (GMT+8)，第二、三部分每日更新次數已自動重置為各 2 次。";
+      }
+    }, 30000);
   </script>
 </body>
 </html>
