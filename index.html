@@ -651,7 +651,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">支援未出題優先出題、題庫全出完即鎖定更新、單字尾端補錯題，並內建單字與片語錯題本專區。</p>
+      <p class="muted">支援未出題優先出題、各區題庫全出完即鎖定更新、單字尾端補錯題，並內建單字與片語錯題本專區。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -716,7 +716,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 25 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 40 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
         </div>
@@ -731,7 +731,7 @@
       </div>
 
       <div class="notice">
-        出題與更新規則：優先出「未出過」的題目；各部分題庫全部出完後，更新按鈕即鎖定不再更新。第一部分若最後一輪未出單字不足 10 題，先出完未出題，其餘優先補前面做錯的單字題。選項分佈已符合「不可連三同、五題內不出現兩組重複」。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code>；第三部分按 <code>A–J</code>；按 <code>R</code> 清空目前區塊作答。
+        出題與更新規則：優先出「未出過」的題目；各部分題庫全部出完後，更新按鈕即鎖定不再更新（三部分皆鎖定）。第一部分若最後一輪未出單字不足 10 題，先出完未出題，其餘優先補前面做錯的單字題。選項分佈已符合「不可連三同、五題內不出現兩組重複」。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code>；第三部分按 <code>A–J</code>；按 <code>R</code> 清空目前區塊作答。
       </div>
     </section>
 
@@ -812,7 +812,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v7";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v8";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -937,6 +937,46 @@
       exacerbate: {
         zh: "使惡化；加劇",
         collocations: ["exacerbate tensions / problems（加劇緊張／問題）", "further exacerbate（進一步惡化）"]
+      },
+      endorse: {
+        zh: "背書；支持；認可",
+        collocations: ["endorse a policy / candidate（支持政策／候選人）", "widely endorsed（獲廣泛認可）"]
+      },
+      reconcile: {
+        zh: "調和；使一致",
+        collocations: ["reconcile differences（調和分歧）", "reconcile A with B（使 A 與 B 協調一致）"]
+      },
+      obsolete: {
+        zh: "過時的；淘汰的",
+        collocations: ["become obsolete（變得過時）", "obsolete equipment / methods（淘汰的設備／方法）"]
+      },
+      stringent: {
+        zh: "嚴格的；苛刻的",
+        collocations: ["stringent regulations / standards（嚴格的法規／標準）", "enforce stringent rules（執行嚴格規定）"]
+      },
+      plausible: {
+        zh: "看似合理的；可信的",
+        collocations: ["a plausible explanation（看似合理的解釋）", "sound plausible（聽起來合理）"]
+      },
+      culminate: {
+        zh: "達到頂點；以……告終",
+        collocations: ["culminate in（最終演變為／以……告終）", "culminate in success（最終圓滿成功）"]
+      },
+      discrepancy: {
+        zh: "差異；不一致",
+        collocations: ["a discrepancy between A and B（A 與 B 之間的差異）", "explain the discrepancy（解釋差異）"]
+      },
+      pervasive: {
+        zh: "普遍存在的；滲透的",
+        collocations: ["a pervasive influence（普遍存在的影響）", "pervasive use（普遍使用）"]
+      },
+      bolster: {
+        zh: "加強；支持；提振",
+        collocations: ["bolster confidence / morale（提振信心／士氣）", "bolster defenses（加強防禦）"]
+      },
+      detrimental: {
+        zh: "有害的；不利的",
+        collocations: ["be detrimental to（對……有害）", "detrimental effects（不良影響）"]
       }
     };
 
@@ -972,6 +1012,14 @@
       "adhere to": {
         zh: "遵守；堅持（規定／原則／計畫）",
         usage: "adhere to + rules / standards / principles，語氣較正式，強調確實依循既定規範。"
+      },
+      "be detrimental to": {
+        zh: "對……有害／不利",
+        usage: "主詞 + be detrimental to + 名詞（如 health、environment、progress），強調負面損害。"
+      },
+      "culminate in": {
+        zh: "最終演變為；以……告終",
+        usage: "主詞 + culminate in + 名詞（如 an agreement、a breakthrough、a crisis），指一連串過程的最終結果。"
       }
     };
 
@@ -982,7 +1030,7 @@
         options: ["consequence", "consensus", "fluctuate", "spontaneous"],
         answer: "consequence",
         phrase: "",
-        explanation: "句意為「忽略早期安全警訊，迫使團隊日後面對嚴重的後果」。consequence 意為「後果」。"
+        explanation: "句意為「忽略早期安全警訊，迫使團隊日後面對嚴重的後果」。consequence 為可數名詞「後果」，此處指負面結果。"
       },
       {
         id: "v2",
@@ -990,7 +1038,7 @@
         options: ["reluctant", "feasible", "explicit", "eligible"],
         answer: "reluctant",
         phrase: "be reluctant to",
-        explanation: "be reluctant to + 原形動詞表示「不情願做……」，符合通勤族在看到新路線更快前不願改路線的語意。"
+        explanation: "be reluctant to + 原形動詞表示「不情願做……」，符合通勤族在看到新路線更快前不願改變習慣的語意。"
       },
       {
         id: "v3",
@@ -998,7 +1046,7 @@
         options: ["sustain", "diminish", "undermine", "scrutinize"],
         answer: "sustain",
         phrase: "",
-        explanation: "sustain 指「維持、支撐」，搭配 local biodiversity over decades 表示長期維持生物多樣性。"
+        explanation: "sustain 意為「維持、支撐」，搭配 local biodiversity over decades 表示讓在地生物多樣性長期延續。"
       },
       {
         id: "v4",
@@ -1006,7 +1054,7 @@
         options: ["alleviate", "fluctuate", "allocate", "implement"],
         answer: "alleviate",
         phrase: "",
-        explanation: "alleviate 意為「減輕、緩解」，常與 eye strain、stress、symptoms 搭配。"
+        explanation: "alleviate 意為「減輕、緩解」，常與 eye strain、fatigue、pain 搭配，指舒緩眼睛疲勞。"
       },
       {
         id: "v5",
@@ -1022,7 +1070,7 @@
         options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
         answer: "feasible",
         phrase: "",
-        explanation: "feasible 意為「可行的、行得通的」，指確認翻修方案在財務上是否可行。"
+        explanation: "feasible 意為「可行的、行得通的」，指建築師評估翻修計畫在財務上是否可行。"
       },
       {
         id: "v7",
@@ -1030,7 +1078,7 @@
         options: ["inevitable", "ambiguous", "resilient", "explicit"],
         answer: "inevitable",
         phrase: "",
-        explanation: "inevitable 意為「不可避免的、必然的」，符合都市交通繁忙下的路線調整。"
+        explanation: "inevitable 意為「不可避免的、必然的」，指交通量增加時調整路線是必然趨勢。"
       },
       {
         id: "v8",
@@ -1038,7 +1086,7 @@
         options: ["consensus", "consequence", "fluctuate", "diminish"],
         answer: "consensus",
         phrase: "reach a consensus",
-        explanation: "reach a consensus on 為「就……達成共識」，符合董事會協商後取得一致意見。"
+        explanation: "reach a consensus on 為「就……達成共識」，符合董事會經過協商後取得一致意見。"
       },
       {
         id: "v9",
@@ -1046,7 +1094,7 @@
         options: ["fluctuate", "allocate", "sustain", "alleviate"],
         answer: "fluctuate",
         phrase: "",
-        explanation: "fluctuate 指「波動、起伏」，對應季節性水果需求隨天氣變化而起伏。"
+        explanation: "fluctuate 指「波動、起伏」，對應季節性水果需求隨天氣變化而上下起伏。"
       },
       {
         id: "v10",
@@ -1054,7 +1102,7 @@
         options: ["eligible", "vulnerable", "ambiguous", "inevitable"],
         answer: "eligible",
         phrase: "be eligible for",
-        explanation: "be eligible for 表示「具備……的資格」，指修滿實驗時數者有資格申請研究補助。"
+        explanation: "be eligible for 表示「具備……的資格」，指修滿實驗時數者符合申請研究補助的資格。"
       },
       {
         id: "v11",
@@ -1062,7 +1110,7 @@
         options: ["vulnerable", "feasible", "explicit", "consensus"],
         answer: "vulnerable",
         phrase: "be vulnerable to",
-        explanation: "be vulnerable to 指「容易受到……損害／影響」，缺乏防風林的農田易受強風吹襲。"
+        explanation: "be vulnerable to 指「容易受到……損害／影響」，缺乏防風林的農田易受強陣風吹襲。"
       },
       {
         id: "v12",
@@ -1078,7 +1126,7 @@
         options: ["diminish", "allocate", "profound", "spontaneous"],
         answer: "diminish",
         phrase: "",
-        explanation: "diminish 意為「減少、減弱」，指良好隔熱能顯著減少熱量流失。"
+        explanation: "diminish 意為「減少、減弱」，指良好隔熱能顯著降低寒夜的熱量流失。"
       },
       {
         id: "v14",
@@ -1094,7 +1142,7 @@
         options: ["undermine", "sustain", "feasible", "eligible"],
         answer: "undermine",
         phrase: "",
-        explanation: "undermine 意為「削弱、破壞」，指反覆臨時改規則會削弱公眾信任。"
+        explanation: "undermine 意為「削弱、破壞」，指反覆臨時更改規則會削弱公眾對公平評量的信任。"
       },
       {
         id: "v16",
@@ -1102,7 +1150,7 @@
         options: ["profound", "eligible", "ambiguous", "fluctuate"],
         answer: "profound",
         phrase: "have a profound impact on",
-        explanation: "profound 意為「深遠的」，exert/have a profound influence on 指產生深遠影響。"
+        explanation: "profound 意為「深遠的」，exert/have a profound influence on 指對終身閱讀習慣產生深遠影響。"
       },
       {
         id: "v17",
@@ -1110,7 +1158,7 @@
         options: ["scrutinize", "mitigate", "foster", "spontaneous"],
         answer: "scrutinize",
         phrase: "",
-        explanation: "scrutinize 意為「仔細檢查、詳細審查」，符合審計人員核准報銷前的查核動作。"
+        explanation: "scrutinize 意為「仔細檢查、詳細審查」，符合審計人員核准報銷前的嚴謹查核。"
       },
       {
         id: "v18",
@@ -1118,7 +1166,7 @@
         options: ["resilient", "ambiguous", "feasible", "inevitable"],
         answer: "resilient",
         phrase: "",
-        explanation: "resilient 意為「有韌性的、能迅速恢復的」，指多元經濟面對衝擊更有韌性。"
+        explanation: "resilient 意為「有韌性的、能迅速恢復的」，指多元經濟在面對供應鏈衝擊時更有韌性。"
       },
       {
         id: "v19",
@@ -1175,6 +1223,126 @@
         answer: "compelling",
         phrase: "",
         explanation: "compelling 意為「令人信服的」，指文章提出具說服力的證據。"
+      },
+      {
+        id: "v26",
+        prompt: "Without timely drainage maintenance, road conditions may ______ rapidly after heavy rain.",
+        options: ["deteriorate", "foster", "verify", "bolster"],
+        answer: "deteriorate",
+        phrase: "",
+        explanation: "deteriorate 意為「惡化、變壞」，指缺乏排水維護時路況可能迅速惡化。"
+      },
+      {
+        id: "v27",
+        prompt: "Cross-disciplinary clubs help ______ curiosity and teamwork among students from different majors.",
+        options: ["foster", "exacerbate", "prohibit", "deteriorate"],
+        answer: "foster",
+        phrase: "",
+        explanation: "foster 意為「促進、培養」，常與 curiosity、innovation、cooperation 搭配。"
+      },
+      {
+        id: "v28",
+        prompt: "Journalists should ______ statistics from primary sources before publishing a report.",
+        options: ["verify", "exacerbate", "fluctuate", "prohibit"],
+        answer: "verify",
+        phrase: "",
+        explanation: "verify 意為「核實、查證」，指發布報導前應向一手資料核實數據。"
+      },
+      {
+        id: "v29",
+        prompt: "All laboratory staff must strictly ______ to safety protocols when handling chemicals.",
+        options: ["adhere", "fluctuate", "hesitate", "deteriorate"],
+        answer: "adhere",
+        phrase: "adhere to",
+        explanation: "adhere to 意為「遵守、依循」，指實驗室人員須嚴格遵守安全規範。"
+      },
+      {
+        id: "v30",
+        prompt: "Publishing unverified rumors can ______ social tension during an emergency.",
+        options: ["exacerbate", "alleviate", "foster", "verify"],
+        answer: "exacerbate",
+        phrase: "",
+        explanation: "exacerbate 意為「使惡化、加劇」，指散播未查證謠言會加劇緊張情勢。"
+      },
+      {
+        id: "v31",
+        prompt: "The medical association officially ______ the revised guidelines after reviewing clinical trials.",
+        options: ["endorsed", "obsolete", "discrepancy", "detrimental"],
+        answer: "endorsed",
+        phrase: "",
+        explanation: "endorse 意為「背書、支持、認可」，指醫學會在檢視臨床試驗後正式認可新版準則。"
+      },
+      {
+        id: "v32",
+        prompt: "Mediators worked patiently to ______ conflicting schedules between the two project teams.",
+        options: ["reconcile", "obsolete", "stringent", "pervasive"],
+        answer: "reconcile",
+        phrase: "",
+        explanation: "reconcile 意為「調和、使一致」，指協調兩組專案團隊衝突的時程。"
+      },
+      {
+        id: "v33",
+        prompt: "Many old analog switches became ______ once digital networks were widely adopted.",
+        options: ["obsolete", "stringent", "plausible", "bolster"],
+        answer: "obsolete",
+        phrase: "",
+        explanation: "obsolete 意為「過時的、淘汰的」，指類比開關在數位網路普及後逐漸淘汰。"
+      },
+      {
+        id: "v34",
+        prompt: "Airports enforce ______ security checks to ensure passenger safety on every flight.",
+        options: ["stringent", "obsolete", "discrepancy", "detrimental"],
+        answer: "stringent",
+        phrase: "",
+        explanation: "stringent 意為「嚴格的」，指機場執行嚴格安檢以確保飛航安全。"
+      },
+      {
+        id: "v35",
+        prompt: "The engineer offered a ______ explanation for why the sensor reading shifted slightly.",
+        options: ["plausible", "obsolete", "stringent", "detrimental"],
+        answer: "plausible",
+        phrase: "",
+        explanation: "plausible 意為「看似合理的、可信的」，指工程師提出合情合理的解釋。"
+      },
+      {
+        id: "v36",
+        prompt: "Months of field observation finally ______ in a comprehensive ecological report.",
+        options: ["culminated", "reconciled", "endorsed", "bolstered"],
+        answer: "culminated",
+        phrase: "culminate in",
+        explanation: "culminate in 意為「最終演變為／以……告終」，指數月觀察最終形成完整生態報告。"
+      },
+      {
+        id: "v37",
+        prompt: "Accountants spotted a minor ______ between the inventory log and the shipment record.",
+        options: ["discrepancy", "stringent", "plausible", "pervasive"],
+        answer: "discrepancy",
+        phrase: "",
+        explanation: "discrepancy 意為「差異、不一致」，指庫存紀錄與出貨紀錄之間出現落差。"
+      },
+      {
+        id: "v38",
+        prompt: "Smartphones have become a ______ part of daily communication and navigation.",
+        options: ["pervasive", "obsolete", "stringent", "detrimental"],
+        answer: "pervasive",
+        phrase: "",
+        explanation: "pervasive 意為「普遍存在的」，形容智慧型手機已深入日常溝通與導航。"
+      },
+      {
+        id: "v39",
+        prompt: "Extra tutoring sessions helped ______ students' confidence before the mock exam.",
+        options: ["bolster", "deteriorate", "exacerbate", "discrepancy"],
+        answer: "bolster",
+        phrase: "",
+        explanation: "bolster 意為「加強、支持、提振」，指額外輔導有助提振考前信心。"
+      },
+      {
+        id: "v40",
+        prompt: "Chronic sleep deprivation is ______ to both memory retention and immune function.",
+        options: ["detrimental", "feasible", "explicit", "resilient"],
+        answer: "detrimental",
+        phrase: "be detrimental to",
+        explanation: "be detrimental to 意為「對……有害」，指長期睡眠不足對記憶與免疫力都有害。"
       }
     ];
 
@@ -1225,6 +1393,30 @@
           { num: 18, options: ["resilient", "fragile", "passive", "indifferent"], answer: "resilient", phrase: "", zh: "resilient 意為「有韌性的、能迅速調適的」。" },
           { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", phrase: "", zh: "consequences 在此指「成果／成效」，對應穩健執行帶來的成果。" },
           { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "fluctuate 指「波動、起伏」，對應季節性波動。" }
+        ]
+      },
+      {
+        id: "cloze_4",
+        title: "克漏字組合 E（實驗室安全與品質稽核）",
+        passage: "Modern research laboratories depend on precision instruments and strict safety routines. Every technician must __11__ to calibration schedules before running sensitive experiments. Ignoring minor sensor drift can be __12__ to data reliability later on. When inspection logs show a __13__ between expected and actual readings, teams pause to __14__ the root cause. After months of cross-checks, the audit finally __15__ in an updated manual endorsed by the safety board.",
+        questions: [
+          { num: 11, options: ["adhere", "fluctuate", "hesitate", "deteriorate"], answer: "adhere", phrase: "adhere to", zh: "adhere to 意為「遵守、依循」，adhere to schedules 指「確實遵循排程」。" },
+          { num: 12, options: ["detrimental", "feasible", "spontaneous", "eligible"], answer: "detrimental", phrase: "be detrimental to", zh: "be detrimental to 意為「對……有害」，指感測器偏移會損害資料可靠度。" },
+          { num: 13, options: ["discrepancy", "consensus", "consequence", "momentum"], answer: "discrepancy", phrase: "", zh: "discrepancy 意為「差異、不一致」，指預期與實際讀數出現落差。" },
+          { num: 14, options: ["scrutinize", "prohibit", "exacerbate", "undermine"], answer: "scrutinize", phrase: "", zh: "scrutinize 意為「仔細檢視、查核」，指團隊停下來追查根本原因。" },
+          { num: 15, options: ["culminated", "reconciled", "diminished", "alleviated"], answer: "culminated", phrase: "culminate in", zh: "culminate in 意為「最終形成／以……告終」，指稽核最終產出新版手冊。" }
+        ]
+      },
+      {
+        id: "cloze_5",
+        title: "克漏字組合 F（數位教材更新與教學協作）",
+        passage: "As educational software evolves rapidly, teachers often review outdated worksheets that have become __16__. Curriculum committees meet regularly to __17__ differing teaching priorities and set clear learning outcomes. Rather than letting misinformation __18__ study habits, instructors encourage students to __19__ claims against reliable references. Thoughtful peer feedback helps __20__ learners' confidence as they tackle longer reading passages.",
+        questions: [
+          { num: 16, options: ["obsolete", "stringent", "plausible", "resilient"], answer: "obsolete", phrase: "", zh: "obsolete 意為「過時的、淘汰的」，指教材已不再適用。" },
+          { num: 17, options: ["reconcile", "prohibit", "exacerbate", "deteriorate"], answer: "reconcile", phrase: "", zh: "reconcile 意為「調和、協調」，指協調不同的教學優先順序。" },
+          { num: 18, options: ["undermine", "bolster", "sustain", "verify"], answer: "undermine", phrase: "", zh: "undermine 意為「削弱、破壞」，指錯誤資訊會破壞學習習慣。" },
+          { num: 19, options: ["verify", "fluctuate", "hesitate", "alleviate"], answer: "verify", phrase: "", zh: "verify 意為「核實、查證」，指對照可靠資料查證說法。" },
+          { num: 20, options: ["bolster", "diminish", "exacerbate", "undermine"], answer: "bolster", phrase: "", zh: "bolster 意為「提振、增強」，指同儕回饋能增強學習者信心。" }
         ]
       }
     ];
@@ -1353,6 +1545,88 @@
           28: "implement 指「執行、落實」，implement changes 指「落實調整」。",
           29: "vulnerable 指「脆弱的、易受影響的」，指維持時程不致脆弱失控。",
           30: "sustain 指「維持」，sustain momentum 指「維持動能」。"
+        }
+      },
+      {
+        id: "p3_3",
+        title: "文意選填篇目 4：法規遵循與資料查核",
+        words: [
+          "adhere", "detrimental", "discrepancy", "scrutinize", "culminate",
+          "verify", "bolster", "stringent", "plausible", "exacerbate"
+        ],
+        passageParts: [
+          "Public health agencies rely on accurate reporting to track seasonal trends. Every clinic is expected to ",
+          " to standardized recording formats so data can be compared reliably. Ignoring reporting delays can be ",
+          " to early outbreak response. Whenever analysts notice a ",
+          " in weekly totals, they ",
+          " the underlying records rather than guessing. Researchers also ",
+          " external claims before citing them in policy briefs. Clear explanations that sound ",
+          " still require evidence backing. Timely updates help ",
+          " public confidence, whereas rumors only ",
+          " confusion. Careful coordination across agencies can ",
+          " in practical prevention guidelines. Finally, teams must apply ",
+          " quality checks before releasing final summaries."
+        ],
+        answers: [
+          "adhere", "detrimental", "discrepancy", "scrutinize", "verify",
+          "plausible", "bolster", "exacerbate", "culminate", "stringent"
+        ],
+        phraseMap: {
+          21: "adhere to",
+          22: "be detrimental to",
+          29: "culminate in"
+        },
+        explanations: {
+          21: "adhere to 意為「遵守」，adhere to recording formats 指「依循紀錄格式」。",
+          22: "be detrimental to 意為「對……有害」，指延誤通報不利早期應變。",
+          23: "discrepancy 意為「差異、落差」，指每週總數出現不一致。",
+          24: "scrutinize 意為「仔細檢視」，指檢視底層紀錄。",
+          25: "verify 意為「核實、查證」，指引用前先查證外部說法。",
+          26: "plausible 意為「看似合理的」，指聽起來合理的解釋仍需證據。",
+          27: "bolster 意為「提振、增強」，指即時更新能增強公眾信心。",
+          28: "exacerbate 意為「加劇」，指謠言只會加劇混亂。",
+          29: "culminate in 意為「最終形成」，指跨單位協調最終產出指引。",
+          30: "stringent 意為「嚴格的」，指發布前執行嚴格品管。"
+        }
+      },
+      {
+        id: "p3_4",
+        title: "文意選填篇目 5：科技迭代與團隊調適",
+        words: [
+          "obsolete", "reconcile", "undermine", "pervasive", "foster",
+          "hesitate", "accumulate", "mitigate", "compelling", "deteriorate"
+        ],
+        passageParts: [
+          "Digital tools have become ",
+          " across classrooms, labs, and workplaces. Legacy software that no longer receives security updates quickly becomes ",
+          ". Project leads often need to ",
+          " competing deadlines with limited staff hours. Unclear ownership can ",
+          " team coordination, so students should not ",
+          " to clarify responsibilities early. Over a semester, steady practice helps learners ",
+          " stronger analytical skills. Structured study plans also ",
+          " last-minute exam pressure. Presenting ",
+          " examples makes arguments easier to follow. If workflow bottlenecks begin to ",
+          ", managers intervene early to ",
+          " long-term collaboration."
+        ],
+        answers: [
+          "pervasive", "obsolete", "reconcile", "undermine", "hesitate",
+          "accumulate", "mitigate", "compelling", "deteriorate", "foster"
+        ],
+        phraseMap: {
+          25: "be reluctant to"
+        },
+        explanations: {
+          21: "pervasive 意為「普遍存在的」，形容數位工具已十分普遍。",
+          22: "obsolete 意為「過時的、淘汰的」，指不再獲更新的舊軟體很快過時。",
+          23: "reconcile 意為「調和、協調」，指協調彼此衝突的截止期限。",
+          24: "undermine 意為「削弱、破壞」，指權責不明會削弱團隊協作。",
+          25: "hesitate 意為「猶豫」，指遇到職責不明時不要猶豫釐清。",
+          26: "accumulate 意為「累積」，指一學期穩定練習能累積分析能力。",
+          27: "mitigate 意為「減輕、緩和」，指有條理的讀書計畫能減輕考前壓力。",
+          28: "compelling 意為「令人信服的」，指具說服力的例子讓論點更清楚。",
+          29: "deteriorate 意為「惡化」，指若瓶頸開始惡化。",
+          30: "foster 意為「促進、培養」，指促進長期合作。"
         }
       }
     ];
