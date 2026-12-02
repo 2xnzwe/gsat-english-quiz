@@ -716,7 +716,6 @@
    </div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
-     <button id="gradePart2FirstBtn" type="button" class="secondary">批改第一篇（11–15題）</button>
      <button id="gradePart2SecondBtn" type="button" class="secondary">批改第二篇（16–20題）</button>
      <button id="gradePart2Btn" type="button">批改第二部分（全部）</button>
      <span id="part2Score" class="muted"></span>
@@ -1512,7 +1511,7 @@
       container.innerHTML = "";
       document.getElementById("part2Score").textContent = sheet.scoreText || "";
 
-      sheet.sets.forEach((set) => {
+      sheet.sets.forEach((set, setIdx) => {
         const block = document.createElement("div");
         block.style.marginBottom = "24px";
 
@@ -1576,15 +1575,22 @@
           ? `目前優先顯示第 ${set.priorityNum} 題（其餘題目依序排列）；點擊文章中其他題號格子可切換置頂。`
           : `提示：點擊文章中任一題號格子（如 (13)），下方該題就會優先拉到最上面。`;
 
+        const firstSetGradeBar =
+          setIdx === 0
+            ? `<div class="controls-row" style="margin-top:16px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
+                 <button type="button" class="secondary" onclick="gradePart2('set0')">批改第一篇（11–15題）</button>
+               </div>`
+            : "";
+
         block.innerHTML = `
           <h3>${set.title}</h3>
           <div class="passage-box">${formattedPassage}</div>
           <div id="cloze_q_list_${set.key}" class="muted">${hintText}</div>
           ${qsHtml}
+          ${firstSetGradeBar}
         `;
         container.appendChild(block);
       });
-    }
 
     function gradePart2(targetSetKey = null) {
    const sheet = getActivePart2Sheet();
