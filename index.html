@@ -651,7 +651,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">採增量擴充題庫、未出題優先出題、題庫全出完即鎖定更新，並內建單字與片語錯題本專區。</p>
+      <p class="muted">支援未出題優先出題、題庫全出完即鎖定更新、單字尾端補錯題，並內建單字與片語錯題本專區。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -731,7 +731,7 @@
       </div>
 
       <div class="notice">
-        出題與更新規則：優先出「未出過」的題目；各部分題庫全部出完後，更新按鈕即鎖定不再更新。第一部分若最後一輪未出單字不足 10 題，先出完未出題，其餘優先補前面做錯的單字題。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code>；第三部分按 <code>A–J</code>；按 <code>R</code> 清空目前區塊作答。
+        出題與更新規則：優先出「未出過」的題目；各部分題庫全部出完後，更新按鈕即鎖定不再更新。第一部分若最後一輪未出單字不足 10 題，先出完未出題，其餘優先補前面做錯的單字題。選項分佈已符合「不可連三同、五題內不出現兩組重複」。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code>；第三部分按 <code>A–J</code>；按 <code>R</code> 清空目前區塊作答。
       </div>
     </section>
 
@@ -812,7 +812,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v5";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v6";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -937,46 +937,6 @@
       exacerbate: {
         zh: "使惡化；加劇",
         collocations: ["exacerbate tensions / problems（加劇緊張／問題）", "further exacerbate（進一步惡化）"]
-      },
-      pragmatic: {
-        zh: "務實的；講求實際的",
-        collocations: ["a pragmatic approach / choice（務實的做法／選擇）", "pragmatic mindset（務實心態）"]
-      },
-      culprit: {
-        zh: "肇事者；起因",
-        collocations: ["identify the culprit（找出起因／元兇）", "the main culprit（主要起因）"]
-      },
-      supplement: {
-        zh: "補充；增補",
-        collocations: ["supplement income / practice（補充收入／練習）", "supplement with（以……補充）"]
-      },
-      transparent: {
-        zh: "透明的；坦率的",
-        collocations: ["transparent process / communication（透明的流程／溝通）", "remain transparent（保持透明）"]
-      },
-      consolidate: {
-        zh: "鞏固；整合",
-        collocations: ["consolidate gains / knowledge（鞏固成果／知識）", "consolidate resources（整合資源）"]
-      },
-      redundant: {
-        zh: "多餘的；冗餘的",
-        collocations: ["redundant steps / words（多餘的步驟／詞句）", "eliminate redundancy（消除冗餘）"]
-      },
-      strive: {
-        zh: "努力；力求",
-        collocations: ["strive for excellence / clarity（力求卓越／清晰）", "strive to + V（努力做……）"]
-      },
-      reconcile: {
-        zh: "調和；使和解",
-        collocations: ["reconcile differences（化解分歧）", "reconcile goals with budget（兼顧目標與預算）"]
-      },
-      tentative: {
-        zh: "暫定的；試探性的",
-        collocations: ["a tentative plan / date（暫定計畫／日期）", "tentative agreement（初步共識）"]
-      },
-      pivotal: {
-        zh: "關鍵的；樞紐的",
-        collocations: ["play a pivotal role（扮演關鍵角色）", "a pivotal moment（關鍵時刻）"]
       }
     };
 
@@ -1015,7 +975,6 @@
       }
     };
 
-    // 增量題庫：單字題 60 題（每題附明確 phraseHint 供錯題本片語區比對）
     const BASE_VOCAB_BANK = [
       {
         id: "v1",
@@ -1140,7 +1099,7 @@
       {
         id: "v16",
         prompt: "Accessible public libraries can exert a ______ influence on lifelong reading habits.",
-        options: ["profound", "tentative", "redundant", "fluctuate"],
+        options: ["profound", "eligible", "ambiguous", "fluctuate"],
         answer: "profound",
         phrase: "have a profound impact on",
         explanation: "profound 意為「深遠的」，exert/have a profound influence on 指產生深遠影響。"
@@ -1156,7 +1115,7 @@
       {
         id: "v18",
         prompt: "Diversified local economies prove more ______ when global supply chains face shocks.",
-        options: ["resilient", "ambiguous", "redundant", "inevitable"],
+        options: ["resilient", "ambiguous", "feasible", "inevitable"],
         answer: "resilient",
         phrase: "",
         explanation: "resilient 意為「有韌性的、能迅速恢復的」，指多元經濟面對衝擊更有韌性。"
@@ -1180,7 +1139,7 @@
       {
         id: "v21",
         prompt: "Safety regulations ______ visitors from entering the testing zone without protective gear.",
-        options: ["prohibit", "foster", "verify", "supplement"],
+        options: ["prohibit", "foster", "verify", "alleviate"],
         answer: "prohibit",
         phrase: "prohibit from",
         explanation: "prohibit + O + from + V-ing 表示「禁止某人做某事」，符合安全規範語境。"
@@ -1188,7 +1147,7 @@
       {
         id: "v22",
         prompt: "Do not ______ to ask clarifying questions whenever a concept seems unclear.",
-        options: ["hesitate", "consolidate", "mitigate", "pragmatic"],
+        options: ["hesitate", "sustain", "mitigate", "foster"],
         answer: "hesitate",
         phrase: "",
         explanation: "hesitate to + V 意為「猶豫做……」，鼓勵觀念不清楚時主動發問。"
@@ -1196,7 +1155,7 @@
       {
         id: "v23",
         prompt: "Small daily vocabulary reviews help learners ______ durable reading fluency over time.",
-        options: ["accumulate", "exacerbate", "deteriorate", "redundant"],
+        options: ["accumulate", "exacerbate", "deteriorate", "undermine"],
         answer: "accumulate",
         phrase: "",
         explanation: "accumulate 意為「累積」，指每日少量複習能逐步累積閱讀流暢度。"
@@ -1204,7 +1163,7 @@
       {
         id: "v24",
         prompt: "Urban flood basins are built to ______ heavy rainfall impacts on low-lying streets.",
-        options: ["mitigate", "exacerbate", "prohibit", "culprit"],
+        options: ["mitigate", "exacerbate", "prohibit", "deteriorate"],
         answer: "mitigate",
         phrase: "",
         explanation: "mitigate 意為「減輕、緩和」，指滯洪池用於減緩豪雨對低窪街道的衝擊。"
@@ -1212,134 +1171,13 @@
       {
         id: "v25",
         prompt: "The essay presented ______ evidence showing how green roofs lower indoor cooling loads.",
-        options: ["compelling", "tentative", "redundant", "fluctuate"],
+        options: ["compelling", "ambiguous", "vulnerable", "fluctuate"],
         answer: "compelling",
         phrase: "",
         explanation: "compelling 意為「令人信服的」，指文章提出具說服力的證據。"
-      },
-      {
-        id: "v26",
-        prompt: "Without routine maintenance, the trail surface began to ______ after months of rain.",
-        options: ["deteriorate", "foster", "consolidate", "pragmatic"],
-        answer: "deteriorate",
-        phrase: "",
-        explanation: "deteriorate 意為「惡化、變壞」，指缺乏維護的步道鋪面在降雨後惡化。"
-      },
-      {
-        id: "v27",
-        prompt: "Collaborative lab projects ______ teamwork and creative problem-solving among students.",
-        options: ["foster", "undermine", "prohibit", "deteriorate"],
-        answer: "foster",
-        phrase: "",
-        explanation: "foster 意為「促進、培養」，指合作實驗有助培養團隊合作與解題能力。"
-      },
-      {
-        id: "v28",
-        prompt: "Researchers always ______ data sources twice before citing statistics in a report.",
-        options: ["verify", "fluctuate", "hesitate", "redundant"],
-        answer: "verify",
-        phrase: "",
-        explanation: "verify 意為「核實、查證」，指引用統計數據前先查證資料來源。"
-      },
-      {
-        id: "v29",
-        prompt: "All participants must ______ to the code of conduct throughout the competition.",
-        options: ["adhere", "exacerbate", "spontaneous", "culprit"],
-        answer: "adhere",
-        phrase: "adhere to",
-        explanation: "adhere to 意為「遵守」，指參賽者在競賽期間須遵守行為準則。"
-      },
-      {
-        id: "v30",
-        prompt: "Skipping sleep right before an exam can ______ anxiety and reduce recall accuracy.",
-        options: ["exacerbate", "alleviate", "mitigate", "foster"],
-        answer: "exacerbate",
-        phrase: "",
-        explanation: "exacerbate 意為「使惡化、加劇」，指考前熬夜會加劇焦慮。"
-      },
-      {
-        id: "v31",
-        prompt: "The team adopted a ______ strategy by prioritizing high-impact tasks first.",
-        options: ["pragmatic", "spontaneous", "ambiguous", "exacerbate"],
-        answer: "pragmatic",
-        phrase: "",
-        explanation: "pragmatic 意為「務實的、講求實際的」，符合優先處理高影響力任務的策略。"
-      },
-      {
-        id: "v32",
-        prompt: "Technicians traced the network outage and found a faulty cable as the main ______.",
-        options: ["culprit", "consensus", "supplement", "pivotal"],
-        answer: "culprit",
-        phrase: "",
-        explanation: "culprit 在此指「起因／元兇」，指故障纜線是網路中斷的主因。"
-      },
-      {
-        id: "v33",
-        prompt: "Many learners use audio flashcards to ______ textbook grammar practice.",
-        options: ["supplement", "prohibit", "deteriorate", "exacerbate"],
-        answer: "supplement",
-        phrase: "",
-        explanation: "supplement 意為「補充、增補」，指用有聲字卡補充課本文法練習。"
-      },
-      {
-        id: "v34",
-        prompt: "A ______ grading rubric helps students understand expectations from day one.",
-        options: ["transparent", "ambiguous", "tentative", "redundant"],
-        answer: "transparent",
-        phrase: "",
-        explanation: "transparent 意為「透明的、坦率的」，指清楚公開的評分標準。"
-      },
-      {
-        id: "v35",
-        prompt: "Writing brief summaries after each chapter helps ______ key concepts in memory.",
-        options: ["consolidate", "fluctuate", "deteriorate", "hesitate"],
-        answer: "consolidate",
-        phrase: "",
-        explanation: "consolidate 意為「鞏固、整合」，指寫摘要有助在記憶中鞏固重點。"
-      },
-      {
-        id: "v36",
-        prompt: "Editors removed ______ phrases so the article read more concisely and clearly.",
-        options: ["redundant", "pivotal", "feasible", "consolidate"],
-        answer: "redundant",
-        phrase: "",
-        explanation: "redundant 意為「多餘的、冗餘的」，刪去贅字可讓文章更精簡。"
-      },
-      {
-        id: "v37",
-        prompt: "Good writers constantly ______ for clarity so readers grasp ideas effortlessly.",
-        options: ["strive", "hesitate", "fluctuate", "prohibit"],
-        answer: "strive",
-        phrase: "",
-        explanation: "strive for 意為「力求、努力爭取」，指寫作者力求表達清晰。"
-      },
-      {
-        id: "v38",
-        prompt: "The mediator helped both groups ______ differing priorities into a shared roadmap.",
-        options: ["reconcile", "exacerbate", "undermine", "deteriorate"],
-        answer: "reconcile",
-        phrase: "",
-        explanation: "reconcile 在此指「調和、使協調一致」，將不同優先順序整合成共同藍圖。"
-      },
-      {
-        id: "v39",
-        prompt: "We arranged a ______ meeting time pending confirmation of everyone's availability.",
-        options: ["tentative", "explicit", "inevitable", "pivotal"],
-        answer: "tentative",
-        phrase: "",
-        explanation: "tentative 意為「暫定的、試探性的」，待確認大家時間後再定案。"
-      },
-      {
-        id: "v40",
-        prompt: "Early mentorship played a ______ role in shaping her scientific career.",
-        options: ["pivotal", "redundant", "tentative", "fluctuate"],
-        answer: "pivotal",
-        phrase: "",
-        explanation: "pivotal 意為「關鍵的、樞紐的」，play a pivotal role 表示扮演關鍵角色。"
       }
     ];
 
-    // 克漏字題庫：6 組（每組 5 題，共 30 題）
     const DEFAULT_CLOZE_POOL = [
       {
         id: "cloze_0",
@@ -1388,34 +1226,9 @@
           { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", phrase: "", zh: "consequences 在此指「成果／成效」，對應穩健執行帶來的成果。" },
           { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "fluctuate 指「波動、起伏」，對應季節性波動。" }
         ]
-      },
-      {
-        id: "cloze_4",
-        title: "克漏字組合 E（海洋保育與珊瑚礁復育）",
-        passage: "Marine biologists are testing new methods to protect coral reefs from warming waters. Heat-tolerant coral fragments are grown in nurseries and later transplanted onto damaged reefs to __11__ recovery. Because rising ocean temperatures can __12__ reef survival, scientists also work with coastal towns to curb pollution. Volunteers help __13__ water quality readings every week so researchers spot changes early. Although climate challenges remain __14__, coordinated conservation makes long-term restoration far more __15__.",
-        questions: [
-          { num: 11, options: ["foster", "prohibit", "conceal", "deteriorate"], answer: "foster", phrase: "", zh: "foster 意為「促進、培養」，指移植耐熱珊瑚有助促進復育。" },
-          { num: 12, options: ["undermine", "verify", "supplement", "reconcile"], answer: "undermine", phrase: "", zh: "undermine 意為「削弱、破壞」，指升高的海溫會削弱珊瑚存活。" },
-          { num: 13, options: ["verify", "hesitate", "fluctuate", "protest"], answer: "verify", phrase: "", zh: "verify 意為「核實、查證」，指志工協助核實水質數據。" },
-          { num: 14, options: ["inevitable", "redundant", "tentative", "spontaneous"], answer: "inevitable", phrase: "", zh: "inevitable 意為「不可避免的」，指氣候挑戰在所難免。" },
-          { num: 15, options: ["feasible", "ambiguous", "passive", "fragile"], answer: "feasible", phrase: "", zh: "feasible 意為「可行的」，指合作保育讓長期復育更可行。" }
-        ]
-      },
-      {
-        id: "cloze_5",
-        title: "克漏字組合 F（科學實驗與同儕審查）",
-        passage: "Before a scientific finding is published, independent experts review the study to ensure reliability. Reviewers __16__ experimental steps and statistical methods to catch potential bias. Authors must provide __17__ descriptions of materials so other labs can test the results. If data show gaps, researchers should remain __18__ and run additional trials rather than overstating claims. Careful verification prevents errors from having wide __19__, even when publishing timelines __20__.",
-        questions: [
-          { num: 16, options: ["scrutinize", "mitigate", "prohibit", "hesitate"], answer: "scrutinize", phrase: "", zh: "scrutinize 意為「仔細審查」，指審查者仔細檢視實驗與統計方法。" },
-          { num: 17, options: ["explicit", "tentative", "redundant", "ambiguous"], answer: "explicit", phrase: "", zh: "explicit 意為「明確的、詳盡清楚的」，便於其他實驗室重現。" },
-          { num: 18, options: ["pragmatic", "reluctant", "passive", "vulnerable"], answer: "pragmatic", phrase: "", zh: "pragmatic 意為「務實的」，指面對數據缺口應務實補充實驗。" },
-          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", phrase: "", zh: "consequences 指「後果／影響」，指嚴謹查證避免錯誤造成廣泛後果。" },
-          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "fluctuate 指「波動、變動」，對應出版時程的變動。" }
-        ]
       }
     ];
 
-    // 文意選填題庫：3 篇（每篇 10 格，共 30 題）
     const DEFAULT_PART3_POOL = [
       {
         id: "p3_0",
@@ -1544,11 +1357,6 @@
       }
     ];
 
-    /**
-     * 選項分布規則：
-     * 1. 不可連續 3 題為同一選項（無 AAA）
-     * 2. 連續 5 題內不得有兩組重複選項（例：AAEBB 不合；ACCDE 合）
-     */
     function isValidOptionDistribution(letters) {
       for (let i = 0; i < letters.length; i++) {
         if (i >= 2 && letters[i] === letters[i - 1] && letters[i] === letters[i - 2]) {
@@ -1727,7 +1535,6 @@
       }
     }
 
-    // 挑選單字題：先挑未出過；若不足 10 題，先出完未出題，再補前面做錯的單字題，最後才補已出過其他題
     function selectPart1Questions(customVocab) {
       const seenSet = new Set(state.seenVocabIds || []);
       const wrongSet = new Set(state.wrongVocabIds || []);
@@ -2470,6 +2277,7 @@
 
     function renderPart3FeedbackIfGraded(sheet) {
       const fbContainer = document.getElementById("part3FeedbackContainer");
+      if (!fbContainer) return;
       if (!sheet.graded) {
         fbContainer.innerHTML = "";
         return;
