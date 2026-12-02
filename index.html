@@ -4094,63 +4094,6 @@
       document.getElementById("shareUrlInput").value = url.toString();
     }
 
-    function applyUrlExamParams() {
-  const params = new URLSearchParams(window.location.search);
-  const p1Param = parseInt(params.get("p1"), 10);
-  const p2Param = parseInt(params.get("p2"), 10);
-  const p3Param = parseInt(params.get("p3"), 10);
-
-  let changed = false;
-
-  if (!Number.isNaN(p1Param) && p1Param >= 1) {
-    const foundIdx = state.part1Sheets.findIndex((s) => s.sheetNumber === p1Param);
-    if (foundIdx >= 0) {
-      state.activePart1SheetIdx = foundIdx;
-      changed = true;
-    } else {
-      const newSheet = buildPart1Sheet(p1Param, state.customVocab || []);
-      state.part1Sheets.push(newSheet);
-      state.activePart1SheetIdx = state.part1Sheets.length - 1;
-      changed = true;
-    }
-  }
-
-  if (!Number.isNaN(p2Param) && p2Param >= 1 && typeof clozePool !== "undefined" && clozePool.length > 0) {
-    const idx0 = (p2Param - 1) % clozePool.length;
-    const idx1 = (idx0 + 1) % clozePool.length;
-    const matchedIdx = state.part2Sheets.findIndex((s) => s.set0PoolIdx === idx0 && s.set1PoolIdx === idx1);
-    if (matchedIdx >= 0) {
-      state.activePart2SheetIdx = matchedIdx;
-    } else {
-      const nextNum = state.part2Sheets.length + 1;
-      state.part2Sheets.push(buildPart2Sheet(nextNum, idx0, idx1));
-      state.activePart2SheetIdx = state.part2Sheets.length - 1;
-    }
-    changed = true;
-  }
-
-  if (!Number.isNaN(p3Param) && p3Param >= 1 && typeof part3Pool !== "undefined" && part3Pool.length > 0) {
-    const targetP3Idx = (p3Param - 1) % part3Pool.length;
-    const matchedP3Idx = state.part3Sheets.findIndex((s) => s.p3Index === targetP3Idx);
-    if (matchedP3Idx >= 0) {
-      state.activePart3SheetIdx = matchedP3Idx;
-    } else {
-      const nextNum = state.part3Sheets.length + 1;
-      state.part3Sheets.push(buildPart3Sheet(nextNum, targetP3Idx));
-      state.activePart3SheetIdx = state.part3Sheets.length - 1;
-    }
-    changed = true;
-  }
-
-  if (changed) {
-    persistProgress();
-    renderPart1();
-    renderPart2();
-    renderPart3();
-    updateShareUrl();
-  }
-}
-
     function copyShareUrl() {
       const input = document.getElementById("shareUrlInput");
       const status = document.getElementById("copyStatus");
@@ -4705,8 +4648,6 @@
     initFloatingWindows();
     initNavigationHighlight();
     updatePart3BankVisibility();
-
-    applyUrlExamParams();
 
     if (startupRefresh.refreshed) {
       document.getElementById("vocabStatus").textContent =
