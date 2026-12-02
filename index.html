@@ -331,6 +331,44 @@
       border-color: var(--primary);
     }
 
+    .cloze-blank-trigger {
+      display: inline-block;
+      padding: 0 6px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cloze-blank-trigger:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cloze-blank-trigger.prioritized {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+    }
+
+    .priority-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
     .question-item {
       border-top: 1px solid var(--border);
       padding-top: 16px;
@@ -434,6 +472,16 @@
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
       z-index: 80;
       overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .floating-bank.visible-in-part3 {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
     }
 
     .floating-header {
@@ -570,7 +618,7 @@
 
     <section id="part2" class="card">
       <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
-      <p class="muted">若不小心按了更新，可點選下方並列的考卷標籤回到先前那份作答。</p>
+      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；若不小心按了更新，也可點下方考卷標籤回到先前那份作答。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -581,7 +629,7 @@
 
     <section id="part3" class="card">
       <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
-      <p class="muted">先點擊文章中的空格（如 <code>(21)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。也可點下方並列標籤切回先前考卷。</p>
+      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；先點擊文章中的空格（如 <code>(21)</code>），再點擊浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -992,17 +1040,22 @@
         p2Index,
         sets: [
           {
-            ...firstSet,
+            key: "set0",
+            priorityNum: null,
             title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+            passage: firstSet.passage,
             questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
           },
           {
-            ...secondSet,
+            key: "set1",
+            priorityNum: null,
             title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+            passage: secondSet.passage,
             questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
           }
         ],
         answers: {},
+        feedbacks: {},
         scoreText: ""
       };
     }
@@ -1230,6 +1283,30 @@
       sheet.answers[num] = val;
     }
 
+    function prioritizeClozeQuestion(setKey, qNum, shouldScroll = true) {
+      const sheet = getActivePart2Sheet();
+      const targetSet = sheet.sets.find((s) => s.key === setKey);
+      if (!targetSet) return;
+      targetSet.priorityNum = qNum;
+      renderPart2();
+
+      if (shouldScroll) {
+        const listAnchor = document.getElementById(`cloze_q_list_${setKey}`);
+        if (listAnchor) {
+          listAnchor.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    }
+
+    function getOrderedClozeQuestions(set) {
+      const baseList = [...set.questions];
+      if (!set.priorityNum) return baseList;
+      const picked = baseList.find((q) => q.num === set.priorityNum);
+      if (!picked) return baseList;
+      const others = baseList.filter((q) => q.num !== set.priorityNum);
+      return [picked, ...others];
+    }
+
     function renderPart2() {
       renderPart2Tabs();
       const sheet = getActivePart2Sheet();
@@ -1241,10 +1318,25 @@
         const block = document.createElement("div");
         block.style.marginBottom = "24px";
 
-        const formattedPassage = set.passage.replace(/__(\d+)__/g, (_, num) => `<strong>(${num})</strong>`);
-        const qsHtml = set.questions
+        const formattedPassage = set.passage.replace(/__(\d+)__/g, (_, numStr) => {
+          const num = Number(numStr);
+          const isPrioritized = set.priorityNum === num;
+          return `<span
+            role="button"
+            tabindex="0"
+            class="cloze-blank-trigger ${isPrioritized ? "prioritized" : ""}"
+            title="點擊將第 ${num} 題置頂"
+            onclick="prioritizeClozeQuestion('${set.key}', ${num}, true)"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();prioritizeClozeQuestion('${set.key}', ${num}, true);}"
+          >(${num})</span>`;
+        });
+
+        const orderedQuestions = getOrderedClozeQuestions(set);
+        const qsHtml = orderedQuestions
           .map((q) => {
             const savedAns = sheet.answers[q.num] || null;
+            const isTopPriority = set.priorityNum === q.num;
+            const fbData = sheet.feedbacks[q.num] || null;
             const opts = q.options
               .map(
                 (opt, idx) => `
@@ -1261,19 +1353,35 @@
               `
               )
               .join("");
+
+            const fbHtml = fbData
+              ? `<div id="p2_fb_${q.num}" class="feedback ${fbData.ok ? "correct" : "wrong"}">${fbData.html}</div>`
+              : `<div id="p2_fb_${q.num}" class="feedback" style="display:none;"></div>`;
+
             return `
               <div class="question-item">
-                <strong>第 ${q.num} 題</strong>
+                <div class="q-header">
+                  <div>
+                    <strong>第 ${q.num} 題</strong>
+                    ${isTopPriority ? '<span class="priority-tag">目前優先顯示</span>' : ""}
+                  </div>
+                  ${!isTopPriority ? `<button type="button" class="small secondary" onclick="prioritizeClozeQuestion('${set.key}', ${q.num}, false)">置頂此題</button>` : ""}
+                </div>
                 <div class="options-grid">${opts}</div>
-                <div id="p2_fb_${q.num}" class="feedback" style="display:none;"></div>
+                ${fbHtml}
               </div>
             `;
           })
           .join("");
 
+        const hintText = set.priorityNum
+          ? `目前優先顯示第 ${set.priorityNum} 題（其餘題目依序排列）；點擊文章中其他題號格子可切換置頂。`
+          : `提示：點擊文章中任一題號格子（如 (13)），下方該題就會優先拉到最上面。`;
+
         block.innerHTML = `
           <h3>${set.title}</h3>
           <div class="passage-box">${formattedPassage}</div>
+          <div id="cloze_q_list_${set.key}" class="muted">${hintText}</div>
           ${qsHtml}
         `;
         container.appendChild(block);
@@ -1294,13 +1402,18 @@
           const ok = userVal === q.answer;
           if (ok) correct += 1;
 
-          const fb = document.getElementById(`p2_fb_${q.num}`);
-          fb.style.display = "block";
-          fb.className = `feedback ${ok ? "correct" : "wrong"}`;
-          fb.innerHTML = `
+          const fbContent = `
             <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
             <div style="margin-top:4px;">${q.zh}</div>
           `;
+          sheet.feedbacks[q.num] = { ok, html: fbContent };
+
+          const fb = document.getElementById(`p2_fb_${q.num}`);
+          if (fb) {
+            fb.style.display = "block";
+            fb.className = `feedback ${ok ? "correct" : "wrong"}`;
+            fb.innerHTML = fbContent;
+          }
         });
       });
       const scoreText = `第二部分（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
@@ -1724,14 +1837,30 @@
       });
     }
 
+    function updatePart3BankVisibility() {
+      const part3El = document.getElementById("part3");
+      const bankEl = document.getElementById("floatingBank");
+      if (!part3El || !bankEl) return;
+
+      const rect = part3El.getBoundingClientRect();
+      const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+      const isInPart3 = rect.top < viewHeight * 0.78 && rect.bottom > viewHeight * 0.18;
+
+      bankEl.classList.toggle("visible-in-part3", isInPart3);
+    }
+
     function initNavigationHighlight() {
       const links = document.querySelectorAll(".nav-btn");
       links.forEach((link) => {
         link.addEventListener("click", () => {
           links.forEach((l) => l.classList.remove("active"));
           link.classList.add("active");
+          setTimeout(updatePart3BankVisibility, 250);
         });
       });
+
+      window.addEventListener("scroll", updatePart3BankVisibility, { passive: true });
+      window.addEventListener("resize", updatePart3BankVisibility, { passive: true });
     }
 
     document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
@@ -1761,6 +1890,7 @@
     initSecretControls();
     initDraggableBank();
     initNavigationHighlight();
+    updatePart3BankVisibility();
 
     setInterval(() => {
       const prevCycleId = state.quota.cycleId;
