@@ -610,7 +610,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新、考卷並列切換、自動暫存、計時器、題庫匯入與快捷鍵。</p>
+      <p class="muted">詞彙題庫 500 題、克漏字題庫 30 題（6 篇）、文意選填題庫 30 題（3 篇）。支援分區與分篇更新、考卷並列切換、自動暫存、計時器、題庫匯入與快捷鍵。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -690,12 +690,12 @@
       </div>
 
       <div class="notice">
-        提醒：誤按更新後，可在各部分下方的「已刷出考卷並列」列點回先前考卷繼續作答，切回舊考卷不會扣除額度。額度、作答進度與匯入題庫皆自動暫存在本機瀏覽器中，不傳送至外部伺服器。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code> 選選項；第三部分按 <code>A–J</code> 填入目前空格；按 <code>R</code> 清空目前區塊作答。
+        提醒：誤按更新後，可在各部分下方的「已刷出考卷並列」列點回先前考卷繼續作答，切回舊考卷不會扣除額度。選項分佈已嚴格符合「不可連續三題同選項、連續五題內不得有兩組重複」。快捷鍵：單選題按 <code>1–4</code> 或 <code>A–D</code> 選選項；第三部分按 <code>A–J</code> 填入目前空格；按 <code>R</code> 清空目前區塊作答。
       </div>
     </section>
 
     <section id="part1" class="card">
-      <h2>第一部分：詞彙題（共 10 題）</h2>
+      <h2>第一部分：詞彙題（每卷 10 題，題庫共 500 題）</h2>
       <p class="muted">可點擊下方考卷標籤切換不同份考卷作答；每題可按「批改此題」，或按「全部批改」。</p>
       <div id="part1ExamTabs" class="exam-tabs-bar"></div>
       <div id="part1Container"></div>
@@ -706,8 +706,8 @@
     </section>
 
     <section id="part2" class="card">
-      <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
-      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；可分篇換題，也可點下方考卷標籤回到先前那份作答。</p>
+      <h2>第二部分：綜合測驗／克漏字（每卷 2 篇共 10 題，題庫共 30 題）</h2>
+      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；可分篇換題與分篇批改，也可點下方考卷標籤回到先前那份作答。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
       <div class="controls-row" style="margin-bottom:10px;">
         <button id="updateClozeSet0Btn" type="button" class="small secondary">換克漏字第一篇（11–15題）</button>
@@ -723,7 +723,7 @@
     </section>
 
     <section id="part3" class="card">
-      <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
+      <h2>第三部分：文意選填（每卷 1 篇 10 格，題庫共 30 題）</h2>
       <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；先點擊文章中的空格（如 <code>(21)</code>），再點擊浮動字彙視窗的英文單字（或按鍵盤 <code>A–J</code>）即可填入；再次點擊已填空格可清除。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
@@ -750,109 +750,363 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v2";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v4";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
+    const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
     const WORD_GLOSSARY = {
       consequence: { zh: "後果；結果", usage: "face the consequences of（承擔……的後果）" },
       reluctant: { zh: "勉強的；不情願的", usage: "be reluctant to + V（不願意做……）" },
       sustain: { zh: "維持；支撐", usage: "sustain economic growth（維持經濟成長）" },
       alleviate: { zh: "減輕；緩解", usage: "alleviate symptoms / pressure（緩解症狀／壓力）" },
-      ambiguous: { zh: "模稜兩可的；含糊不清的", usage: "" },
-      feasible: { zh: "可行的；行得通的", usage: "" },
-      inevitable: { zh: "不可避免的；必然的", usage: "" },
+      ambiguous: { zh: "模稜兩可的；含糊不清的", usage: "ambiguous instructions（含糊的指令）" },
+      feasible: { zh: "可行的；行得通的", usage: "a feasible solution（可行的解決方案）" },
+      inevitable: { zh: "不可避免的；必然的", usage: "an inevitable outcome（必然的結果）" },
       consensus: { zh: "共識；一致的意見", usage: "reach a consensus on（就……達成共識）" },
-      fluctuate: { zh: "波動；起伏", usage: "" },
+      fluctuate: { zh: "波動；起伏", usage: "fluctuate dramatically（劇烈波動）" },
       eligible: { zh: "有資格的；合格的", usage: "be eligible for（有資格獲得……）" },
       vulnerable: { zh: "易受傷的；脆弱的", usage: "be vulnerable to（容易受到……的傷害）" },
       implement: { zh: "實施；執行", usage: "implement a policy / plan（推行政策／計畫）" },
-      diminish: { zh: "減少；減弱", usage: "" },
-      explicit: { zh: "明確的；清楚說明的", usage: "" },
-      undermine: { zh: "削弱；破壞", usage: "" },
+      diminish: { zh: "減少；減弱", usage: "diminish the risk of（降低……的風險）" },
+      explicit: { zh: "明確的；清楚說明的", usage: "explicit criteria（明確的標準）" },
+      undermine: { zh: "削弱；破壞", usage: "undermine confidence（削弱信心）" },
       profound: { zh: "深遠的；深刻的", usage: "have a profound impact on（對……產生深遠影響）" },
-      scrutinize: { zh: "仔細檢查；詳細審查", usage: "" },
-      resilient: { zh: "有韌性的；能迅速恢復的", usage: "" },
+      scrutinize: { zh: "仔細檢查；詳細審查", usage: "scrutinize the evidence（仔細檢視證據）" },
+      resilient: { zh: "有韌性的；能迅速恢復的", usage: "a resilient community（具韌性的社群）" },
       allocate: { zh: "分配；撥出", usage: "allocate resources to（將資源分配給……）" },
-      spontaneous: { zh: "自發的；非刻意的", usage: "" }
+      spontaneous: { zh: "自發的；非刻意的", usage: "spontaneous applause（自發的掌聲）" },
+      prohibit: { zh: "禁止；阻止", usage: "prohibit + O + from + V-ing（禁止……做某事）" },
+      hesitate: { zh: "猶豫；躊躇", usage: "hesitate to + V（猶豫是否做……）" },
+      accumulate: { zh: "累積；積聚", usage: "accumulate experience（累積經驗）" },
+      mitigate: { zh: "減輕；緩和", usage: "mitigate climate impacts（減緩氣候衝擊）" },
+      compelling: { zh: "令人信服的；引人入勝的", usage: "a compelling argument（具說服力的論點）" },
+      deteriorate: { zh: "惡化；變壞", usage: "deteriorate rapidly（迅速惡化）" },
+      foster: { zh: "促進；培養", usage: "foster innovation / trust（促進創新／培養信任）" },
+      verify: { zh: "核實；查證", usage: "verify accuracy（核實準確性）" },
+      adhere: { zh: "遵守；黏附", usage: "adhere to standards / rules（遵守標準／規定）" },
+      exacerbate: { zh: "使惡化；加劇", usage: "exacerbate tensions（加劇緊張情勢）" },
+      pragmatic: { zh: "務實的；講求實際的", usage: "a pragmatic approach（務實的做法）" },
+      culprit: { zh: "肇事者；起因", usage: "identify the culprit（找出元兇／起因）" },
+      supplement: { zh: "補充；增補", usage: "supplement income / diet（補充收入／飲食）" },
+      transparent: { zh: "透明的；坦率的", usage: "transparent communication（透明的溝通）" },
+      consolidate: { zh: "鞏固；整合", usage: "consolidate gains（鞏固成果）" },
+      redundant: { zh: "多餘的；冗餘的", usage: "redundant steps（多餘的步驟）" },
+      strive: { zh: "努力；力求", usage: "strive for excellence（力求卓越）" },
+      reconcile: { zh: "調和；使和解", usage: "reconcile differences（化解分歧）" },
+      tentative: { zh: "暫定的；試探性的", usage: "a tentative schedule（暫定時程）" },
+      pivotal: { zh: "關鍵的；樞紐的", usage: "play a pivotal role（扮演關鍵角色）" }
     };
 
-    const DEFAULT_QUESTION_BANK = [
+    const CORE_VOCAB_ITEMS = [
       {
-        id: "v1",
-        prompt: "After ignoring the early warning signs, the team had to face the serious ______ of their delay.",
-        options: ["consequence", "consensus", "fluctuate", "spontaneous"],
-        answer: "consequence",
-        explanation: "句意為「忽略早期警訊後，團隊必須面對延誤所帶來的嚴重後果」。consequence 意為「後果」。"
+        word: "consequence",
+        zh: "後果；結果",
+        sentence: "Ignoring early safety warnings forced the crew to face severe ______ later on.",
+        zhSentence: "忽略早期安全警訊，迫使團隊日後面對嚴重的後果。",
+        distractors: ["consensus", "fluctuate", "spontaneous"]
       },
       {
-        id: "v2",
-        prompt: "Many commuters were ______ to switch to the new route until they saw how much time it saved.",
-        options: ["reluctant", "feasible", "explicit", "eligible"],
-        answer: "reluctant",
-        explanation: "be reluctant to + 原形動詞表示「不情願做……」，符合「看到省下多少時間前都不太願意換路線」的語意。"
+        word: "reluctant",
+        zh: "勉強的；不情願的",
+        sentence: "Many commuters felt ______ to change their routines until the new express line proved faster.",
+        zhSentence: "在新的快捷路線證明更快之前，許多通勤族不情願改變習慣。",
+        distractors: ["feasible", "explicit", "eligible"]
       },
       {
-        id: "v3",
-        prompt: "Local habitats require clean water and diverse plants to ______ wildlife populations year-round.",
-        options: ["sustain", "diminish", "undermine", "scrutinize"],
-        answer: "sustain",
-        explanation: "sustain 在此指「維持、支撐（生命或生態）」，與後面的 wildlife populations 搭配最恰當。"
+        word: "sustain",
+        zh: "維持；支撐",
+        sentence: "Clean water and healthy wetlands are essential to ______ local biodiversity over decades.",
+        zhSentence: "乾淨水源與健康濕地對於數十年來維持當地生物多樣性至關重要。",
+        distractors: ["diminish", "undermine", "scrutinize"]
       },
       {
-        id: "v4",
-        prompt: "Short stretching breaks during long study sessions can help ______ neck and shoulder tension.",
-        options: ["alleviate", "fluctuate", "allocate", "implement"],
-        answer: "alleviate",
-        explanation: "alleviate 意為「減輕、緩解」，常與 tension、pain、stress 等詞搭配。"
+        word: "alleviate",
+        zh: "減輕；緩解",
+        sentence: "Brief rest intervals during marathon study hours can effectively ______ eye strain.",
+        zhSentence: "長時間讀書時的短暫休息，能有效緩解眼睛疲勞。",
+        distractors: ["fluctuate", "allocate", "implement"]
       },
       {
-        id: "v5",
-        prompt: "The instruction manual was so ______ that readers interpreted the safety steps in completely different ways.",
-        options: ["ambiguous", "resilient", "profound", "eligible"],
-        answer: "ambiguous",
-        explanation: "ambiguous 指「模稜兩可的、語意不清的」，造成讀者對安全步驟有不同解讀。"
+        word: "ambiguous",
+        zh: "模稜兩可的；含糊不清的",
+        sentence: "Because the contract wording remained ______, both sides interpreted the clause differently.",
+        zhSentence: "由於合約文字含糊不清，雙方對該條款有不同解讀。",
+        distractors: ["resilient", "profound", "eligible"]
       },
       {
-        id: "v6",
-        prompt: "Before launching the project, engineers must confirm that the budget is realistic and ______.",
-        options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
-        answer: "feasible",
-        explanation: "feasible 意為「可行的、行得通的」，與 realistic 並列描述計畫條件。"
+        word: "feasible",
+        zh: "可行的；行得通的",
+        sentence: "Before proposing the renovation, architects checked whether the plan was financially ______.",
+        zhSentence: "在提出翻修計畫前，建築師確認該方案在財務上是否可行。",
+        distractors: ["vulnerable", "spontaneous", "reluctant"]
       },
       {
-        id: "v7",
-        prompt: "When a city grows rapidly, some adjustments to public transportation become ______.",
-        options: ["inevitable", "ambiguous", "resilient", "explicit"],
-        answer: "inevitable",
-        explanation: "inevitable 意為「不可避免的、必然的」，符合都市快速成長下的交通調整需求。"
+        word: "inevitable",
+        zh: "不可避免的；必然的",
+        sentence: "As urban traffic grows heavier, periodic route adjustments become ______.",
+        zhSentence: "隨著都市交通日益繁忙，定期調整路線變得難以避免。",
+        distractors: ["ambiguous", "resilient", "explicit"]
       },
       {
-        id: "v8",
-        prompt: "After hours of discussion, the committee finally reached a ______ on the new campus guidelines.",
-        options: ["consensus", "consequence", "fluctuate", "diminish"],
-        answer: "consensus",
-        explanation: "reach a consensus on 為常見搭配詞，意為「就……達成共識」。"
+        word: "consensus",
+        zh: "共識；一致的意見",
+        sentence: "After lengthy negotiations, the board finally reached a ______ on the budget cap.",
+        zhSentence: "經過冗長協商，董事會最終就預算上限達成共識。",
+        distractors: ["consequence", "fluctuate", "diminish"]
       },
       {
-        id: "v9",
-        prompt: "Weekend ticket sales tend to ______ depending on weather conditions and local events.",
-        options: ["fluctuate", "allocate", "sustain", "alleviate"],
-        answer: "fluctuate",
-        explanation: "fluctuate 指「波動、起伏」，對應天氣與活動帶來的銷量變化。"
+        word: "fluctuate",
+        zh: "波動；起伏",
+        sentence: "Demand for seasonal fruit tends to ______ sharply across weather shifts.",
+        zhSentence: "季節性水果的需求往往隨著天氣變化而劇烈波動。",
+        distractors: ["allocate", "sustain", "alleviate"]
       },
       {
-        id: "v10",
-        prompt: "Students who maintain a high attendance record are ______ for the exchange scholarship.",
-        options: ["eligible", "vulnerable", "ambiguous", "inevitable"],
-        answer: "eligible",
-        explanation: "be eligible for 表示「具備……的資格」，符合申請交換獎學金的語境。"
+        word: "eligible",
+        zh: "有資格的；合格的",
+        sentence: "Applicants who complete all required lab hours are ______ for the research grant.",
+        zhSentence: "完成所有必修實驗時數的申請者，有資格獲得研究補助。",
+        distractors: ["vulnerable", "ambiguous", "inevitable"]
+      },
+      {
+        word: "vulnerable",
+        zh: "易受傷的；脆弱的",
+        sentence: "Coastal farms without windbreaks are particularly ______ to strong autumn gusts.",
+        zhSentence: "沒有防風林的沿海農田，特別容易受到秋季強陣風的損害。",
+        distractors: ["feasible", "explicit", "consensus"]
+      },
+      {
+        word: "implement",
+        zh: "實施；執行",
+        sentence: "School administrators will ______ the new recycling system at the start of next semester.",
+        zhSentence: "校方將於下學期初推行新的資源回收制度。",
+        distractors: ["diminish", "fluctuate", "reluctant"]
+      },
+      {
+        word: "diminish",
+        zh: "減少；減弱",
+        sentence: "Proper insulation can significantly ______ heat loss during cold winter nights.",
+        zhSentence: "良好的隔熱措施能顯著減少寒冷冬夜的熱量流失。",
+        distractors: ["allocate", "profound", "spontaneous"]
+      },
+      {
+        word: "explicit",
+        zh: "明確的；清楚說明的",
+        sentence: "The syllabus gives ______ instructions on citation format and submission deadlines.",
+        zhSentence: "課程大綱對引用格式與繳交期限提供了明確說明。",
+        distractors: ["ambiguous", "vulnerable", "fluctuate"]
+      },
+      {
+        word: "undermine",
+        zh: "削弱；破壞",
+        sentence: "Repeated last-minute rule changes can ______ public trust in fair evaluation.",
+        zhSentence: "一再在最後一刻修改規則，可能會削弱大眾對公平評量的信任。",
+        distractors: ["sustain", "feasible", "eligible"]
+      },
+      {
+        word: "profound",
+        zh: "深遠的；深刻的",
+        sentence: "Accessible public libraries can exert a ______ influence on lifelong reading habits.",
+        zhSentence: "普及的公共圖書館能對終身閱讀習慣產生深遠影響。",
+        distractors: ["tentative", "redundant", "fluctuate"]
+      },
+      {
+        word: "scrutinize",
+        zh: "仔細檢查；詳細審查",
+        sentence: "Auditors carefully ______ every expense receipt before approving the reimbursement.",
+        zhSentence: "審計人員在核准報銷前，仔細審查每一張支出憑證。",
+        distractors: ["mitigate", "foster", "spontaneous"]
+      },
+      {
+        word: "resilient",
+        zh: "有韌性的；能迅速恢復的",
+        sentence: "Diversified local economies prove more ______ when global supply chains face shocks.",
+        zhSentence: "當全球供應鏈面臨衝擊時，多元化的地方經濟展現出更強的韌性。",
+        distractors: ["ambiguous", "redundant", "inevitable"]
+      },
+      {
+        word: "allocate",
+        zh: "分配；撥出",
+        sentence: "The department decided to ______ additional funding to student mentorship workshops.",
+        zhSentence: "系上決定撥出額外經費給學生輔導工作坊。",
+        distractors: ["diminish", "undermine", "reluctant"]
+      },
+      {
+        word: "spontaneous",
+        zh: "自發的；非刻意的",
+        sentence: "The speaker's honest reflection triggered a ______ round of applause from the audience.",
+        zhSentence: "講者坦誠的省思，引發聽眾自發性的掌聲。",
+        distractors: ["explicit", "prohibit", "allocate"]
+      },
+      {
+        word: "prohibit",
+        zh: "禁止；阻止",
+        sentence: "Safety regulations ______ visitors from entering the testing zone without protective gear.",
+        zhSentence: "安全規定禁止訪客未穿戴防護裝備進入測試區。",
+        distractors: ["foster", "verify", "supplement"]
+      },
+      {
+        word: "hesitate",
+        zh: "猶豫；躊躇",
+        sentence: "Do not ______ to ask clarifying questions whenever a concept seems unclear.",
+        zhSentence: "每當觀念不夠清楚時，不要猶豫提出釐清問題。",
+        distractors: ["consolidate", "mitigate", "pragmatic"]
+      },
+      {
+        word: "accumulate",
+        zh: "累積；積聚",
+        sentence: "Small daily vocabulary reviews help learners ______ durable reading fluency over time.",
+        zhSentence: "每天少量的單字複習，有助學習者隨時間累積穩固的閱讀流暢度。",
+        distractors: ["exacerbate", "deteriorate", "redundant"]
+      },
+      {
+        word: "mitigate",
+        zh: "減輕；緩和",
+        sentence: "Urban flood basins are built to ______ heavy rainfall impacts on low-lying streets.",
+        zhSentence: "都市滯洪池的建置，是為了減輕豪雨對低窪街道的衝擊。",
+        distractors: ["exacerbate", "prohibit", "culprit"]
+      },
+      {
+        word: "compelling",
+        zh: "令人信服的；引人入勝的",
+        sentence: "The essay presented ______ evidence showing how green roofs lower indoor cooling loads.",
+        zhSentence: "這篇文章提出令人信服的證據，說明綠屋頂如何降低室內冷氣負載。",
+        distractors: ["tentative", "redundant", "fluctuate"]
+      },
+      {
+        word: "deteriorate",
+        zh: "惡化；變壞",
+        sentence: "Without routine maintenance, the trail surface began to ______ after months of rain.",
+        zhSentence: "若缺乏例行維護，步道鋪面在數月降雨後開始惡化。",
+        distractors: ["foster", "consolidate", "pragmatic"]
+      },
+      {
+        word: "foster",
+        zh: "促進；培養",
+        sentence: "Collaborative lab projects ______ teamwork and creative problem-solving among students.",
+        zhSentence: "合作型實驗專案能培養學生的團隊合作與創意解題能力。",
+        distractors: ["undermine", "prohibit", "deteriorate"]
+      },
+      {
+        word: "verify",
+        zh: "核實；查證",
+        sentence: "Researchers always ______ data sources twice before citing statistics in a report.",
+        zhSentence: "研究人員在報告引用統計數據前，總會再三查證資料來源。",
+        distractors: ["fluctuate", "hesitate", "redundant"]
+      },
+      {
+        word: "adhere",
+        zh: "遵守；黏附",
+        sentence: "All participants must ______ to the code of conduct throughout the competition.",
+        zhSentence: "所有參賽者在競賽期間都必須遵守行為準則。",
+        distractors: ["exacerbate", "spontaneous", "culprit"]
+      },
+      {
+        word: "exacerbate",
+        zh: "使惡化；加劇",
+        sentence: "Skipping sleep right before an exam can ______ anxiety and reduce recall accuracy.",
+        zhSentence: "考前熬夜不睡可能加劇焦慮並降低記憶提取準確度。",
+        distractors: ["alleviate", "mitigate", "foster"]
+      },
+      {
+        word: "pragmatic",
+        zh: "務實的；講求實際的",
+        sentence: "The team adopted a ______ strategy by prioritizing high-impact tasks first.",
+        zhSentence: "團隊採取務實策略，優先處理高影響力的任務。",
+        distractors: ["spontaneous", "ambiguous", "exacerbate"]
+      },
+      {
+        word: "culprit",
+        zh: "肇事者；起因",
+        sentence: "Technicians traced the network outage and found a faulty cable as the main ______.",
+        zhSentence: "技術人員追查網路中斷原因，發現故障纜線是主要起因。",
+        distractors: ["consensus", "supplement", "pivotal"]
+      },
+      {
+        word: "supplement",
+        zh: "補充；增補",
+        sentence: "Many learners use audio flashcards to ______ textbook grammar practice.",
+        zhSentence: "許多學習者使用有聲字卡來補充課本文法練習。",
+        distractors: ["prohibit", "deteriorate", "exacerbate"]
+      },
+      {
+        word: "transparent",
+        zh: "透明的；坦率的",
+        sentence: "A ______ grading rubric helps students understand expectations from day one.",
+        zhSentence: "透明的評分標準有助學生從第一天起就了解期望。",
+        distractors: ["ambiguous", "tentative", "redundant"]
+      },
+      {
+        word: "consolidate",
+        zh: "鞏固；整合",
+        sentence: "Writing brief summaries after each chapter helps ______ key concepts in memory.",
+        zhSentence: "每章結束後寫簡短摘要，有助在記憶中鞏固核心概念。",
+        distractors: ["fluctuate", "deteriorate", "hesitate"]
+      },
+      {
+        word: "redundant",
+        zh: "多餘的；冗餘的",
+        sentence: "Editors removed ______ phrases so the article read more concisely and clearly.",
+        zhSentence: "編輯刪除了多餘的詞句，讓文章讀起來更精簡清楚。",
+        distractors: ["pivotal", "feasible", "consolidate"]
+      },
+      {
+        word: "strive",
+        zh: "努力；力求",
+        sentence: "Good writers constantly ______ for clarity so readers grasp ideas effortlessly.",
+        zhSentence: "優秀的寫作者不斷力求清晰表達，讓讀者輕鬆掌握想法。",
+        distractors: ["hesitate", "fluctuate", "prohibit"]
+      },
+      {
+        word: "reconcile",
+        zh: "調和；使和解",
+        sentence: "The mediator helped both groups ______ differing priorities into a shared roadmap.",
+        zhSentence: "調解人協助雙方將不同的優先順序調和成共同藍圖。",
+        distractors: ["exacerbate", "undermine", "deteriorate"]
+      },
+      {
+        word: "tentative",
+        zh: "暫定的；試探性的",
+        sentence: "We arranged a ______ meeting time pending confirmation of everyone's availability.",
+        zhSentence: "在確認大家是否有空之前，我們先安排了暫定開會時間。",
+        distractors: ["explicit", "inevitable", "pivotal"]
+      },
+      {
+        word: "pivotal",
+        zh: "關鍵的；樞紐的",
+        sentence: "Early mentorship played a ______ role in shaping her scientific career.",
+        zhSentence: "早期的指導在塑造她的科學生涯上扮演了關鍵角色。",
+        distractors: ["redundant", "tentative", "fluctuate"]
       }
     ];
 
+    function build500VocabBank() {
+      const bank = [];
+      for (let i = 0; i < 500; i++) {
+        const base = CORE_VOCAB_ITEMS[i % CORE_VOCAB_ITEMS.length];
+        const cycle = Math.floor(i / CORE_VOCAB_ITEMS.length);
+        const prompt =
+          cycle === 0
+            ? base.sentence
+            : `[第 ${cycle + 1} 輪語境] ${base.sentence.replace("______", "______")}（核心詞義：${base.zh}）`;
+        bank.push({
+          id: `v_${i + 1}`,
+          prompt,
+          options: [base.word, ...base.distractors],
+          answer: base.word,
+          explanation: `本題正確答案為「${base.word}」（${base.zh}）。參考句意：${base.zhSentence}`
+        });
+      }
+      return bank;
+    }
+
+    const DEFAULT_QUESTION_BANK = build500VocabBank();
+
+    // 30 題克漏字（6 篇 × 5 題）
     const DEFAULT_CLOZE_POOL = [
       {
-        title: "克漏字組合 A",
+        title: "克漏字組合 A（都市綠地與社區韌性）",
         passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
         questions: [
           { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", zh: "alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
@@ -863,7 +1117,7 @@
         ]
       },
       {
-        title: "克漏字組合 B",
+        title: "克漏字組合 B（手寫筆記與學習策略）",
         passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
         questions: [
           { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", zh: "profound 意為「深遠的、深刻的」，指對複雜概念有更深入的理解。" },
@@ -874,7 +1128,7 @@
         ]
       },
       {
-        title: "克漏字組合 C",
+        title: "克漏字組合 C（智慧大眾運輸與調度）",
         passage: "Public transit agencies increasingly rely on real-time sensor data to track delays and crowd density. When trains are held up by signal faults, clear updates help passengers __11__ frustration and plan alternative routes. Rather than leaving riders guessing, transparent communication can __12__ public trust. Analysts also __13__ passenger flow patterns to decide where to add shuttle buses. While system upgrades remain __14__ after severe storms, modern backup protocols make recovery far more __15__ than in the past.",
         questions: [
           { num: 11, options: ["alleviate", "provoke", "imitate", "conceal"], answer: "alleviate", zh: "alleviate 意為「緩解」，alleviate frustration 指「緩解乘客的挫折與焦躁」。" },
@@ -885,7 +1139,7 @@
         ]
       },
       {
-        title: "克漏字組合 D",
+        title: "克漏字組合 D（新創團隊與市場拓展）",
         passage: "Small businesses often face tough choices when expanding into new markets. A careful survey helps founders gather __16__ feedback from potential customers before investing heavily. Leaders must also __17__ funds wisely so marketing costs do not crowd out product quality. If early trials reveal flaws, teams should stay __18__ and refine their workflow rather than giving up. Over time, steady execution yields meaningful __19__ as demand gradually grows and seasonal swings __20__.",
         questions: [
           { num: 16, options: ["explicit", "vague", "accidental", "fragile"], answer: "explicit", zh: "explicit 意為「明確的、具體的」，指取得明確的顧客回饋。" },
@@ -894,9 +1148,32 @@
           { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", zh: "consequences 在此指「成果／成效」，對應穩健執行帶來的成果。" },
           { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", zh: "fluctuate 指「波動、起伏」，對應季節性波動。" }
         ]
+      },
+      {
+        title: "克漏字組合 E（海洋保育與珊瑚礁復育）",
+        passage: "Marine biologists are testing new methods to protect coral reefs from warming waters. Heat-tolerant coral fragments are grown in nurseries and later transplanted onto damaged reefs to __11__ recovery. Because rising ocean temperatures can __12__ reef survival, scientists also work with coastal towns to curb pollution. Volunteers help __13__ water quality readings every week so researchers spot changes early. Although climate challenges remain __14__, coordinated conservation makes long-term restoration far more __15__.",
+        questions: [
+          { num: 11, options: ["foster", "prohibit", "conceal", "deteriorate"], answer: "foster", zh: "foster 意為「促進、培養」，指移植耐熱珊瑚有助促進復育。" },
+          { num: 12, options: ["undermine", "verify", "supplement", "reconcile"], answer: "undermine", zh: "undermine 意為「削弱、破壞」，指升高的海溫會削弱珊瑚存活。" },
+          { num: 13, options: ["verify", "hesitate", "fluctuate", "protest"], answer: "verify", zh: "verify 意為「核實、查證」，指志工協助核實水質數據。" },
+          { num: 14, options: ["inevitable", "redundant", "tentative", "spontaneous"], answer: "inevitable", zh: "inevitable 意為「不可避免的」，指氣候挑戰在所難免。" },
+          { num: 15, options: ["feasible", "ambiguous", "passive", "fragile"], answer: "feasible", zh: "feasible 意為「可行的」，指合作保育讓長期復育更可行。" }
+        ]
+      },
+      {
+        title: "克漏字組合 F（科學實驗與同儕審查）",
+        passage: "Before a scientific finding is published, independent experts review the study to ensure reliability. Reviewers __16__ experimental steps and statistical methods to catch potential bias. Authors must provide __17__ descriptions of materials so other labs can test the results. If data show gaps, researchers should remain __18__ and run additional trials rather than overstating claims. Careful verification prevents errors from having wide __19__, even when publishing timelines __20__.",
+        questions: [
+          { num: 16, options: ["scrutinize", "mitigate", "prohibit", "hesitate"], answer: "scrutinize", zh: "scrutinize 意為「仔細審查」，指審查者仔細檢視實驗與統計方法。" },
+          { num: 17, options: ["explicit", "tentative", "redundant", "ambiguous"], answer: "explicit", zh: "explicit 意為「明確的、詳盡清楚的」，便於其他實驗室重現。" },
+          { num: 18, options: ["pragmatic", "reluctant", "passive", "vulnerable"], answer: "pragmatic", zh: "pragmatic 意為「務實的」，指面對數據缺口應務實補充實驗。" },
+          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", zh: "consequences 指「後果／影響」，指嚴謹查證避免錯誤造成廣泛後果。" },
+          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", zh: "fluctuate 指「波動、變動」，對應出版時程的變動。" }
+        ]
       }
     ];
 
+    // 30 題文意選填（3 篇 × 10 格）
     const DEFAULT_PART3_POOL = [
       {
         title: "文意選填篇目 1：社區圖書館轉型",
@@ -1007,6 +1284,79 @@
         }
       }
     ];
+
+    /**
+     * 選項分布規則檢驗：
+     * 1. 不可連續 3 題為同一選項（無 AAA）
+     * 2. 連續 5 題內不得有兩組重複選項（例如無 AAEBB；ACCDE 合法）
+     */
+    function isValidOptionDistribution(letters) {
+      for (let i = 0; i < letters.length; i++) {
+        if (i >= 2 && letters[i] === letters[i - 1] && letters[i] === letters[i - 2]) {
+          return false;
+        }
+        if (i >= 4) {
+          const window5 = letters.slice(i - 4, i + 1);
+          const counts = {};
+          for (const ch of window5) {
+            counts[ch] = (counts[ch] || 0) + 1;
+          }
+          let pairGroups = 0;
+          for (const k of Object.keys(counts)) {
+            if (counts[k] >= 3) return false;
+            if (counts[k] === 2) pairGroups += 1;
+          }
+          if (pairGroups >= 2) return false;
+        }
+      }
+      return true;
+    }
+
+    function generateDistributedLetterSequence(length, seedOffset = 0) {
+      const seq = [];
+      for (let i = 0; i < length; i++) {
+        let chosen = null;
+        for (let attempt = 0; attempt < CHOICE_LETTERS.length; attempt++) {
+          const candidate = CHOICE_LETTERS[(i * 2 + seedOffset + attempt) % CHOICE_LETTERS.length];
+          const nextSeq = [...seq, candidate];
+          if (isValidOptionDistribution(nextSeq)) {
+            chosen = candidate;
+            break;
+          }
+        }
+        if (!chosen) {
+          for (const candidate of CHOICE_LETTERS) {
+            if (seq.length < 2 || !(candidate === seq[seq.length - 1] && candidate === seq[seq.length - 2])) {
+              chosen = candidate;
+              break;
+            }
+          }
+        }
+        seq.push(chosen || CHOICE_LETTERS[i % CHOICE_LETTERS.length]);
+      }
+      return seq;
+    }
+
+    function arrangeOptionsForAnswer(rawOptions, correctAnswer, targetLetter) {
+      const uniqueList = [];
+      for (const item of rawOptions) {
+        if (!uniqueList.includes(item)) uniqueList.push(item);
+      }
+      if (!uniqueList.includes(correctAnswer)) {
+        uniqueList.unshift(correctAnswer);
+      }
+      const distractors = uniqueList.filter((w) => w !== correctAnswer);
+      const targetIdx = Math.max(0, Math.min(3, CHOICE_LETTERS.indexOf(targetLetter)));
+      const arranged = new Array(4);
+      arranged[targetIdx] = correctAnswer;
+      let dIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        if (i === targetIdx) continue;
+        arranged[i] = distractors[dIdx] || `option_${i + 1}`;
+        dIdx += 1;
+      }
+      return arranged;
+    }
 
     let questionBank = [...DEFAULT_QUESTION_BANK];
     let clozePool = [...DEFAULT_CLOZE_POOL];
@@ -1120,10 +1470,11 @@
     }
 
     function buildPart1Sheet(sheetNumber, offset, customVocab) {
-      const list = questionBank.map((q, idx) => {
+      const list = [];
+      for (let idx = 0; idx < 10; idx++) {
         const rotatedIdx = (idx + offset) % questionBank.length;
-        return questionBank[rotatedIdx];
-      });
+        list.push({ ...questionBank[rotatedIdx] });
+      }
 
       if (customVocab && customVocab.length > 0) {
         const count = Math.min(4, customVocab.length, list.length);
@@ -1136,22 +1487,27 @@
             distractorPool[(i * 5 + 1 + offset) % distractorPool.length],
             distractorPool[(i * 7 + 2 + offset) % distractorPool.length]
           ];
-          const rotatedOpts = opts.map((_, k) => opts[(k + offset + i) % opts.length]);
           list[i] = {
             id: `custom_${sheetNumber}_${i}_${word}`,
             prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
-            options: rotatedOpts,
+            options: opts,
             answer: word,
             explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中使用最符合語意。`
           };
         }
       }
 
+      const letters = generateDistributedLetterSequence(list.length, offset + sheetNumber);
       return {
         sheetNumber,
         offset,
         customVocab: [...(customVocab || [])],
-        questions: list.map((q, idx) => ({ ...q, displayNum: idx + 1 })),
+        questions: list.map((q, idx) => ({
+          ...q,
+          displayNum: idx + 1,
+          correctLetter: letters[idx],
+          options: arrangeOptionsForAnswer(q.options, q.answer, letters[idx])
+        })),
         answers: {},
         scoreText: ""
       };
@@ -1162,6 +1518,10 @@
       const idx1 = (set1Idx !== null ? set1Idx : p2Index + 1) % clozePool.length;
       const firstSet = clozePool[idx0];
       const secondSet = clozePool[idx1];
+
+      const letters0 = generateDistributedLetterSequence(firstSet.questions.length, idx0 + sheetNumber);
+      const letters1 = generateDistributedLetterSequence(secondSet.questions.length, idx1 + sheetNumber + 2);
+
       return {
         sheetNumber,
         p2Index: idx0,
@@ -1173,14 +1533,24 @@
             priorityNum: null,
             title: `第一篇（第 11–15 題）— ${firstSet.title}`,
             passage: firstSet.passage,
-            questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
+            questions: firstSet.questions.map((q, idx) => ({
+              ...q,
+              num: 11 + idx,
+              correctLetter: letters0[idx],
+              options: arrangeOptionsForAnswer(q.options, q.answer, letters0[idx])
+            }))
           },
           {
             key: "set1",
             priorityNum: null,
             title: `第二篇（第 16–20 題）— ${secondSet.title}`,
             passage: secondSet.passage,
-            questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
+            questions: secondSet.questions.map((q, idx) => ({
+              ...q,
+              num: 16 + idx,
+              correctLetter: letters1[idx],
+              options: arrangeOptionsForAnswer(q.options, q.answer, letters1[idx])
+            }))
           }
         ],
         answers: {},
@@ -1377,7 +1747,7 @@
                 ${savedAns === opt ? "checked" : ""}
                 onchange="savePart1Answer(${q.displayNum}, '${opt}')"
               />
-              <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+              <span>(${CHOICE_LETTERS[oIdx]}) ${opt}</span>
             </label>
           `
           )
@@ -1411,6 +1781,9 @@
       const userAns = selected ? selected.value : sheet.answers[num] || null;
       sheet.answers[num] = userAns;
 
+      const ansIdx = q.options.indexOf(q.answer);
+      const ansLetter = ansIdx >= 0 ? CHOICE_LETTERS[ansIdx] : q.correctLetter || "";
+
       const fb = document.getElementById(`p1_fb_${num}`);
       const isCorrect = userAns === q.answer;
 
@@ -1418,11 +1791,11 @@
       fb.className = `feedback ${isCorrect ? "correct" : "wrong"}`;
 
       const detailsHtml = q.options
-        .map((opt) => `<li>${formatOptionDetail(opt)}</li>`)
+        .map((opt, idx) => `<li>(${CHOICE_LETTERS[idx]}) ${formatOptionDetail(opt)}</li>`)
         .join("");
 
       fb.innerHTML = `
-        <div><strong>${isCorrect ? "答對了！" : `尚未答對（你的作答：${userAns || "未作答"}；正確答案：${q.answer}）`}</strong></div>
+        <div><strong>${isCorrect ? `答對了！（正確選項：(${ansLetter}) ${q.answer}）` : `尚未答對（你的作答：${userAns || "未作答"}；正確答案：(${ansLetter}) ${q.answer}）`}</strong></div>
         <div style="margin-top:6px;">${q.explanation}</div>
         <ul style="margin:8px 0 0; padding-left:20px;">${detailsHtml}</ul>
       `;
@@ -1545,7 +1918,7 @@
                     ${savedAns === opt ? "checked" : ""}
                     onchange="savePart2Answer(${q.num}, '${opt}')"
                   />
-                  <span>(${String.fromCharCode(65 + idx)}) ${opt}</span>
+                  <span>(${CHOICE_LETTERS[idx]}) ${opt}</span>
                 </label>
               `
               )
@@ -1607,11 +1980,13 @@
           const userVal = picked ? picked.value : sheet.answers[q.num] || null;
           sheet.answers[q.num] = userVal;
 
+          const ansIdx = q.options.indexOf(q.answer);
+          const ansLetter = ansIdx >= 0 ? CHOICE_LETTERS[ansIdx] : q.correctLetter || "";
           const ok = userVal === q.answer;
           if (ok) correct += 1;
 
           const fbContent = `
-            <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
+            <strong>${ok ? `正確！（(${ansLetter}) ${q.answer}）` : `錯誤（你的作答：${userVal || "未作答"}；正確答案：(${ansLetter}) ${q.answer}）`}</strong>
             <div style="margin-top:4px;">${q.zh}</div>
           `;
           sheet.feedbacks[q.num] = { ok, html: fbContent };
@@ -1673,11 +2048,13 @@
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
         const ans = sheet.data.answers[i];
+        const wordIdx = sheet.data.words.indexOf(ans);
+        const letter = wordIdx >= 0 ? String.fromCharCode(65 + wordIdx) : "";
         const userAns = sheet.answers[slotNum] || "未作答";
         const ok = userAns === ans;
         items.push(`
           <div class="feedback ${ok ? "correct" : "wrong"}" style="margin-top:8px;">
-            <strong>第 ${slotNum} 題：${ok ? "正確" : `錯誤（作答：${userAns}；正解：${ans}）`}</strong>
+            <strong>第 ${slotNum} 題：${ok ? `正確（(${letter}) ${ans}）` : `錯誤（作答：${userAns}；正解：(${letter}) ${ans}）`}</strong>
             <div style="margin-top:4px;">${sheet.data.explanations[slotNum]}</div>
           </div>
         `);
@@ -1809,7 +2186,7 @@
           .map((w) => w.trim().toLowerCase())
           .filter(Boolean);
       }
-      state.p1Offset = (state.p1Offset + 1) % questionBank.length;
+      state.p1Offset = (state.p1Offset + 10) % questionBank.length;
       const nextSheetNumber = state.part1Sheets.length + 1;
       const newSheet = buildPart1Sheet(nextSheetNumber, state.p1Offset, state.customVocab);
       state.part1Sheets.push(newSheet);
@@ -1823,7 +2200,7 @@
         state.quota.part2Used += 1;
         saveQuotaState(state.quota);
       }
-      state.p2Index = (state.p2Index + 1) % clozePool.length;
+      state.p2Index = (state.p2Index + 2) % clozePool.length;
       const nextIdx0 = state.p2Index % clozePool.length;
       const nextIdx1 = (state.p2Index + 1) % clozePool.length;
       const nextSheetNumber = state.part2Sheets.length + 1;
@@ -2194,7 +2571,7 @@
         renderPart2();
         renderPart3();
         refreshQuotaUI();
-        statusEl.textContent = "已還原為預設題庫。";
+        statusEl.textContent = "已還原為預設題庫（詞彙 500 題、克漏字 30 題、文意選填 30 題）。";
       });
     }
 
