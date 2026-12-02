@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學測英文每日特訓 GSAT English Daily Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding-bottom: 120px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 1.08rem;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .share-input {
+      flex: 1 1 280px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.small {
+      padding: 6px 11px;
+      font-size: 0.85rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .question-item {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .option-label:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+    }
+
+    .feedback.correct {
+      background: var(--success-soft);
+      border-left-color: var(--success);
+    }
+
+    .feedback.wrong {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+
+    .passage-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0 16px;
+      font-size: 1rem;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 78px;
+      text-align: center;
+      padding: 2px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1.5px dashed var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .blank-slot.active-slot {
+      background: var(--primary);
+      color: #fff;
+      border-style: solid;
+    }
+
+    .blank-slot.filled {
+      background: var(--primary-soft);
+      border-style: solid;
+    }
+
+    .floating-bank {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      z-index: 80;
+      overflow: hidden;
+    }
+
+    .floating-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      user-select: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .floating-header button {
+      padding: 2px 8px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .floating-body {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .floating-body.collapsed {
+      display: none;
+    }
+
+    .bank-word-btn {
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      text-align: left;
+      background: var(--primary-soft);
+      color: var(--ink);
+      border: 1px solid #bfdbfe;
+    }
+
+    .bank-word-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">學測英文每日特訓</div>
+      <nav class="nav-pills" aria-label="測驗區塊跳轉">
+        <a class="nav-btn active" href="#part1" data-nav="part1">第一部分：詞彙題</a>
+        <a class="nav-btn" href="#part2" data-nav="part2">第二部分：克漏字</a>
+        <a class="nav-btn" href="#part3" data-nav="part3">第三部分：文意選填</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>學測英文每日練習卷</h1>
+      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題），並支援每日新單字出題與逐題/全卷批改。</p>
+
+      <h3>分享給朋友的網址</h3>
+      <div class="share-row">
+        <input id="shareUrlInput" class="share-input" type="text" readonly />
+        <button id="copyUrlBtn" type="button">複製分享網址</button>
+      </div>
+      <div id="copyStatus" class="muted" style="margin-top:6px;"></div>
+      <div class="notice">
+        提醒：此檔案需上傳到公開網址（如 GitHub Pages）後，別人才能透過該公開網址開啟；若題目有更新，需重新上傳更新後的檔案，且已開啟舊頁面的朋友需重新整理才會看到新內容。
+      </div>
+
+      <h3>今日新單字設定</h3>
+      <textarea id="vocabInput" placeholder="輸入今天的新單字（可用逗號、空白或換行分隔，例如：consequence, reluctant, sustain, alleviate）"></textarea>
+      <div class="controls-row">
+        <button id="generateWithVocabBtn" type="button">依新單字產生新題目</button>
+        <button id="noNewVocabBtn" class="secondary" type="button">今天沒有提供新單字</button>
+        <button id="newSetBtn" class="secondary" type="button">換一份全新題組</button>
+      </div>
+      <div id="vocabStatus" class="muted" style="margin-top:8px;"></div>
+    </section>
+
+    <section id="part1" class="card">
+      <h2>第一部分：詞彙題（共 10 題）</h2>
+      <p class="muted">可逐題按「批改此題」，或滑到下方按「全部批改」。</p>
+      <div id="part1Container"></div>
+      <div class="controls-row" style="margin-top:18px;">
+        <button id="gradePart1AllBtn" type="button">全部批改（第一部分）</button>
+        <span id="part1Score" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="part2" class="card">
+      <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
+      <div id="part2Container"></div>
+      <div class="controls-row" style="margin-top:18px;">
+        <button id="gradePart2Btn" type="button">批改第二部分</button>
+        <span id="part2Score" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="part3" class="card">
+      <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
+      <p class="muted">先點擊文章中的空格（如 <code>(31)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
+      <div id="part3Container"></div>
+      <div class="controls-row" style="margin-top:18px;">
+        <button id="gradePart3Btn" type="button">批改第三部分</button>
+        <button id="clearPart3Btn" class="secondary" type="button">清空第三部分作答</button>
+        <span id="part3Score" class="muted"></span>
+      </div>
+    </section>
+  </main>
+
+  <aside id="floatingBank" class="floating-bank" aria-label="文意選填浮動字彙視窗">
+    <div id="floatingHeader" class="floating-header">
+      <span>文意選填字庫 (A)–(J)</span>
+      <button id="toggleBankBtn" type="button">收合</button>
+    </div>
+    <div id="floatingBody" class="floating-body"></div>
+  </aside>
+
+  <script>
+    const WORD_GLOSSARY = {
+      consequence: { zh: "後果；結果", usage: "face the consequences of（承擔……的後果）" },
+      reluctant: { zh: "勉強的；不情願的", usage: "be reluctant to + V（不願意做……）" },
+      sustain: { zh: "維持；支撐", usage: "sustain economic growth（維持經濟成長）" },
+      alleviate: { zh: "減輕；緩解", usage: "alleviate symptoms / pressure（緩解症狀／壓力）" },
+      ambiguous: { zh: "模稜兩可的；含糊不清的", usage: "" },
+      feasible: { zh: "可行的；行得通的", usage: "" },
+      inevitable: { zh: "不可避免的；必然的", usage: "" },
+      consensus: { zh: "共識；一致的意見", usage: "reach a consensus on（就……達成共識）" },
+      fluctuate: { zh: "波動；起伏", usage: "" },
+      eligible: { zh: "有資格的；合格的", usage: "be eligible for（有資格獲得……）" },
+      vulnerable: { zh: "易受傷的；脆弱的", usage: "be vulnerable to（容易受到……的傷害）" },
+      implement: { zh: "實施；執行", usage: "implement a policy / plan（推行政策／計畫）" },
+      diminish: { zh: "減少；減弱", usage: "" },
+      explicit: { zh: "明確的；清楚說明的", usage: "" },
+      undermine: { zh: "削弱；破壞", usage: "" },
+      profound: { zh: "深遠的；深刻的", usage: "have a profound impact on（對……產生深遠影響）" },
+      scrutinize: { zh: "仔細檢查；詳細審查", usage: "" },
+      resilient: { zh: "有韌性的；能迅速恢復的", usage: "" },
+      allocate: { zh: "分配；撥出", usage: "allocate resources to（將資源分配給……）" },
+      spontaneous: { zh: "自發的；非刻意的", usage: "" }
+    };
+
+    const QUESTION_BANK = [
+      {
+        id: "v1",
+        prompt: "1. After ignoring the early warning signs, the team had to face the serious ______ of their delay.",
+        options: ["consequence", "consensus", "fluctuate", "spontaneous"],
+        answer: "consequence",
+        explanation: "句意為「忽略早期警訊後，團隊必須面對延誤所帶來的嚴重後果」。consequence 意為「後果」。"
+      },
+      {
+        id: "v2",
+        prompt: "2. Many commuters were ______ to switch to the new route until they saw how much time it saved.",
+        options: ["reluctant", "feasible", "explicit", "eligible"],
+        answer: "reluctant",
+        explanation: "be reluctant to + 原形動詞表示「不情願做……」，符合「看到省下多少時間前都不太願意換路線」的語意。"
+      },
+      {
+        id: "v3",
+        prompt: "3. Local habitats require clean water and diverse plants to ______ wildlife populations year-round.",
+        options: ["sustain", "diminish", "undermine", "scrutinize"],
+        answer: "sustain",
+        explanation: "sustain 在此指「維持、支撐（生命或生態）」，與後面的 wildlife populations 搭配最恰當。"
+      },
+      {
+        id: "v4",
+        prompt: "4. Short stretching breaks during long study sessions can help ______ neck and shoulder tension.",
+        options: ["alleviate", "fluctuate", "allocate", "implement"],
+        answer: "alleviate",
+        explanation: "alleviate 意為「減輕、緩解」，常與 tension、pain、stress 等詞搭配。"
+      },
+      {
+        id: "v5",
+        prompt: "5. The instruction manual was so ______ that readers interpreted the safety steps in completely different ways.",
+        options: ["ambiguous", "resilient", "profound", "eligible"],
+        answer: "ambiguous",
+        explanation: "ambiguous 指「模稜兩可的、語意不清的」，造成讀者對安全步驟有不同解讀。"
+      },
+      {
+        id: "v6",
+        prompt: "6. Before launching the project, engineers must confirm that the budget is realistic and ______.",
+        options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
+        answer: "feasible",
+        explanation: "feasible 意為「可行的、行得通的」，與 realistic 並列描述計畫條件。"
+      },
+      {
+        id: "v7",
+        prompt: "7. When a city grows rapidly, some adjustments to public transportation become ______.",
+        options: ["inevitable", "ambiguous", "resilient", "explicit"],
+        answer: "inevitable",
+        explanation: "inevitable 意為「不可避免的、必然的」，符合都市快速成長下的交通調整需求。"
+      },
+      {
+        id: "v8",
+        prompt: "8. After hours of discussion, the committee finally reached a ______ on the new campus guidelines.",
+        options: ["consensus", "consequence", "fluctuate", "diminish"],
+        answer: "consensus",
+        explanation: "reach a consensus on 為常見搭配詞，意為「就……達成共識」。"
+      },
+      {
+        id: "v9",
+        prompt: "9. Weekend ticket sales tend to ______ depending on weather conditions and local events.",
+        options: ["fluctuate", "allocate", "sustain", "alleviate"],
+        answer: "fluctuate",
+        explanation: "fluctuate 指「波動、起伏」，對應天氣與活動帶來的銷量變化。"
+      },
+      {
+        id: "v10",
+        prompt: "10. Students who maintain a high attendance record are ______ for the exchange scholarship.",
+        options: ["eligible", "vulnerable", "ambiguous", "inevitable"],
+        answer: "eligible",
+        explanation: "be eligible for 表示「具備……的資格」，符合申請交換獎學金的語境。"
+      }
+    ];
+
+    const CLOZE_SETS = [
+      {
+        title: "第一篇（第 11–15 題）",
+        passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
+        questions: [
+          { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", zh: "alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
+          { num: 12, options: ["undermine", "decorate", "inherit", "multiply"], answer: "undermine", zh: "undermine 意為「削弱、破壞」，指糾紛可能破壞合作。" },
+          { num: 13, options: ["allocate", "conceal", "hesitate", "protest"], answer: "allocate", zh: "allocate 意為「分配」，allocate tasks fairly 指「公平分配任務」。" },
+          { num: 14, options: ["diminish", "provoke", "imitate", "surrender"], answer: "diminish", zh: "diminish 意為「減少、減弱」，指綠地能減弱熱島效應。" },
+          { num: 15, options: ["resilient", "fragile", "passive", "indifferent"], answer: "resilient", zh: "resilient 意為「有韌性的、能調適恢復的」，符合高溫下的社區韌性。" }
+        ]
+      },
+      {
+        title: "第二篇（第 16–20 題）",
+        passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
+        questions: [
+          { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", zh: "profound 意為「深遠的、深刻的」，指對複雜概念有更深入的理解。" },
+          { num: 17, options: ["feasible", "hostile", "obscure", "reluctant"], answer: "feasible", zh: "feasible 意為「可行的」，指混合模式對考前複習最可行。" },
+          { num: 18, options: ["explicit", "vague", "accidental", "fragile"], answer: "explicit", zh: "explicit 意為「明確的、清楚的」，set explicit goals 指「訂定明確目標」。" },
+          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", zh: "consequences 在此指「成果／後果」，與後文 cramming gains 相呼應。" },
+          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", zh: "fluctuate 指「波動、變動」，指即使行程有所變動仍能維持習慣。" }
+        ]
+      }
+    ];
+
+    const PART3_DATA = {
+      words: [
+        "sustain", "reluctant", "consensus", "vulnerable", "implement",
+        "spontaneous", "scrutinize", "inevitable", "alleviate", "feasible"
+      ],
+      passageParts: [
+        "Urban libraries are evolving from quiet book repositories into active learning centers. Many now host workshops where teenagers are no longer ",
+        " to speak up in group discussions. To ",
+        " these programs over time, librarians partner with local educators and volunteers. When staff members ",
+        " which activities draw the highest participation, they can adjust schedules to better serve working families. Reaching a ",
+        " among funding partners is often the first hurdle before launching a new initiative. Once leaders ",
+        " a clear plan, community response can be surprisingly ",
+        ", sparking study clubs and peer tutoring. Of course, budget shifts are ",
+        ", especially when municipal grants tighten. Older buildings may also be ",
+        " to weather damage or aging equipment, so upgrades must remain ",
+        " within modest limits. Together, these efforts help ",
+        " educational gaps across neighborhoods."
+      ],
+      answers: [
+        "reluctant", "sustain", "scrutinize", "consensus", "implement",
+        "spontaneous", "inevitable", "vulnerable", "feasible", "alleviate"
+      ],
+      explanations: {
+        21: "be reluctant to + V 為「不情願做……」，符合青少年不再怯於在討論中發聲。",
+        22: "sustain these programs 指「長期維持這些計畫」。",
+        23: "scrutinize 指「仔細檢視、分析」，搭配找出參與度最高的活動。",
+        24: "reach a consensus 指「達成共識」。",
+        25: "implement a clear plan 指「落實／執行明確計畫」。",
+        26: "spontaneous 指「自發的、自然的」，形容社群產生的讀書會與互助。",
+        27: "inevitable 指「不可避免的」，指預算變動是常態。",
+        28: "be vulnerable to 指「容易受到……影響／損害」。",
+        29: "feasible 指「可行的」，指在有限預算下仍可執行。",
+        30: "alleviate educational gaps 指「縮小／緩解教育落差」。"
+      }
+    };
+
+    let state = {
+      seedOffset: 0,
+      selectedSlot: 21,
+      part3Answers: {},
+      customVocab: []
+    };
+
+    function getPart1Questions() {
+      const list = QUESTION_BANK.map((q, idx) => {
+        const rotatedIdx = (idx + state.seedOffset) % QUESTION_BANK.length;
+        return QUESTION_BANK[rotatedIdx];
+      });
+
+      if (state.customVocab.length > 0) {
+        const count = Math.min(4, state.customVocab.length, list.length);
+        for (let i = 0; i < count; i++) {
+          const word = state.customVocab[i];
+          const base = list[i];
+          const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
+          const opts = [
+            word,
+            distractorPool[(i * 3 + state.seedOffset) % distractorPool.length],
+            distractorPool[(i * 5 + 1 + state.seedOffset) % distractorPool.length],
+            distractorPool[(i * 7 + 2 + state.seedOffset) % distractorPool.length]
+          ];
+          const rotatedOpts = opts.map((_, k) => opts[(k + state.seedOffset + i) % opts.length]);
+          list[i] = {
+            id: `custom_${i}_${word}`,
+            prompt: `${i + 1}. Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
+            options: rotatedOpts,
+            answer: word,
+            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中作及物動詞使用，最符合語意。`
+          };
+        }
+      }
+
+      return list.map((q, idx) => ({
+        ...q,
+        displayNum: idx + 1
+      }));
+    }
+
+    function formatOptionDetail(word) {
+      const info = WORD_GLOSSARY[word];
+      if (!info) return `${word}：學測核心詞彙`;
+      if (info.usage) {
+        return `${word}：${info.zh}（用法／搭配：${info.usage}）`;
+      }
+      return `${word}：${info.zh}`;
+    }
+
+    function renderPart1() {
+      const container = document.getElementById("part1Container");
+      const questions = getPart1Questions();
+      container.innerHTML = "";
+
+      questions.forEach((q) => {
+        const div = document.createElement("div");
+        div.className = "question-item";
+        div.id = `p1_q_${q.displayNum}`;
+
+        const cleanPrompt = q.prompt.replace(/^\d+\.\s*/, "");
+        const optionsHtml = q.options
+          .map(
+            (opt, oIdx) => `
+            <label class="option-label">
+              <input type="radio" name="p1_${q.displayNum}" value="${opt}" />
+              <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+            </label>
+          `
+          )
+          .join("");
+
+        div.innerHTML = `
+          <div class="q-header">
+            <strong>第 ${q.displayNum} 題</strong>
+            <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
+          </div>
+          <p>${q.displayNum}. ${cleanPrompt}</p>
+          <div class="options-grid">${optionsHtml}</div>
+          <div id="p1_fb_${q.displayNum}" class="feedback" style="display:none;"></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function gradeSinglePart1(num) {
+      const questions = getPart1Questions();
+      const q = questions.find((item) => item.displayNum === num);
+      if (!q) return false;
+
+      const selected = document.querySelector(`input[name="p1_${num}"]:checked`);
+      const fb = document.getElementById(`p1_fb_${num}`);
+      const userAns = selected ? selected.value : null;
+      const isCorrect = userAns === q.answer;
+
+      fb.style.display = "block";
+      fb.className = `feedback ${isCorrect ? "correct" : "wrong"}`;
+
+      const detailsHtml = q.options
+        .map((opt) => `<li>${formatOptionDetail(opt)}</li>`)
+        .join("");
+
+      fb.innerHTML = `
+        <div><strong>${isCorrect ? "答對了！" : `尚未答對（你的作答：${userAns || "未作答"}；正確答案：${q.answer}）`}</strong></div>
+        <div style="margin-top:6px;">${q.explanation}</div>
+        <ul style="margin:8px 0 0; padding-left:20px;">${detailsHtml}</ul>
+      `;
+
+      return isCorrect;
+    }
+
+    function gradeAllPart1() {
+      const questions = getPart1Questions();
+      let correctCount = 0;
+      questions.forEach((q) => {
+        if (gradeSinglePart1(q.displayNum)) {
+          correctCount += 1;
+        }
+      });
+      document.getElementById("part1Score").textContent = `第一部分得分：${correctCount} / ${questions.length}`;
+    }
+
+    function renderPart2() {
+      const container = document.getElementById("part2Container");
+      container.innerHTML = "";
+
+      CLOZE_SETS.forEach((set) => {
+        const block = document.createElement("div");
+        block.style.marginBottom = "24px";
+
+        const formattedPassage = set.passage.replace(/__(\d+)__/g, (_, num) => `<strong>(${num})</strong>`);
+        const qsHtml = set.questions
+          .map((q) => {
+            const opts = q.options
+              .map(
+                (opt, idx) => `
+                <label class="option-label">
+                  <input type="radio" name="p2_${q.num}" value="${opt}" />
+                  <span>(${String.fromCharCode(65 + idx)}) ${opt}</span>
+                </label>
+              `
+              )
+              .join("");
+            return `
+              <div class="question-item">
+                <strong>第 ${q.num} 題</strong>
+                <div class="options-grid">${opts}</div>
+                <div id="p2_fb_${q.num}" class="feedback" style="display:none;"></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        block.innerHTML = `
+          <h3>${set.title}</h3>
+          <div class="passage-box">${formattedPassage}</div>
+          ${qsHtml}
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function gradePart2() {
+      let correct = 0;
+      let total = 0;
+      CLOZE_SETS.forEach((set) => {
+        set.questions.forEach((q) => {
+          total += 1;
+          const picked = document.querySelector(`input[name="p2_${q.num}"]:checked`);
+          const userVal = picked ? picked.value : null;
+          const ok = userVal === q.answer;
+          if (ok) correct += 1;
+
+          const fb = document.getElementById(`p2_fb_${q.num}`);
+          fb.style.display = "block";
+          fb.className = `feedback ${ok ? "correct" : "wrong"}`;
+          fb.innerHTML = `
+            <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
+            <div style="margin-top:4px;">${q.zh}</div>
+          `;
+        });
+      });
+      document.getElementById("part2Score").textContent = `第二部分得分：${correct} / ${total}`;
+    }
+
+    function renderPart3() {
+      const container = document.getElementById("part3Container");
+      let html = '<div class="passage-box">';
+
+      for (let i = 0; i < 10; i++) {
+        const slotNum = 21 + i;
+        html += PART3_DATA.passageParts[i];
+        const filledWord = state.part3Answers[slotNum] || "";
+        const isActive = state.selectedSlot === slotNum;
+        const classes = ["blank-slot"];
+        if (isActive) classes.push("active-slot");
+        if (filledWord) classes.push("filled");
+
+        html += `<span id="slot_${slotNum}" class="${classes.join(" ")}" onclick="selectSlot(${slotNum})">(${slotNum}) ${filledWord || "______"}</span>`;
+      }
+
+      html += PART3_DATA.passageParts[10];
+      html += '</div><div id="part3FeedbackContainer"></div>';
+      container.innerHTML = html;
+
+      renderFloatingBank();
+    }
+
+    function renderFloatingBank() {
+      const body = document.getElementById("floatingBody");
+      const usedWords = new Set(Object.values(state.part3Answers));
+      const bankWords = PART3_DATA.words.map((w, idx) => ({
+        letter: String.fromCharCode(65 + idx),
+        word: w
+      }));
+
+      body.innerHTML = bankWords
+        .map((item) => {
+          const isUsed = usedWords.has(item.word);
+          return `
+            <button
+              type="button"
+              class="bank-word-btn"
+              style="${isUsed ? "opacity:0.55;" : ""}"
+              onclick="fillSelectedSlot('${item.word}')"
+            >
+              (${item.letter}) ${item.word}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function selectSlot(slotNum) {
+      if (state.part3Answers[slotNum]) {
+        delete state.part3Answers[slotNum];
+        state.selectedSlot = slotNum;
+        renderPart3();
+        return;
+      }
+      state.selectedSlot = slotNum;
+      renderPart3();
+    }
+
+    function fillSelectedSlot(word) {
+      const target = state.selectedSlot || 21;
+      state.part3Answers[target] = word;
+
+      let nextSlot = null;
+      for (let s = 21; s <= 30; s++) {
+        if (!state.part3Answers[s]) {
+          nextSlot = s;
+          break;
+        }
+      }
+      state.selectedSlot = nextSlot;
+      renderPart3();
+    }
+
+    function clearPart3() {
+      state.part3Answers = {};
+      state.selectedSlot = 21;
+      document.getElementById("part3Score").textContent = "";
+      renderPart3();
+    }
+
+    function gradePart3() {
+      let correct = 0;
+      const items = [];
+      for (let i = 0; i < 10; i++) {
+        const slotNum = 21 + i;
+        const ans = PART3_DATA.answers[i];
+        const userAns = state.part3Answers[slotNum] || "未作答";
+        const ok = userAns === ans;
+        if (ok) correct += 1;
+        items.push(`
+          <div class="feedback ${ok ? "correct" : "wrong"}" style="margin-top:8px;">
+            <strong>第 ${slotNum} 題：${ok ? "正確" : `錯誤（作答：${userAns}；正解：${ans}）`}</strong>
+            <div style="margin-top:4px;">${PART3_DATA.explanations[slotNum]}</div>
+          </div>
+        `);
+      }
+      document.getElementById("part3FeedbackContainer").innerHTML = items.join("");
+      document.getElementById("part3Score").textContent = `第三部分得分：${correct} / 10`;
+    }
+
+    function updateShareUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("set", String(state.seedOffset + 1));
+      document.getElementById("shareUrlInput").value = url.toString();
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById("shareUrlInput");
+      const status = document.getElementById("copyStatus");
+      input.select();
+      input.setSelectionRange(0, 99999);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(input.value)
+          .then(() => {
+            status.textContent = "已複製網址！";
+          })
+          .catch(() => {
+            document.execCommand("copy");
+            status.textContent = "已複製網址！";
+          });
+      } else {
+        document.execCommand("copy");
+        status.textContent = "已複製網址！";
+      }
+    }
+
+    function initDraggableBank() {
+      const box = document.getElementById("floatingBank");
+      const header = document.getElementById("floatingHeader");
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      header.addEventListener("mousedown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        dragging = true;
+        const rect = box.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        box.style.left = `${origLeft}px`;
+        box.style.top = `${origTop}px`;
+        box.style.right = "auto";
+        box.style.bottom = "auto";
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        box.style.left = `${Math.max(8, origLeft + dx)}px`;
+        box.style.top = `${Math.max(8, origTop + dy)}px`;
+      });
+
+      document.addEventListener("mouseup", () => {
+        dragging = false;
+      });
+
+      document.getElementById("toggleBankBtn").addEventListener("click", (e) => {
+        const body = document.getElementById("floatingBody");
+        const isCollapsed = body.classList.toggle("collapsed");
+        e.target.textContent = isCollapsed ? "展開" : "收合";
+      });
+    }
+
+    function initNavigationHighlight() {
+      const links = document.querySelectorAll(".nav-btn");
+      links.forEach((link) => {
+        link.addEventListener("click", () => {
+          links.forEach((l) => l.classList.remove("active"));
+          link.classList.add("active");
+        });
+      });
+    }
+
+    document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
+    document.getElementById("generateWithVocabBtn").addEventListener("click", () => {
+      const raw = document.getElementById("vocabInput").value;
+      const words = raw
+        .split(/[\s,，;；\n]+/)
+        .map((w) => w.trim().toLowerCase())
+        .filter(Boolean);
+      state.customVocab = words;
+      state.seedOffset += 1;
+      document.getElementById("vocabStatus").textContent =
+        words.length > 0
+          ? `已套用 ${words.length} 個新單字並產生新題組：${words.join("、")}`
+          : "未輸入新單字，已為您產生新的題組。";
+      renderPart1();
+      updateShareUrl();
+    });
+
+    document.getElementById("noNewVocabBtn").addEventListener("click", () => {
+      state.customVocab = [];
+      state.seedOffset += 1;
+      document.getElementById("vocabInput").value = "";
+      document.getElementById("vocabStatus").textContent = "已設為「今天沒有提供新單字」，為您產生新一組學測題目。";
+      renderPart1();
+      updateShareUrl();
+    });
+
+    document.getElementById("newSetBtn").addEventListener("click", () => {
+      state.seedOffset += 1;
+      document.getElementById("vocabStatus").textContent = `已切換至第 ${state.seedOffset + 1} 份練習題組。`;
+      renderPart1();
+      updateShareUrl();
+    });
+
+    document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
+    document.getElementById("gradePart2Btn").addEventListener("click", gradePart2);
+    document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
+    document.getElementById("clearPart3Btn").addEventListener("click", clearPart3);
+
+    renderPart1();
+    renderPart2();
+    renderPart3();
+    updateShareUrl();
+    initDraggableBank();
+    initNavigationHighlight();
+  </script>
+</body>
+</html>
