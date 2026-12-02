@@ -681,7 +681,7 @@
         </div>
         <div class="controls-row">
           <button id="updatePart1Btn" type="button">更新第一部分</button>
-          <button id="updatePart2Btn" class="secondary" type="button">更新第二部分</button>
+          <button id="updatePart2Btn" type="button" class="secondary">更新第二部分</button>
           <button id="updatePart3Btn" type="button" class="secondary">更新第三部分</button>
           <button id="updateAllBtn" type="button">更新全部</button>
           <button id="noNewVocabBtn" type="button" class="secondary">清除新單字並更新第一部分</button>
@@ -707,19 +707,19 @@
 
     <section id="part2" class="card">
       <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
-      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；若不小心按了更新，也可點下方考卷標籤回到先前那份作答。</p>
+      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；可分篇換題，也可點下方考卷標籤回到先前那份作答。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
       <div class="controls-row" style="margin-bottom:10px;">
-     <button id="updateClozeSet0Btn" type="button" class="small secondary">換克漏字第一篇（11–15題）</button>
-     <button id="updateClozeSet1Btn" type="button" class="small secondary">換克漏字第二篇（16–20題）</button>
-     <span id="part2SubStatus" class="muted"></span>
-   </div>
+        <button id="updateClozeSet0Btn" type="button" class="small secondary">換克漏字第一篇（11–15題）</button>
+        <button id="updateClozeSet1Btn" type="button" class="small secondary">換克漏字第二篇（16–20題）</button>
+        <span id="part2SubStatus" class="muted"></span>
+      </div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
-     <button id="gradePart2SecondBtn" type="button" class="secondary">批改第二篇（16–20題）</button>
-     <button id="gradePart2Btn" type="button">批改第二部分（全部）</button>
-     <span id="part2Score" class="muted"></span>
-   </div>
+        <button id="gradePart2SecondBtn" type="button" class="secondary">批改第二篇（16–20題）</button>
+        <button id="gradePart2Btn" type="button">批改第二部分（全部）</button>
+        <span id="part2Score" class="muted"></span>
+      </div>
     </section>
 
     <section id="part3" class="card">
@@ -1157,37 +1157,37 @@
       };
     }
 
-   function buildPart2Sheet(sheetNumber, p2Index, set0Idx = null, set1Idx = null) {
-   const idx0 = (set0Idx !== null ? set0Idx : p2Index) % clozePool.length;
-   const idx1 = (set1Idx !== null ? set1Idx : p2Index + 1) % clozePool.length;
-   const firstSet = clozePool[idx0];
-   const secondSet = clozePool[idx1];
-   return {
-     sheetNumber,
-     p2Index: idx0,
-     set0PoolIdx: idx0,
-     set1PoolIdx: idx1,
-     sets: [
-       {
-         key: "set0",
-         priorityNum: null,
-         title: `第一篇（第 11–15 題）— ${firstSet.title}`,
-         passage: firstSet.passage,
-         questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
-       },
-       {
-         key: "set1",
-         priorityNum: null,
-         title: `第二篇（第 16–20 題）— ${secondSet.title}`,
-         passage: secondSet.passage,
-         questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
-       }
-     ],
-     answers: {},
-     feedbacks: {},
-     scoreText: ""
-   };
- }
+    function buildPart2Sheet(sheetNumber, p2Index, set0Idx = null, set1Idx = null) {
+      const idx0 = (set0Idx !== null ? set0Idx : p2Index) % clozePool.length;
+      const idx1 = (set1Idx !== null ? set1Idx : p2Index + 1) % clozePool.length;
+      const firstSet = clozePool[idx0];
+      const secondSet = clozePool[idx1];
+      return {
+        sheetNumber,
+        p2Index: idx0,
+        set0PoolIdx: idx0,
+        set1PoolIdx: idx1,
+        sets: [
+          {
+            key: "set0",
+            priorityNum: null,
+            title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+            passage: firstSet.passage,
+            questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
+          },
+          {
+            key: "set1",
+            priorityNum: null,
+            title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+            passage: secondSet.passage,
+            questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
+          }
+        ],
+        answers: {},
+        feedbacks: {},
+        scoreText: ""
+      };
+    }
 
     function buildPart3Sheet(sheetNumber, p3Index) {
       const poolItem = part3Pool[p3Index % part3Pool.length];
@@ -1591,48 +1591,49 @@
         `;
         container.appendChild(block);
       });
+    }
 
     function gradePart2(targetSetKey = null) {
-   const sheet = getActivePart2Sheet();
-   sheet.feedbacks = sheet.feedbacks || {};
-   let correct = 0;
-   let total = 0;
+      const sheet = getActivePart2Sheet();
+      sheet.feedbacks = sheet.feedbacks || {};
+      let correct = 0;
+      let total = 0;
 
-   sheet.sets.forEach((set) => {
-     if (targetSetKey && set.key !== targetSetKey) return;
-     set.questions.forEach((q) => {
-       total += 1;
-       const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
-       const userVal = picked ? picked.value : sheet.answers[q.num] || null;
-       sheet.answers[q.num] = userVal;
+      sheet.sets.forEach((set) => {
+        if (targetSetKey && set.key !== targetSetKey) return;
+        set.questions.forEach((q) => {
+          total += 1;
+          const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
+          const userVal = picked ? picked.value : sheet.answers[q.num] || null;
+          sheet.answers[q.num] = userVal;
 
-       const ok = userVal === q.answer;
-       if (ok) correct += 1;
+          const ok = userVal === q.answer;
+          if (ok) correct += 1;
 
-       const fbContent = `
-         <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
-         <div style="margin-top:4px;">${q.zh}</div>
-       `;
-       sheet.feedbacks[q.num] = { ok, html: fbContent };
+          const fbContent = `
+            <strong>${ok ? "正確！" : `錯誤（你的作答：${userVal || "未作答"}；正確答案：${q.answer}）`}</strong>
+            <div style="margin-top:4px;">${q.zh}</div>
+          `;
+          sheet.feedbacks[q.num] = { ok, html: fbContent };
 
-       const fb = document.getElementById(`p2_fb_${q.num}`);
-       if (fb) {
-         fb.style.display = "block";
-         fb.className = `feedback ${ok ? "correct" : "wrong"}`;
-         fb.innerHTML = fbContent;
-       }
-     });
-   });
+          const fb = document.getElementById(`p2_fb_${q.num}`);
+          if (fb) {
+            fb.style.display = "block";
+            fb.className = `feedback ${ok ? "correct" : "wrong"}`;
+            fb.innerHTML = fbContent;
+          }
+        });
+      });
 
-   let label = "第二部分";
-   if (targetSetKey === "set0") label = "克漏字第一篇（11–15題）";
-   if (targetSetKey === "set1") label = "克漏字第二篇（16–20題）";
+      let label = "第二部分";
+      if (targetSetKey === "set0") label = "克漏字第一篇（11–15題）";
+      if (targetSetKey === "set1") label = "克漏字第二篇（16–20題）";
 
-   const scoreText = `${label}（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
-   sheet.scoreText = scoreText;
-   document.getElementById("part2Score").textContent = scoreText;
-   persistProgress();
- }
+      const scoreText = `${label}（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
+      sheet.scoreText = scoreText;
+      document.getElementById("part2Score").textContent = scoreText;
+      persistProgress();
+    }
 
     function renderPart3Tabs() {
       const tabsEl = document.getElementById("part3ExamTabs");
@@ -1823,8 +1824,10 @@
         saveQuotaState(state.quota);
       }
       state.p2Index = (state.p2Index + 1) % clozePool.length;
+      const nextIdx0 = state.p2Index % clozePool.length;
+      const nextIdx1 = (state.p2Index + 1) % clozePool.length;
       const nextSheetNumber = state.part2Sheets.length + 1;
-      const newSheet = buildPart2Sheet(nextSheetNumber, state.p2Index);
+      const newSheet = buildPart2Sheet(nextSheetNumber, nextIdx0, nextIdx0, nextIdx1);
       state.part2Sheets.push(newSheet);
       state.activePart2SheetIdx = state.part2Sheets.length - 1;
       persistProgress();
@@ -1832,37 +1835,38 @@
     }
 
     function updateSingleClozeSet(setIndex) {
-   if (!state.isVip && getRemainingQuota("part2") <= 0) {
-     refreshQuotaUI();
-     document.getElementById("part2SubStatus").textContent =
-       "第二部分今日更新次數已達上限，但仍可切回舊考卷作答。";
-     return;
-   }
+      if (!state.isVip && getRemainingQuota("part2") <= 0) {
+        refreshQuotaUI();
+        document.getElementById("part2SubStatus").textContent =
+          "第二部分今日更新次數已達上限，但仍可切回舊考卷作答。";
+        return;
+      }
 
-   if (!state.isVip) {
-     state.quota.part2Used += 1;
-     saveQuotaState(state.quota);
-   }
+      if (!state.isVip) {
+        state.quota.part2Used += 1;
+        saveQuotaState(state.quota);
+      }
 
-   const sheet = getActivePart2Sheet();
-   const currentIdx0 = typeof sheet.set0PoolIdx === "number" ? sheet.set0PoolIdx : sheet.p2Index;
-   const currentIdx1 = typeof sheet.set1PoolIdx === "number" ? sheet.set1PoolIdx : (sheet.p2Index + 1) % clozePool.length;
+      const sheet = getActivePart2Sheet();
+      const currentIdx0 = typeof sheet.set0PoolIdx === "number" ? sheet.set0PoolIdx : sheet.p2Index;
+      const currentIdx1 = typeof sheet.set1PoolIdx === "number" ? sheet.set1PoolIdx : (sheet.p2Index + 1) % clozePool.length;
 
-   const nextIdx0 = setIndex === 0 ? (currentIdx0 + 1) % clozePool.length : currentIdx0;
-   const nextIdx1 = setIndex === 1 ? (currentIdx1 + 1) % clozePool.length : currentIdx1;
+      const nextIdx0 = setIndex === 0 ? (currentIdx0 + 1) % clozePool.length : currentIdx0;
+      const nextIdx1 = setIndex === 1 ? (currentIdx1 + 1) % clozePool.length : currentIdx1;
+      state.p2Index = nextIdx0;
 
-   const nextSheetNumber = state.part2Sheets.length + 1;
-   const newSheet = buildPart2Sheet(nextSheetNumber, nextIdx0, nextIdx0, nextIdx1);
-   state.part2Sheets.push(newSheet);
-   state.activePart2SheetIdx = state.part2Sheets.length - 1;
+      const nextSheetNumber = state.part2Sheets.length + 1;
+      const newSheet = buildPart2Sheet(nextSheetNumber, nextIdx0, nextIdx0, nextIdx1);
+      state.part2Sheets.push(newSheet);
+      state.activePart2SheetIdx = state.part2Sheets.length - 1;
 
-   persistProgress();
-   renderPart2();
-   refreshQuotaUI();
+      persistProgress();
+      renderPart2();
+      refreshQuotaUI();
 
-   document.getElementById("part2SubStatus").textContent =
-     `已更新克漏字第 ${setIndex === 0 ? "一" : "二"} 篇並新增為考卷 #${nextSheetNumber}（也可切回舊考卷）。`;
- }
+      document.getElementById("part2SubStatus").textContent =
+        `已更新克漏字第 ${setIndex === 0 ? "一" : "二"} 篇並新增為考卷 #${nextSheetNumber}（也可切回舊考卷）。`;
+    }
 
     function performPart3Update() {
       if (!state.isVip) {
@@ -1884,6 +1888,8 @@
       const badge3 = document.getElementById("quotaPart3Badge");
       const btn2 = document.getElementById("updatePart2Btn");
       const btn3 = document.getElementById("updatePart3Btn");
+      const clozeBtn0 = document.getElementById("updateClozeSet0Btn");
+      const clozeBtn1 = document.getElementById("updateClozeSet1Btn");
       const vipBadge = document.getElementById("vipStatusBadge");
       const lockBtn = document.getElementById("lockVipBtn");
 
@@ -1896,6 +1902,8 @@
         badge3.className = "quota-badge vip";
         btn2.disabled = false;
         btn3.disabled = false;
+        if (clozeBtn0) clozeBtn0.disabled = false;
+        if (clozeBtn1) clozeBtn1.disabled = false;
       } else {
         vipBadge.style.display = "none";
         lockBtn.style.display = "none";
@@ -1905,6 +1913,8 @@
         badge2.textContent = `第二部分：剩餘 ${rem2} / ${DAILY_LIMIT} 次`;
         badge2.className = `quota-badge ${rem2 === 0 ? "exhausted" : ""}`;
         btn2.disabled = rem2 <= 0;
+        if (clozeBtn0) clozeBtn0.disabled = rem2 <= 0;
+        if (clozeBtn1) clozeBtn1.disabled = rem2 <= 0;
 
         badge3.textContent = `第三部分：剩餘 ${rem3} / ${DAILY_LIMIT} 次`;
         badge3.className = `quota-badge ${rem3 === 0 ? "exhausted" : ""}`;
@@ -1988,7 +1998,8 @@
       const url = new URL(window.location.href);
       url.searchParams.delete("admin");
       url.searchParams.set("p1", String(getActivePart1Sheet().offset + 1));
-      url.searchParams.set("p2", String((getActivePart2Sheet().set0PoolIdx ?? getActivePart2Sheet().p2Index) + 1));
+      const p2Sheet = getActivePart2Sheet();
+      url.searchParams.set("p2", String((p2Sheet.set0PoolIdx ?? p2Sheet.p2Index) + 1));
       url.searchParams.set("p3", String(getActivePart3Sheet().p3Index + 1));
       document.getElementById("shareUrlInput").value = url.toString();
     }
@@ -2406,10 +2417,10 @@
     document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
     document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
     document.getElementById("updatePart2Btn").addEventListener("click", handleUpdatePart2);
-    document.getElementById("updateClozeSet0Btn").addEventListener("click", () => updateSingleClozeSet(0));
-    document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
     document.getElementById("updatePart3Btn").addEventListener("click", handleUpdatePart3);
     document.getElementById("updateAllBtn").addEventListener("click", handleUpdateAll);
+    document.getElementById("updateClozeSet0Btn").addEventListener("click", () => updateSingleClozeSet(0));
+    document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
 
     document.getElementById("noNewVocabBtn").addEventListener("click", () => {
       state.customVocab = [];
@@ -2421,7 +2432,6 @@
     });
 
     document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
-    document.getElementById("gradePart2FirstBtn").addEventListener("click", () => gradePart2("set0"));
     document.getElementById("gradePart2SecondBtn").addEventListener("click", () => gradePart2("set1"));
     document.getElementById("gradePart2Btn").addEventListener("click", () => gradePart2(null));
     document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
