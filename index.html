@@ -230,6 +230,40 @@
       color: var(--danger);
     }
 
+    .exam-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .exam-tab-btn {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .exam-tab-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .exam-tab-btn.active-exam {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .question-item {
       border-top: 1px solid var(--border);
       padding-top: 16px;
@@ -405,7 +439,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新與每日重置機制。</p>
+      <p class="muted">包含詞彙題 10 題、綜合測驗克漏字 2 篇（共 10 題）、文意選填 1 篇（10 題）。支援分區更新、考卷並列切換與每日重置機制。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -438,13 +472,14 @@
       </div>
 
       <div class="notice">
-        提醒：更新額度與作答紀錄皆保存在本機瀏覽器中，不傳送至外部伺服器；因無後端伺服器，若刻意清除瀏覽器資料或更改系統時間，前端計數可能被重置。
+        提醒：誤按更新後，可在各部分下方的「已刷出考卷並列」列點回先前考卷繼續作答，切回舊考卷不會扣除額度。額度與作答皆保存在本機瀏覽器中，不傳送至外部伺服器；因無後端伺服器，若刻意清除瀏覽器資料或更改系統時間，前端計數可能被重置。
       </div>
     </section>
 
     <section id="part1" class="card">
       <h2>第一部分：詞彙題（共 10 題）</h2>
-      <p class="muted">可逐題按「批改此題」，或滑到下方按「全部批改」。</p>
+      <p class="muted">可點擊下方考卷標籤切換不同份考卷作答；每題可按「批改此題」，或按「全部批改」。</p>
+      <div id="part1ExamTabs" class="exam-tabs-bar"></div>
       <div id="part1Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart1AllBtn" type="button">全部批改（第一部分）</button>
@@ -454,6 +489,8 @@
 
     <section id="part2" class="card">
       <h2>第二部分：綜合測驗／克漏字（共 2 篇，每篇 5 題）</h2>
+      <p class="muted">若不小心按了更新，可點選下方並列的考卷標籤回到先前那份作答。</p>
+      <div id="part2ExamTabs" class="exam-tabs-bar"></div>
       <div id="part2Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart2Btn" type="button">批改第二部分</button>
@@ -463,11 +500,12 @@
 
     <section id="part3" class="card">
       <h2>第三部分：文意選填（共 1 篇，10 個空格）</h2>
-      <p class="muted">先點擊文章中的空格（如 <code>(21)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。</p>
+      <p class="muted">先點擊文章中的空格（如 <code>(21)</code>），再點擊右下角浮動字彙視窗的英文單字即可填入；再次點擊已填空格可清除。也可點下方並列標籤切回先前考卷。</p>
+      <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
         <button id="gradePart3Btn" type="button">批改第三部分</button>
-        <button id="clearPart3Btn" class="secondary" type="button">清空第三部分作答</button>
+        <button id="clearPart3Btn" class="secondary" type="button">清空本份作答</button>
         <span id="part3Score" class="muted"></span>
       </div>
     </section>
@@ -586,7 +624,7 @@
 
     const CLOZE_POOL = [
       {
-        title: "克漏字組合 A（第 11–15 題）",
+        title: "克漏字組合 A",
         passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
         questions: [
           { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", zh: "alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
@@ -597,7 +635,7 @@
         ]
       },
       {
-        title: "克漏字組合 B（第 16–20 題）",
+        title: "克漏字組合 B",
         passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
         questions: [
           { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", zh: "profound 意為「深遠的、深刻的」，指對複雜概念有更深入的理解。" },
@@ -608,7 +646,7 @@
         ]
       },
       {
-        title: "克漏字組合 C（第 11–15 題）",
+        title: "克漏字組合 C",
         passage: "Public transit agencies increasingly rely on real-time sensor data to track delays and crowd density. When trains are held up by signal faults, clear updates help passengers __11__ frustration and plan alternative routes. Rather than leaving riders guessing, transparent communication can __12__ public trust. Analysts also __13__ passenger flow patterns to decide where to add shuttle buses. While system upgrades remain __14__ after severe storms, modern backup protocols make recovery far more __15__ than in the past.",
         questions: [
           { num: 11, options: ["alleviate", "provoke", "imitate", "conceal"], answer: "alleviate", zh: "alleviate 意為「緩解」，alleviate frustration 指「緩解乘客的挫折與焦躁」。" },
@@ -619,7 +657,7 @@
         ]
       },
       {
-        title: "克漏字組合 D（第 16–20 題）",
+        title: "克漏字組合 D",
         passage: "Small businesses often face tough choices when expanding into new markets. A careful survey helps founders gather __16__ feedback from potential customers before investing heavily. Leaders must also __17__ funds wisely so marketing costs do not crowd out product quality. If early trials reveal flaws, teams should stay __18__ and refine their workflow rather than giving up. Over time, steady execution yields meaningful __19__ as demand gradually grows and seasonal swings __20__.",
         questions: [
           { num: 16, options: ["explicit", "vague", "accidental", "fragile"], answer: "explicit", zh: "explicit 意為「明確的、具體的」，指取得明確的顧客回饋。" },
@@ -675,20 +713,6 @@
           "explicit", "undermine", "resilient", "consequence", "fluctuate"
         ],
         passageParts: [
-          "Many schools are redesigning courtyards to combine outdoor classrooms with rainwater gardens. First, administrators set ",
-          " environmental goals so students and teachers share a clear vision. Next, committees ",
-          " small grants to native shrubs and permeable paving. Unclear rules can easily ",
-          " daily maintenance, so guidelines should never remain ",
-          ". Research shows that hands-on nature projects can have a ",
-          " effect on students' focus and calm. Even when midday temperatures ",
-          ", shaded walkways help ",
-          " heat stress between classes. Students who complete field logs may become ",
-          " for summer ecology internships. While heavy downpours remain a ",
-          " of extreme weather, well-drained beds prove far more ",
-          " and gradually ",
-          " runoff peaks."
-        ],
-        passageParts10: [
           "Many schools are redesigning courtyards to combine outdoor classrooms with rainwater gardens. First, administrators set ",
           " environmental goals so students and teachers share a clear vision. Next, committees ",
           " small grants to native shrubs and permeable paving. Unclear rules can easily ",
@@ -810,19 +834,109 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(quota));
       } catch (err) {
-        // Ignore storage quota errors in restricted environments
+        // Ignore storage errors
       }
+    }
+
+    function buildPart1Sheet(sheetNumber, offset, customVocab) {
+      const list = QUESTION_BANK.map((q, idx) => {
+        const rotatedIdx = (idx + offset) % QUESTION_BANK.length;
+        return QUESTION_BANK[rotatedIdx];
+      });
+
+      if (customVocab && customVocab.length > 0) {
+        const count = Math.min(4, customVocab.length, list.length);
+        for (let i = 0; i < count; i++) {
+          const word = customVocab[i];
+          const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
+          const opts = [
+            word,
+            distractorPool[(i * 3 + offset) % distractorPool.length],
+            distractorPool[(i * 5 + 1 + offset) % distractorPool.length],
+            distractorPool[(i * 7 + 2 + offset) % distractorPool.length]
+          ];
+          const rotatedOpts = opts.map((_, k) => opts[(k + offset + i) % opts.length]);
+          list[i] = {
+            id: `custom_${sheetNumber}_${i}_${word}`,
+            prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
+            options: rotatedOpts,
+            answer: word,
+            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中使用最符合語意。`
+          };
+        }
+      }
+
+      return {
+        sheetNumber,
+        offset,
+        customVocab: [...(customVocab || [])],
+        questions: list.map((q, idx) => ({ ...q, displayNum: idx + 1 })),
+        answers: {},
+        scoreText: ""
+      };
+    }
+
+    function buildPart2Sheet(sheetNumber, p2Index) {
+      const firstSet = CLOZE_POOL[p2Index % CLOZE_POOL.length];
+      const secondSet = CLOZE_POOL[(p2Index + 1) % CLOZE_POOL.length];
+      return {
+        sheetNumber,
+        p2Index,
+        sets: [
+          {
+            ...firstSet,
+            title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+            questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
+          },
+          {
+            ...secondSet,
+            title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+            questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
+          }
+        ],
+        answers: {},
+        scoreText: ""
+      };
+    }
+
+    function buildPart3Sheet(sheetNumber, p3Index) {
+      const poolItem = PART3_POOL[p3Index % PART3_POOL.length];
+      return {
+        sheetNumber,
+        p3Index,
+        data: poolItem,
+        selectedSlot: 21,
+        answers: {},
+        scoreText: "",
+        graded: false
+      };
     }
 
     let state = {
       p1Offset: 0,
       p2Index: 0,
       p3Index: 1,
-      selectedSlot: 21,
-      part3Answers: {},
       customVocab: [],
-      quota: loadQuotaState()
+      quota: loadQuotaState(),
+      part1Sheets: [buildPart1Sheet(1, 0, [])],
+      activePart1SheetIdx: 0,
+      part2Sheets: [buildPart2Sheet(1, 0)],
+      activePart2SheetIdx: 0,
+      part3Sheets: [buildPart3Sheet(1, 1)],
+      activePart3SheetIdx: 0
     };
+
+    function getActivePart1Sheet() {
+      return state.part1Sheets[state.activePart1SheetIdx] || state.part1Sheets[0];
+    }
+
+    function getActivePart2Sheet() {
+      return state.part2Sheets[state.activePart2SheetIdx] || state.part2Sheets[0];
+    }
+
+    function getActivePart3Sheet() {
+      return state.part3Sheets[state.activePart3SheetIdx] || state.part3Sheets[0];
+    }
 
     function syncDailyCycleIfNeeded() {
       const cycle = getCurrentGmt8CycleKey();
@@ -848,40 +962,6 @@
       return Infinity;
     }
 
-    function getPart1Questions() {
-      const list = QUESTION_BANK.map((q, idx) => {
-        const rotatedIdx = (idx + state.p1Offset) % QUESTION_BANK.length;
-        return QUESTION_BANK[rotatedIdx];
-      });
-
-      if (state.customVocab.length > 0) {
-        const count = Math.min(4, state.customVocab.length, list.length);
-        for (let i = 0; i < count; i++) {
-          const word = state.customVocab[i];
-          const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
-          const opts = [
-            word,
-            distractorPool[(i * 3 + state.p1Offset) % distractorPool.length],
-            distractorPool[(i * 5 + 1 + state.p1Offset) % distractorPool.length],
-            distractorPool[(i * 7 + 2 + state.p1Offset) % distractorPool.length]
-          ];
-          const rotatedOpts = opts.map((_, k) => opts[(k + state.p1Offset + i) % opts.length]);
-          list[i] = {
-            id: `custom_${i}_${word}`,
-            prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
-            options: rotatedOpts,
-            answer: word,
-            explanation: `本題結合你提供的新單字「${word}」（${WORD_GLOSSARY[word] ? WORD_GLOSSARY[word].zh : "核心詞彙"}），在句中使用最符合語意。`
-          };
-        }
-      }
-
-      return list.map((q, idx) => ({
-        ...q,
-        displayNum: idx + 1
-      }));
-    }
-
     function formatOptionDetail(word) {
       const info = WORD_GLOSSARY[word];
       if (!info) return `${word}：學測核心詞彙`;
@@ -891,22 +971,58 @@
       return `${word}：${info.zh}`;
     }
 
-    function renderPart1() {
-      const container = document.getElementById("part1Container");
-      const questions = getPart1Questions();
-      container.innerHTML = "";
-      document.getElementById("part1Score").textContent = "";
+    function renderPart1Tabs() {
+      const tabsEl = document.getElementById("part1ExamTabs");
+      const labelPrefix = `<span class="muted">已刷出考卷並列：</span>`;
+      const btnsHtml = state.part1Sheets
+        .map((sheet, idx) => {
+          const isActive = idx === state.activePart1SheetIdx;
+          const vocabTag = sheet.customVocab.length > 0 ? `（含 ${sheet.customVocab.length} 新字）` : "";
+          return `
+            <button
+              type="button"
+              class="exam-tab-btn ${isActive ? "active-exam" : ""}"
+              onclick="switchPart1Sheet(${idx})"
+            >
+              第一部分 考卷 #${sheet.sheetNumber}${vocabTag}
+            </button>
+          `;
+        })
+        .join("");
+      tabsEl.innerHTML = labelPrefix + btnsHtml;
+    }
 
-      questions.forEach((q) => {
+    function switchPart1Sheet(idx) {
+      if (idx < 0 || idx >= state.part1Sheets.length) return;
+      state.activePart1SheetIdx = idx;
+      renderPart1();
+      updateShareUrl();
+    }
+
+    function renderPart1() {
+      renderPart1Tabs();
+      const sheet = getActivePart1Sheet();
+      const container = document.getElementById("part1Container");
+      container.innerHTML = "";
+      document.getElementById("part1Score").textContent = sheet.scoreText || "";
+
+      sheet.questions.forEach((q) => {
         const div = document.createElement("div");
         div.className = "question-item";
         div.id = `p1_q_${q.displayNum}`;
 
+        const savedAns = sheet.answers[q.displayNum] || null;
         const optionsHtml = q.options
           .map(
             (opt, oIdx) => `
             <label class="option-label">
-              <input type="radio" name="p1_${q.displayNum}" value="${opt}" />
+              <input
+                type="radio"
+                name="p1_${sheet.sheetNumber}_${q.displayNum}"
+                value="${opt}"
+                ${savedAns === opt ? "checked" : ""}
+                onchange="savePart1Answer(${q.displayNum}, '${opt}')"
+              />
               <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
             </label>
           `
@@ -915,7 +1031,7 @@
 
         div.innerHTML = `
           <div class="q-header">
-            <strong>第 ${q.displayNum} 題</strong>
+            <strong>第 ${q.displayNum} 題（考卷 #${sheet.sheetNumber}）</strong>
             <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
           </div>
           <p>${q.displayNum}. ${q.prompt}</p>
@@ -926,14 +1042,21 @@
       });
     }
 
+    function savePart1Answer(num, val) {
+      const sheet = getActivePart1Sheet();
+      sheet.answers[num] = val;
+    }
+
     function gradeSinglePart1(num) {
-      const questions = getPart1Questions();
-      const q = questions.find((item) => item.displayNum === num);
+      const sheet = getActivePart1Sheet();
+      const q = sheet.questions.find((item) => item.displayNum === num);
       if (!q) return false;
 
-      const selected = document.querySelector(`input[name="p1_${num}"]:checked`);
+      const selected = document.querySelector(`input[name="p1_${sheet.sheetNumber}_${num}"]:checked`);
+      const userAns = selected ? selected.value : sheet.answers[num] || null;
+      sheet.answers[num] = userAns;
+
       const fb = document.getElementById(`p1_fb_${num}`);
-      const userAns = selected ? selected.value : null;
       const isCorrect = userAns === q.answer;
 
       fb.style.display = "block";
@@ -953,51 +1076,76 @@
     }
 
     function gradeAllPart1() {
-      const questions = getPart1Questions();
+      const sheet = getActivePart1Sheet();
       let correctCount = 0;
-      questions.forEach((q) => {
+      sheet.questions.forEach((q) => {
         if (gradeSinglePart1(q.displayNum)) {
           correctCount += 1;
         }
       });
-      document.getElementById("part1Score").textContent = `第一部分得分：${correctCount} / ${questions.length}`;
+      const scoreText = `第一部分（考卷 #${sheet.sheetNumber}）得分：${correctCount} / ${sheet.questions.length}`;
+      sheet.scoreText = scoreText;
+      document.getElementById("part1Score").textContent = scoreText;
     }
 
-    function getActiveClozeSets() {
-      const firstSet = CLOZE_POOL[state.p2Index % CLOZE_POOL.length];
-      const secondSet = CLOZE_POOL[(state.p2Index + 1) % CLOZE_POOL.length];
-      return [
-        {
-          ...firstSet,
-          title: `第一篇（第 11–15 題）— ${firstSet.title}`,
-          questions: firstSet.questions.map((q, idx) => ({ ...q, num: 11 + idx }))
-        },
-        {
-          ...secondSet,
-          title: `第二篇（第 16–20 題）— ${secondSet.title}`,
-          questions: secondSet.questions.map((q, idx) => ({ ...q, num: 16 + idx }))
-        }
-      ];
+    function renderPart2Tabs() {
+      const tabsEl = document.getElementById("part2ExamTabs");
+      const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
+      const btnsHtml = state.part2Sheets
+        .map((sheet, idx) => {
+          const isActive = idx === state.activePart2SheetIdx;
+          return `
+            <button
+              type="button"
+              class="exam-tab-btn ${isActive ? "active-exam" : ""}"
+              onclick="switchPart2Sheet(${idx})"
+            >
+              第二部分 考卷 #${sheet.sheetNumber}
+            </button>
+          `;
+        })
+        .join("");
+      tabsEl.innerHTML = labelPrefix + btnsHtml;
+    }
+
+    function switchPart2Sheet(idx) {
+      if (idx < 0 || idx >= state.part2Sheets.length) return;
+      state.activePart2SheetIdx = idx;
+      renderPart2();
+      updateShareUrl();
+    }
+
+    function savePart2Answer(num, val) {
+      const sheet = getActivePart2Sheet();
+      sheet.answers[num] = val;
     }
 
     function renderPart2() {
+      renderPart2Tabs();
+      const sheet = getActivePart2Sheet();
       const container = document.getElementById("part2Container");
       container.innerHTML = "";
-      document.getElementById("part2Score").textContent = "";
+      document.getElementById("part2Score").textContent = sheet.scoreText || "";
 
-      const activeSets = getActiveClozeSets();
-      activeSets.forEach((set) => {
+      sheet.sets.forEach((set) => {
         const block = document.createElement("div");
         block.style.marginBottom = "24px";
 
         const formattedPassage = set.passage.replace(/__(\d+)__/g, (_, num) => `<strong>(${num})</strong>`);
         const qsHtml = set.questions
           .map((q) => {
+            const savedAns = sheet.answers[q.num] || null;
             const opts = q.options
               .map(
                 (opt, idx) => `
                 <label class="option-label">
-                  <input type="radio" name="p2_${q.num}" value="${opt}" />
+                  <input
+                    type="radio"
+                    name="p2_${sheet.sheetNumber}_${q.num}"
+                    value="${opt}"
+                    ${savedAns === opt ? "checked" : ""}
+                    onchange="savePart2Answer(${q.num}, '${opt}')"
+                  />
                   <span>(${String.fromCharCode(65 + idx)}) ${opt}</span>
                 </label>
               `
@@ -1023,14 +1171,16 @@
     }
 
     function gradePart2() {
+      const sheet = getActivePart2Sheet();
       let correct = 0;
       let total = 0;
-      const activeSets = getActiveClozeSets();
-      activeSets.forEach((set) => {
+      sheet.sets.forEach((set) => {
         set.questions.forEach((q) => {
           total += 1;
-          const picked = document.querySelector(`input[name="p2_${q.num}"]:checked`);
-          const userVal = picked ? picked.value : null;
+          const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
+          const userVal = picked ? picked.value : sheet.answers[q.num] || null;
+          sheet.answers[q.num] = userVal;
+
           const ok = userVal === q.answer;
           if (ok) correct += 1;
 
@@ -1043,23 +1193,74 @@
           `;
         });
       });
-      document.getElementById("part2Score").textContent = `第二部分得分：${correct} / ${total}`;
+      const scoreText = `第二部分（考卷 #${sheet.sheetNumber}）得分：${correct} / ${total}`;
+      sheet.scoreText = scoreText;
+      document.getElementById("part2Score").textContent = scoreText;
     }
 
-    function getCurrentPart3Data() {
-      return PART3_POOL[state.p3Index % PART3_POOL.length];
+    function renderPart3Tabs() {
+      const tabsEl = document.getElementById("part3ExamTabs");
+      const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
+      const btnsHtml = state.part3Sheets
+        .map((sheet, idx) => {
+          const isActive = idx === state.activePart3SheetIdx;
+          return `
+            <button
+              type="button"
+              class="exam-tab-btn ${isActive ? "active-exam" : ""}"
+              onclick="switchPart3Sheet(${idx})"
+            >
+              第三部分 考卷 #${sheet.sheetNumber}
+            </button>
+          `;
+        })
+        .join("");
+      tabsEl.innerHTML = labelPrefix + btnsHtml;
+    }
+
+    function switchPart3Sheet(idx) {
+      if (idx < 0 || idx >= state.part3Sheets.length) return;
+      state.activePart3SheetIdx = idx;
+      renderPart3();
+      updateShareUrl();
+    }
+
+    function renderPart3FeedbackIfGraded(sheet) {
+      const fbContainer = document.getElementById("part3FeedbackContainer");
+      if (!sheet.graded) {
+        fbContainer.innerHTML = "";
+        return;
+      }
+      const items = [];
+      for (let i = 0; i < 10; i++) {
+        const slotNum = 21 + i;
+        const ans = sheet.data.answers[i];
+        const userAns = sheet.answers[slotNum] || "未作答";
+        const ok = userAns === ans;
+        items.push(`
+          <div class="feedback ${ok ? "correct" : "wrong"}" style="margin-top:8px;">
+            <strong>第 ${slotNum} 題：${ok ? "正確" : `錯誤（作答：${userAns}；正解：${ans}）`}</strong>
+            <div style="margin-top:4px;">${sheet.data.explanations[slotNum]}</div>
+          </div>
+        `);
+      }
+      fbContainer.innerHTML = items.join("");
     }
 
     function renderPart3() {
+      renderPart3Tabs();
+      const sheet = getActivePart3Sheet();
+      const currentP3 = sheet.data;
       const container = document.getElementById("part3Container");
-      const currentP3 = getCurrentPart3Data();
-      let html = `<div class="muted" style="margin-bottom:6px;">目前篇目：${currentP3.title}</div><div class="passage-box">`;
+      document.getElementById("part3Score").textContent = sheet.scoreText || "";
+
+      let html = `<div class="muted" style="margin-bottom:6px;">目前：考卷 #${sheet.sheetNumber} — ${currentP3.title}</div><div class="passage-box">`;
 
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
         html += currentP3.passageParts[i];
-        const filledWord = state.part3Answers[slotNum] || "";
-        const isActive = state.selectedSlot === slotNum;
+        const filledWord = sheet.answers[slotNum] || "";
+        const isActive = sheet.selectedSlot === slotNum;
         const classes = ["blank-slot"];
         if (isActive) classes.push("active-slot");
         if (filledWord) classes.push("filled");
@@ -1071,13 +1272,15 @@
       html += '</div><div id="part3FeedbackContainer"></div>';
       container.innerHTML = html;
 
+      renderPart3FeedbackIfGraded(sheet);
       renderFloatingBank();
     }
 
     function renderFloatingBank() {
       const body = document.getElementById("floatingBody");
-      const currentP3 = getCurrentPart3Data();
-      const usedWords = new Set(Object.values(state.part3Answers));
+      const sheet = getActivePart3Sheet();
+      const currentP3 = sheet.data;
+      const usedWords = new Set(Object.values(sheet.answers));
       const bankWords = currentP3.words.map((w, idx) => ({
         letter: String.fromCharCode(65 + idx),
         word: w
@@ -1101,57 +1304,58 @@
     }
 
     function selectSlot(slotNum) {
-      if (state.part3Answers[slotNum]) {
-        delete state.part3Answers[slotNum];
-        state.selectedSlot = slotNum;
+      const sheet = getActivePart3Sheet();
+      if (sheet.answers[slotNum]) {
+        delete sheet.answers[slotNum];
+        sheet.selectedSlot = slotNum;
         renderPart3();
         return;
       }
-      state.selectedSlot = slotNum;
+      sheet.selectedSlot = slotNum;
       renderPart3();
     }
 
     function fillSelectedSlot(word) {
-      const target = state.selectedSlot || 21;
-      state.part3Answers[target] = word;
+      const sheet = getActivePart3Sheet();
+      const target = sheet.selectedSlot || 21;
+      sheet.answers[target] = word;
 
       let nextSlot = null;
       for (let s = 21; s <= 30; s++) {
-        if (!state.part3Answers[s]) {
+        if (!sheet.answers[s]) {
           nextSlot = s;
           break;
         }
       }
-      state.selectedSlot = nextSlot;
+      sheet.selectedSlot = nextSlot;
       renderPart3();
     }
 
     function clearPart3() {
-      state.part3Answers = {};
-      state.selectedSlot = 21;
+      const sheet = getActivePart3Sheet();
+      sheet.answers = {};
+      sheet.selectedSlot = 21;
+      sheet.scoreText = "";
+      sheet.graded = false;
       document.getElementById("part3Score").textContent = "";
       renderPart3();
     }
 
     function gradePart3() {
-      const currentP3 = getCurrentPart3Data();
+      const sheet = getActivePart3Sheet();
+      const currentP3 = sheet.data;
       let correct = 0;
-      const items = [];
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
         const ans = currentP3.answers[i];
-        const userAns = state.part3Answers[slotNum] || "未作答";
-        const ok = userAns === ans;
-        if (ok) correct += 1;
-        items.push(`
-          <div class="feedback ${ok ? "correct" : "wrong"}" style="margin-top:8px;">
-            <strong>第 ${slotNum} 題：${ok ? "正確" : `錯誤（作答：${userAns}；正解：${ans}）`}</strong>
-            <div style="margin-top:4px;">${currentP3.explanations[slotNum]}</div>
-          </div>
-        `);
+        const userAns = sheet.answers[slotNum] || "未作答";
+        if (userAns === ans) correct += 1;
       }
-      document.getElementById("part3FeedbackContainer").innerHTML = items.join("");
-      document.getElementById("part3Score").textContent = `第三部分得分：${correct} / 10`;
+      sheet.graded = true;
+      const scoreText = `第三部分（考卷 #${sheet.sheetNumber}）得分：${correct} / 10`;
+      sheet.scoreText = scoreText;
+      renderPart3();
+      document.getElementById("part3Score").textContent = scoreText;
     }
 
     function performPart1Update(fromVocabInput = true) {
@@ -1163,6 +1367,10 @@
           .filter(Boolean);
       }
       state.p1Offset = (state.p1Offset + 1) % QUESTION_BANK.length;
+      const nextSheetNumber = state.part1Sheets.length + 1;
+      const newSheet = buildPart1Sheet(nextSheetNumber, state.p1Offset, state.customVocab);
+      state.part1Sheets.push(newSheet);
+      state.activePart1SheetIdx = state.part1Sheets.length - 1;
       renderPart1();
     }
 
@@ -1170,6 +1378,10 @@
       state.quota.part2Used += 1;
       saveQuotaState(state.quota);
       state.p2Index = (state.p2Index + 1) % CLOZE_POOL.length;
+      const nextSheetNumber = state.part2Sheets.length + 1;
+      const newSheet = buildPart2Sheet(nextSheetNumber, state.p2Index);
+      state.part2Sheets.push(newSheet);
+      state.activePart2SheetIdx = state.part2Sheets.length - 1;
       renderPart2();
     }
 
@@ -1177,9 +1389,10 @@
       state.quota.part3Used += 1;
       saveQuotaState(state.quota);
       state.p3Index = (state.p3Index + 1) % PART3_POOL.length;
-      state.part3Answers = {};
-      state.selectedSlot = 21;
-      document.getElementById("part3Score").textContent = "";
+      const nextSheetNumber = state.part3Sheets.length + 1;
+      const newSheet = buildPart3Sheet(nextSheetNumber, state.p3Index);
+      state.part3Sheets.push(newSheet);
+      state.activePart3SheetIdx = state.part3Sheets.length - 1;
       renderPart3();
     }
 
@@ -1210,10 +1423,11 @@
     function handleUpdatePart1() {
       performPart1Update(true);
       refreshQuotaUI();
+      const sheetNum = getActivePart1Sheet().sheetNumber;
       const msg =
         state.customVocab.length > 0
-          ? `已更新第一部分（不限次數），並套用 ${state.customVocab.length} 個新單字：${state.customVocab.join("、")}`
-          : "已更新第一部分（不限次數）。";
+          ? `已新增第一部分考卷 #${sheetNum}（不限次數，可隨時切回舊卷），並套用 ${state.customVocab.length} 個新單字。`
+          : `已新增第一部分考卷 #${sheetNum}（不限次數，可隨時切回舊卷）。`;
       document.getElementById("vocabStatus").textContent = msg;
     }
 
@@ -1221,26 +1435,28 @@
       if (getRemainingQuota("part2") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第二部分今日更新次數已達 2 次上限，將於每日 04:00 (GMT+8) 重置。";
+          "第二部分今日更新次數已達 2 次上限，但你仍可點選下方考卷標籤回到已刷出的考卷作答。";
         return;
       }
       performPart2Update();
       refreshQuotaUI();
+      const sheetNum = getActivePart2Sheet().sheetNumber;
       document.getElementById("vocabStatus").textContent =
-        `已更新第二部分（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次）。`;
+        `已新增第二部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
     }
 
     function handleUpdatePart3() {
       if (getRemainingQuota("part3") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第三部分今日更新次數已達 2 次上限，將於每日 04:00 (GMT+8) 重置。";
+          "第三部分今日更新次數已達 2 次上限，但你仍可點選下方考卷標籤回到已刷出的考卷作答。";
         return;
       }
       performPart3Update();
       refreshQuotaUI();
+      const sheetNum = getActivePart3Sheet().sheetNumber;
       document.getElementById("vocabStatus").textContent =
-        `已更新第三部分（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次）。`;
+        `已新增第三部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次；切回舊卷不扣額度）。`;
     }
 
     function handleUpdateAll() {
@@ -1251,17 +1467,25 @@
       if (can3) performPart3Update();
       refreshQuotaUI();
 
-      const notes = ["第一部分已更新"];
-      notes.push(can2 ? `第二部分已更新（剩 ${getRemainingQuota("part2")} 次）` : "第二部分今日已達上限未更新");
-      notes.push(can3 ? `第三部分已更新（剩 ${getRemainingQuota("part3")} 次）` : "第三部分今日已達上限未更新");
-      document.getElementById("vocabStatus").textContent = `更新全部完成：${notes.join("；")}。`;
+      const notes = [`第一部分已新增考卷 #${getActivePart1Sheet().sheetNumber}`];
+      notes.push(
+        can2
+          ? `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（剩 ${getRemainingQuota("part2")} 次）`
+          : "第二部分今日已達上限（可切回舊卷寫）"
+      );
+      notes.push(
+        can3
+          ? `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（剩 ${getRemainingQuota("part3")} 次）`
+          : "第三部分今日已達上限（可切回舊卷寫）"
+      );
+      document.getElementById("vocabStatus").textContent = `更新全部處理完成：${notes.join("；")}。`;
     }
 
     function updateShareUrl() {
       const url = new URL(window.location.href);
-      url.searchParams.set("p1", String(state.p1Offset + 1));
-      url.searchParams.set("p2", String(state.p2Index + 1));
-      url.searchParams.set("p3", String(state.p3Index + 1));
+      url.searchParams.set("p1", String(getActivePart1Sheet().p1Index + 1 || state.p1Offset + 1));
+      url.searchParams.set("p2", String(getActivePart2Sheet().p2Index + 1));
+      url.searchParams.set("p3", String(getActivePart3Sheet().p3Index + 1));
       document.getElementById("shareUrlInput").value = url.toString();
     }
 
@@ -1350,7 +1574,8 @@
       document.getElementById("vocabInput").value = "";
       performPart1Update(false);
       refreshQuotaUI();
-      document.getElementById("vocabStatus").textContent = "已清除新單字並更新第一部分（不限次數）。";
+      document.getElementById("vocabStatus").textContent =
+        `已清除新單字並新增第一部分考卷 #${getActivePart1Sheet().sheetNumber}（不限次數）。`;
     });
 
     document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
