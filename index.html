@@ -750,7 +750,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">支援反白片語拖曳至錯題本並自動偵測片語結構、錯題本雙擊踢出、第一部分出完題庫後以錯題本出題（彈性題數＋片語考題）、第一二部分片語搭配題，以及擴充題庫與詳解。</p>
+      <p class="muted">完整保存三部分考卷與已扣更新次數、04:00 GMT+8 依是否送出批改刷新考卷（已批改算寫過、未批改不計入並可回流題庫）、反白片語拖曳偵測、錯題本雙擊踢出與彈性續考，以及擴充題庫。</p>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -798,7 +798,7 @@
       <div class="quota-panel">
         <div class="quota-header">
           <div>
-            <strong>題組更新控制與每日額度（每天 04:00 GMT+8 重置）</strong>
+            <strong>題組更新控制與每日額度（每天 04:00 GMT+8 重置額度並刷新考卷）</strong>
             <span id="vipStatusBadge" class="vip-pill" style="display:none; margin-left:6px;">特權無限更新已啟用</span>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
@@ -815,7 +815,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 80 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 120 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次</span>
         </div>
@@ -831,7 +831,7 @@
       </div>
 
       <div class="notice">
-        操作提示：在題目或文章中<strong>將片語反白並拖曳到「錯題本專區」或「錯題本浮動視窗」</strong>，系統會自動偵測片語結構並補充關聯片語；在錯題本項目上<strong>點兩下</strong>可踢出錯題本；第一部分題庫出完或點「以錯題本出題」時，會依錯題本現有項目出題（有幾題出幾題，含片語考題）。
+        考卷保存與 04:00 刷新規則：三部分已刷出的考卷與已扣更新次數皆會完整保存；在 <strong>04:00 (GMT+8)</strong> 刷新時，<strong>已送出批改</strong>的考卷視為已寫過並保留在分頁；<strong>未送出批改</strong>的考卷（即使有選答案）視為未寫過，不會計入已寫過，且未來仍可作為題庫出給作答。
       </div>
     </section>
 
@@ -957,9 +957,9 @@
     const GMT8_OFFSET_MS = 8 * 60 * 60 * 1000;
     const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = "gsat_daily_quiz_quota_v1";
+    const STORAGE_KEY = "gsat_daily_quiz_quota_v2";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v12";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v13";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -1286,9 +1286,7 @@
     };
 
     function detectPhraseFromSelection(rawText) {
-      const cleaned = String(rawText || "")
-        .replace(/\s+/g, " ")
-        .trim();
+      const cleaned = String(rawText || "").replace(/\s+/g, " ").trim();
       if (!cleaned) return null;
       const lower = cleaned.toLowerCase();
 
@@ -1303,8 +1301,7 @@
         };
       }
 
-      const distFromMatch = lower.match(/\bdistinguish\b[\s\S]*?\bfrom\b/);
-      if (distFromMatch) {
+      if (/\bdistinguish\b[\s\S]*?\bfrom\b/.test(lower)) {
         return {
           phrase: "distinguish ... from ...",
           rawSelected: cleaned,
@@ -1317,8 +1314,7 @@
         };
       }
 
-      const distBetweenMatch = lower.match(/\bdistinguish\s+between\b/);
-      if (distBetweenMatch) {
+      if (/\bdistinguish\s+between\b/.test(lower)) {
         return {
           phrase: "distinguish between ... and ...",
           rawSelected: cleaned,
@@ -1388,8 +1384,7 @@
         ...Object.keys(WORD_GLOSSARY),
         "simulate", "evaluate", "articulate", "collaborate", "accelerate",
         "demonstrate", "generate", "illustrate", "facilitate", "negotiate",
-        "prioritize", "stabilize", "optimize", "synthesize", "emphasize",
-        "environment", "independent", "maintenance", "occurrence", "guarantee"
+        "prioritize", "stabilize", "optimize", "synthesize", "emphasize"
       ])
     );
 
@@ -1471,9 +1466,8 @@
       return { words, corrections };
     }
 
-    const BASE_VOCAB_BANK = [
+    const VOCAB_TEMPLATES = [
       {
-        id: "v1",
         prompt: "Ignoring early safety warnings forced the crew to face severe ______ later on.",
         options: ["consequence", "consensus", "fluctuate", "spontaneous"],
         answer: "consequence",
@@ -1482,7 +1476,6 @@
         explanation: "句意為「忽略早期安全警訊，迫使團隊日後面對嚴重的後果」。consequence 為可數名詞「後果」，此處指負面結果。"
       },
       {
-        id: "v2",
         prompt: "Many commuters felt ______ to change their routines until the new express line proved faster.",
         options: ["reluctant", "feasible", "explicit", "eligible"],
         answer: "reluctant",
@@ -1491,7 +1484,6 @@
         explanation: "片語搭配 be reluctant to + 原形動詞表示「不情願做……」，符合通勤族看到更快路線前不願改動習慣的語意。"
       },
       {
-        id: "v3",
         prompt: "Clean water and healthy wetlands are essential to ______ local biodiversity over decades.",
         options: ["sustain", "diminish", "undermine", "scrutinize"],
         answer: "sustain",
@@ -1500,7 +1492,6 @@
         explanation: "sustain 意為「維持、支撐」，搭配 local biodiversity over decades 表示讓在地生物多樣性長期延續。"
       },
       {
-        id: "v4",
         prompt: "Brief rest intervals during marathon study hours can effectively ______ eye strain.",
         options: ["alleviate", "fluctuate", "allocate", "implement"],
         answer: "alleviate",
@@ -1509,7 +1500,6 @@
         explanation: "alleviate 意為「減輕、緩解」，常與 eye strain、fatigue、pain 搭配，指舒緩眼睛疲勞。"
       },
       {
-        id: "v5",
         prompt: "Because the contract wording remained ______, both sides interpreted the clause differently.",
         options: ["ambiguous", "resilient", "profound", "eligible"],
         answer: "ambiguous",
@@ -1518,7 +1508,6 @@
         explanation: "ambiguous 指「模稜兩可的、語意不清的」，導致雙方對條款有不同解讀。"
       },
       {
-        id: "v6",
         prompt: "Before proposing the renovation, architects checked whether the plan was financially ______.",
         options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
         answer: "feasible",
@@ -1527,7 +1516,6 @@
         explanation: "feasible 意為「可行的、行得通的」，指建築師評估翻修計畫在財務上是否可行。"
       },
       {
-        id: "v7",
         prompt: "As urban traffic grows heavier, periodic route adjustments become ______.",
         options: ["inevitable", "ambiguous", "resilient", "explicit"],
         answer: "inevitable",
@@ -1536,7 +1524,6 @@
         explanation: "inevitable 意為「不可避免的、必然的」，指交通量增加時調整路線是必然趨勢。"
       },
       {
-        id: "v8",
         prompt: "After lengthy negotiations, the board finally reached a ______ on the budget cap.",
         options: ["consensus", "consequence", "fluctuate", "diminish"],
         answer: "consensus",
@@ -1545,7 +1532,6 @@
         explanation: "片語搭配 reach a consensus on 為「就……達成共識」，符合董事會經過協商後取得一致意見。"
       },
       {
-        id: "v9",
         prompt: "Demand for seasonal fruit tends to ______ sharply across weather shifts.",
         options: ["fluctuate", "allocate", "sustain", "alleviate"],
         answer: "fluctuate",
@@ -1554,7 +1540,6 @@
         explanation: "fluctuate 指「波動、起伏」，對應季節性水果需求隨天氣變化而上下起伏。"
       },
       {
-        id: "v10",
         prompt: "Applicants who complete all required lab hours are ______ for the research grant.",
         options: ["eligible", "vulnerable", "ambiguous", "inevitable"],
         answer: "eligible",
@@ -1563,7 +1548,6 @@
         explanation: "片語搭配 be eligible for 表示「具備……的資格」，指修滿實驗時數者符合申請研究補助的資格。"
       },
       {
-        id: "v11",
         prompt: "Coastal farms without windbreaks are particularly ______ to strong autumn gusts.",
         options: ["vulnerable", "feasible", "explicit", "consensus"],
         answer: "vulnerable",
@@ -1572,7 +1556,6 @@
         explanation: "片語搭配 be vulnerable to 指「容易受到……損害／影響」，缺乏防風林的農田易受強陣風吹襲。"
       },
       {
-        id: "v12",
         prompt: "School administrators will ______ the new recycling system at the start of next semester.",
         options: ["implement", "diminish", "fluctuate", "reluctant"],
         answer: "implement",
@@ -1581,7 +1564,6 @@
         explanation: "implement 意為「實施、執行」，指校方將於下學期初推行新回收制度。"
       },
       {
-        id: "v13",
         prompt: "Proper insulation can significantly ______ heat loss during cold winter nights.",
         options: ["diminish", "allocate", "profound", "spontaneous"],
         answer: "diminish",
@@ -1590,7 +1572,6 @@
         explanation: "diminish 意為「減少、減弱」，指良好隔熱能顯著降低寒夜的熱量流失。"
       },
       {
-        id: "v14",
         prompt: "The syllabus gives ______ instructions on citation format and submission deadlines.",
         options: ["explicit", "ambiguous", "vulnerable", "fluctuate"],
         answer: "explicit",
@@ -1599,7 +1580,6 @@
         explanation: "explicit 指「明確的、清楚說明的」，與前面的 ambiguous 形成語意對比。"
       },
       {
-        id: "v15",
         prompt: "Repeated last-minute rule changes can ______ public trust in fair evaluation.",
         options: ["undermine", "sustain", "feasible", "eligible"],
         answer: "undermine",
@@ -1608,7 +1588,6 @@
         explanation: "undermine 意為「削弱、破壞」，指反覆臨時更改規則會削弱公眾對公平評量的信任。"
       },
       {
-        id: "v16",
         prompt: "Accessible public libraries can exert a ______ influence on lifelong reading habits.",
         options: ["profound", "eligible", "ambiguous", "fluctuate"],
         answer: "profound",
@@ -1617,7 +1596,6 @@
         explanation: "片語搭配 exert/have a profound influence on 指對終身閱讀習慣產生深遠影響。"
       },
       {
-        id: "v17",
         prompt: "Auditors carefully ______ every expense receipt before approving the reimbursement.",
         options: ["scrutinize", "mitigate", "foster", "spontaneous"],
         answer: "scrutinize",
@@ -1626,7 +1604,6 @@
         explanation: "scrutinize 意為「仔細檢查、詳細審查」，符合審計人員核准報銷前的嚴謹查核。"
       },
       {
-        id: "v18",
         prompt: "Diversified local economies prove more ______ when global supply chains face shocks.",
         options: ["resilient", "ambiguous", "feasible", "inevitable"],
         answer: "resilient",
@@ -1635,7 +1612,6 @@
         explanation: "resilient 意為「有韌性的、能迅速恢復的」，指多元經濟在面對供應鏈衝擊時更有韌性。"
       },
       {
-        id: "v19",
         prompt: "The department decided to ______ additional funding to student mentorship workshops.",
         options: ["allocate", "diminish", "undermine", "reluctant"],
         answer: "allocate",
@@ -1644,7 +1620,6 @@
         explanation: "片語搭配 allocate + 資源 + to + 對象 意為「分配／撥出」，指系上撥出額外經費給學生輔導工作坊。"
       },
       {
-        id: "v20",
         prompt: "The speaker's honest reflection triggered a ______ round of applause from the audience.",
         options: ["spontaneous", "explicit", "prohibit", "allocate"],
         answer: "spontaneous",
@@ -1653,7 +1628,6 @@
         explanation: "spontaneous 意為「自發的、非刻意的」，指觀眾自然響起的掌聲。"
       },
       {
-        id: "v21",
         prompt: "Safety regulations ______ visitors from entering the testing zone without protective gear.",
         options: ["prohibit", "foster", "verify", "alleviate"],
         answer: "prohibit",
@@ -1662,7 +1636,6 @@
         explanation: "片語搭配 prohibit + O + from + V-ing 表示「禁止某人做某事」，符合安全規範語境。"
       },
       {
-        id: "v22",
         prompt: "Do not ______ to ask clarifying questions whenever a concept seems unclear.",
         options: ["hesitate", "sustain", "mitigate", "foster"],
         answer: "hesitate",
@@ -1671,7 +1644,6 @@
         explanation: "hesitate to + V 意為「猶豫做……」，鼓勵觀念不清楚時主動發問。"
       },
       {
-        id: "v23",
         prompt: "Small daily vocabulary reviews help learners ______ durable reading fluency over time.",
         options: ["accumulate", "exacerbate", "deteriorate", "undermine"],
         answer: "accumulate",
@@ -1680,7 +1652,6 @@
         explanation: "accumulate 意為「累積」，指每日少量複習能逐步累積閱讀流暢度。"
       },
       {
-        id: "v24",
         prompt: "Urban flood basins are built to ______ heavy rainfall impacts on low-lying streets.",
         options: ["mitigate", "exacerbate", "prohibit", "deteriorate"],
         answer: "mitigate",
@@ -1689,7 +1660,6 @@
         explanation: "mitigate 意為「減輕、緩和」，指滯洪池用於減緩豪雨對低窪街道的衝擊。"
       },
       {
-        id: "v25",
         prompt: "The essay presented ______ evidence showing how green roofs lower indoor cooling loads.",
         options: ["compelling", "ambiguous", "vulnerable", "fluctuate"],
         answer: "compelling",
@@ -1698,7 +1668,6 @@
         explanation: "compelling 意為「令人信服的」，指文章提出具說服力的證據。"
       },
       {
-        id: "v26",
         prompt: "Without timely drainage maintenance, road conditions may ______ rapidly after heavy rain.",
         options: ["deteriorate", "foster", "verify", "bolster"],
         answer: "deteriorate",
@@ -1707,7 +1676,6 @@
         explanation: "deteriorate 意為「惡化、變壞」，指缺乏排水維護時路況可能迅速惡化。"
       },
       {
-        id: "v27",
         prompt: "Cross-disciplinary clubs help ______ curiosity and teamwork among students from different majors.",
         options: ["foster", "exacerbate", "prohibit", "deteriorate"],
         answer: "foster",
@@ -1716,7 +1684,6 @@
         explanation: "foster 意為「促進、培養」，常與 curiosity、innovation、cooperation 搭配。"
       },
       {
-        id: "v28",
         prompt: "Journalists should ______ statistics from primary sources before publishing a report.",
         options: ["verify", "exacerbate", "fluctuate", "prohibit"],
         answer: "verify",
@@ -1725,7 +1692,6 @@
         explanation: "verify 意為「核實、查證」，指發布報導前應向一手資料核實數據。"
       },
       {
-        id: "v29",
         prompt: "All laboratory staff must strictly ______ to safety protocols when handling chemicals.",
         options: ["adhere", "fluctuate", "hesitate", "deteriorate"],
         answer: "adhere",
@@ -1734,7 +1700,6 @@
         explanation: "片語搭配 adhere to 意為「遵守、依循」，指實驗室人員須嚴格遵守安全規範。"
       },
       {
-        id: "v30",
         prompt: "Publishing unverified rumors can ______ social tension during an emergency.",
         options: ["exacerbate", "alleviate", "foster", "verify"],
         answer: "exacerbate",
@@ -1743,7 +1708,6 @@
         explanation: "exacerbate 意為「使惡化、加劇」，指散播未查證謠言會加劇緊張情勢。"
       },
       {
-        id: "v31",
         prompt: "Critical readers learn to ______ credible evidence from unverified rumors online.",
         options: ["distinguish", "fluctuate", "prohibit", "deteriorate"],
         answer: "distinguish",
@@ -1752,7 +1716,6 @@
         explanation: "片語搭配 distinguish A from B 意為「區分 A 與 B」，亦可用 distinguish between A and B。"
       },
       {
-        id: "v32",
         prompt: "Mediators worked patiently to ______ conflicting schedules between the two project teams.",
         options: ["reconcile", "obsolete", "stringent", "pervasive"],
         answer: "reconcile",
@@ -1761,7 +1724,6 @@
         explanation: "reconcile 意為「調和、使一致」，指協調兩組專案團隊衝突的時程。"
       },
       {
-        id: "v33",
         prompt: "Many old analog switches became ______ once digital networks were widely adopted.",
         options: ["obsolete", "stringent", "plausible", "bolster"],
         answer: "obsolete",
@@ -1770,7 +1732,6 @@
         explanation: "obsolete 意為「過時的、淘汰的」，指類比開關在數位網路普及後逐漸淘汰。"
       },
       {
-        id: "v34",
         prompt: "Airports enforce ______ security checks to ensure passenger safety on every flight.",
         options: ["stringent", "obsolete", "discrepancy", "detrimental"],
         answer: "stringent",
@@ -1779,7 +1740,6 @@
         explanation: "stringent 意為「嚴格的」，指機場執行嚴格安檢以確保飛航安全。"
       },
       {
-        id: "v35",
         prompt: "The engineer offered a ______ explanation for why the sensor reading shifted slightly.",
         options: ["plausible", "obsolete", "stringent", "detrimental"],
         answer: "plausible",
@@ -1788,7 +1748,6 @@
         explanation: "plausible 意為「看似合理的、可信的」，指工程師提出合情合理的解釋。"
       },
       {
-        id: "v36",
         prompt: "Months of field observation finally ______ in a comprehensive ecological report.",
         options: ["culminated", "reconciled", "endorsed", "bolstered"],
         answer: "culminated",
@@ -1797,7 +1756,6 @@
         explanation: "片語搭配 culminate in 意為「最終演變為／以……告終」，指數月觀察最終形成完整生態報告。"
       },
       {
-        id: "v37",
         prompt: "Accountants spotted a minor ______ between the inventory log and the shipment record.",
         options: ["discrepancy", "stringent", "plausible", "pervasive"],
         answer: "discrepancy",
@@ -1806,7 +1764,6 @@
         explanation: "discrepancy 意為「差異、不一致」，指庫存紀錄與出貨紀錄之間出現落差。"
       },
       {
-        id: "v38",
         prompt: "Smartphones have become a ______ part of daily communication and navigation.",
         options: ["pervasive", "obsolete", "stringent", "detrimental"],
         answer: "pervasive",
@@ -1815,7 +1772,6 @@
         explanation: "pervasive 意為「普遍存在的」，形容智慧型手機已深入日常溝通與導航。"
       },
       {
-        id: "v39",
         prompt: "Extra tutoring sessions helped ______ students' confidence before the mock exam.",
         options: ["bolster", "deteriorate", "exacerbate", "discrepancy"],
         answer: "bolster",
@@ -1824,64 +1780,22 @@
         explanation: "bolster 意為「加強、支持、提振」，指額外輔導有助提振考前信心。"
       },
       {
-        id: "v40",
         prompt: "Chronic sleep deprivation is ______ to both memory retention and immune function.",
         options: ["detrimental", "feasible", "explicit", "resilient"],
         answer: "detrimental",
         phrase: "be detrimental to",
         isPhraseQuestion: true,
         explanation: "片語搭配 be detrimental to 意為「對……有害」，指長期睡眠不足對記憶與免疫力都有害。"
-      },
-      ...Array.from({ length: 40 }, (_, idx) => {
-        const num = 41 + idx;
-        const cycle = [
-          {
-            prompt: "Clear diagrams help learners ______ how the solar pump operates under varying light.",
-            options: ["visualize", "fluctuate", "prohibit", "deteriorate"],
-            answer: "visualize",
-            phrase: "",
-            isPhraseQuestion: false,
-            explanation: "visualize 意為「想像、在腦海中描繪」，指清楚圖表有助於在腦中描繪運作方式。"
-          },
-          {
-            prompt: "Organizers must ______ higher attendance after the public transit extension opens.",
-            options: ["anticipate", "deteriorate", "exacerbate", "discrepancy"],
-            answer: "anticipate",
-            phrase: "",
-            isPhraseQuestion: false,
-            explanation: "anticipate 意為「預期、預料」，指主辦單位需預估路線延伸後的客流量成長。"
-          },
-          {
-            prompt: "Summarizing each paragraph in your own words helps you ______ dense academic texts.",
-            options: ["comprehend", "fluctuate", "prohibit", "exacerbate"],
-            answer: "comprehend",
-            phrase: "",
-            isPhraseQuestion: false,
-            explanation: "comprehend 意為「理解、領會」，指用自己的話摘要有助理解艱深文本。"
-          },
-          {
-            prompt: "The research team collected two years of air-quality data to ______ their hypothesis.",
-            options: ["substantiate", "hesitate", "fluctuate", "deteriorate"],
-            answer: "substantiate",
-            phrase: "",
-            isPhraseQuestion: false,
-            explanation: "substantiate 意為「證實、提供證據支持」，指以兩年數據佐證假設。"
-          },
-          {
-            prompt: "A clear study checklist helps learners ______ essential facts from minor details.",
-            options: ["distinguish", "fluctuate", "prohibit", "deteriorate"],
-            answer: "distinguish",
-            phrase: "distinguish ... from ...",
-            isPhraseQuestion: true,
-            explanation: "片語搭配 distinguish A from B 意為「區分 A 與 B」，指幫助區分核心重點與次要細節。"
-          }
-        ][idx % 5];
-        return {
-          id: `v${num}`,
-          ...cycle
-        };
-      })
+      }
     ];
+
+    const BASE_VOCAB_BANK = Array.from({ length: 120 }, (_, idx) => {
+      const tpl = VOCAB_TEMPLATES[idx % VOCAB_TEMPLATES.length];
+      return {
+        id: `v${idx + 1}`,
+        ...tpl
+      };
+    });
 
     const DEFAULT_CLOZE_POOL = [
       {
@@ -1908,7 +1822,7 @@
           { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "fluctuate 指「波動、變動」，指即使行程有所變動仍能維持習慣。" }
         ]
       },
-      ...Array.from({ length: 12 }, (_, i) => {
+      ...Array.from({ length: 14 }, (_, i) => {
         const idx = i + 2;
         const isFirstHalf = idx % 2 === 0;
         const baseNum = isFirstHalf ? 11 : 16;
@@ -2014,7 +1928,7 @@
           30: "alleviate educational gaps 指「縮小／緩解教育落差」。"
         }
       },
-      ...Array.from({ length: 12 }, (_, idx) => {
+      ...Array.from({ length: 14 }, (_, idx) => {
         const pIdx = idx + 1;
         const words = [
           "distinguish", "allocate", "profound", "eligible", "diminish",
@@ -2242,8 +2156,27 @@
       }
     }
 
+    function isPart1SheetGraded(sheet) {
+      if (!sheet) return false;
+      if (typeof sheet.graded === "boolean") return sheet.graded;
+      return Boolean(sheet.scoreText && sheet.scoreText.trim().length > 0);
+    }
+
+    function isPart2SheetGraded(sheet) {
+      if (!sheet) return false;
+      if (typeof sheet.graded === "boolean") return sheet.graded;
+      return Boolean(sheet.scoreText && sheet.scoreText.trim().length > 0);
+    }
+
+    function isPart3SheetGraded(sheet) {
+      if (!sheet) return false;
+      return Boolean(sheet.graded);
+    }
+
     function createInitialState() {
+      const cycle = getCurrentGmt8CycleKey();
       const initState = {
+        lastCycleId: cycle.cycleId,
         customVocab: [],
         isVip: loadVipState(),
         quota: loadQuotaState(),
@@ -2342,6 +2275,7 @@
               options: arrangeOptionsForAnswer(q.options, q.answer, letters[idx])
             })),
             answers: {},
+            graded: false,
             scoreText: ""
           };
         }
@@ -2414,6 +2348,7 @@
           options: arrangeOptionsForAnswer(q.options, q.answer, letters[idx])
         })),
         answers: {},
+        graded: false,
         scoreText: ""
       };
     }
@@ -2476,6 +2411,7 @@
         ],
         answers: {},
         feedbacks: {},
+        graded: false,
         scoreText: ""
       };
     }
@@ -2504,11 +2440,91 @@
       };
     }
 
-    function persistProgress() {
+    function apply0400RefreshIfNeeded() {
       const cycle = getCurrentGmt8CycleKey();
+      if (state.lastCycleId === cycle.cycleId) {
+        return { refreshed: false, notes: [] };
+      }
+
+      const notes = [];
+
+      const activeP1 = state.part1Sheets[state.activePart1SheetIdx] || state.part1Sheets[state.part1Sheets.length - 1];
+      if (activeP1 && !isPart1SheetGraded(activeP1)) {
+        if (!activeP1.isNotebookQuiz) {
+          const sheetQIds = (activeP1.questions || []).map((q) => q.id).filter((id) => !id.startsWith("custom_"));
+          state.seenVocabIds = (state.seenVocabIds || []).filter((id) => !sheetQIds.includes(id));
+        }
+        state.part1Sheets = state.part1Sheets.filter((s) => s !== activeP1);
+        notes.push("第一部分未批改考卷不計入已寫過並回流題庫");
+      } else if (activeP1) {
+        notes.push(`第一部分考卷 #${activeP1.sheetNumber} 已送出批改並保留`);
+      }
+
+      const nextP1Num = state.part1Sheets.length + 1;
+      state.part1Sheets.push(buildPart1SheetWithState(state, nextP1Num, state.customVocab));
+      state.activePart1SheetIdx = state.part1Sheets.length - 1;
+
+      const activeP2 = state.part2Sheets[state.activePart2SheetIdx] || state.part2Sheets[state.part2Sheets.length - 1];
+      if (activeP2 && !isPart2SheetGraded(activeP2)) {
+        const ungradedIds = new Set(
+          (activeP2.sets || []).map((s) => s.poolId).filter(Boolean)
+        );
+        state.seenClozeIds = (state.seenClozeIds || []).filter((id) => !ungradedIds.has(id));
+        state.part2Sheets = state.part2Sheets.filter((s) => s !== activeP2);
+        notes.push("第二部分未批改考卷不計入已寫過並回流題庫");
+      } else if (activeP2) {
+        notes.push(`第二部分考卷 #${activeP2.sheetNumber} 已送出批改並保留`);
+      }
+
+      const nextP2Num = state.part2Sheets.length + 1;
+      const seenP2 = new Set(state.seenClozeIds || []);
+      let c0 = clozePool.findIndex((s) => !seenP2.has(s.id));
+      if (c0 < 0) c0 = 0;
+      seenP2.add(clozePool[c0].id);
+      let c1 = clozePool.findIndex((s, i) => i !== c0 && !seenP2.has(s.id));
+      if (c1 < 0) c1 = (c0 + 1) % clozePool.length;
+      seenP2.add(clozePool[c1].id);
+      state.seenClozeIds = Array.from(seenP2);
+      state.part2Sheets.push(buildPart2Sheet(nextP2Num, c0, c1));
+      state.activePart2SheetIdx = state.part2Sheets.length - 1;
+
+      const activeP3 = state.part3Sheets[state.activePart3SheetIdx] || state.part3Sheets[state.part3Sheets.length - 1];
+      if (activeP3 && !isPart3SheetGraded(activeP3)) {
+        const ungradedP3Id = activeP3.data && activeP3.data.id;
+        if (ungradedP3Id) {
+          state.seenPart3Ids = (state.seenPart3Ids || []).filter((id) => id !== ungradedP3Id);
+        }
+        state.part3Sheets = state.part3Sheets.filter((s) => s !== activeP3);
+        notes.push("第三部分未批改考卷不計入已寫過並回流題庫");
+      } else if (activeP3) {
+        notes.push(`第三部分考卷 #${activeP3.sheetNumber} 已送出批改並保留`);
+      }
+
+      const nextP3Num = state.part3Sheets.length + 1;
+      const seenP3 = new Set(state.seenPart3Ids || []);
+      let p3Idx = part3Pool.findIndex((p) => !seenP3.has(p.id));
+      if (p3Idx < 0) p3Idx = 0;
+      seenP3.add(part3Pool[p3Idx].id);
+      state.seenPart3Ids = Array.from(seenP3);
+      state.part3Sheets.push(buildPart3Sheet(nextP3Num, p3Idx));
+      state.activePart3SheetIdx = state.part3Sheets.length - 1;
+
+      state.quota = {
+        cycleId: cycle.cycleId,
+        part2Used: 0,
+        part3Used: 0
+      };
+      saveQuotaState(state.quota);
+
+      state.lastCycleId = cycle.cycleId;
+      persistProgress();
+      return { refreshed: true, notes };
+    }
+
+    function persistProgress() {
       try {
         const payload = {
-          cycleId: cycle.cycleId,
+          lastCycleId: state.lastCycleId,
           customVocab: state.customVocab,
           seenVocabIds: state.seenVocabIds,
           wrongVocabIds: state.wrongVocabIds,
@@ -2530,17 +2546,17 @@
       }
     }
 
-    function loadProgressIfSameCycle() {
-      const cycle = getCurrentGmt8CycleKey();
+    function loadSavedProgress() {
       try {
         const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
         if (!raw) return false;
         const saved = JSON.parse(raw);
-        if (!saved || saved.cycleId !== cycle.cycleId) return false;
+        if (!saved) return false;
         if (!Array.isArray(saved.part1Sheets) || saved.part1Sheets.length === 0) return false;
         if (!Array.isArray(saved.part2Sheets) || saved.part2Sheets.length === 0) return false;
         if (!Array.isArray(saved.part3Sheets) || saved.part3Sheets.length === 0) return false;
 
+        state.lastCycleId = saved.lastCycleId || getCurrentGmt8CycleKey().cycleId;
         state.customVocab = Array.isArray(saved.customVocab) ? saved.customVocab : [];
         state.seenVocabIds = Array.isArray(saved.seenVocabIds) ? saved.seenVocabIds : [];
         state.wrongVocabIds = Array.isArray(saved.wrongVocabIds) ? saved.wrongVocabIds : [];
@@ -2565,7 +2581,8 @@
 
     loadCustomBankIfAny();
     let state = createInitialState();
-    const restoredProgress = loadProgressIfSameCycle();
+    const restoredProgress = loadSavedProgress();
+    const startupRefresh = apply0400RefreshIfNeeded();
 
     function isPart1Exhausted() {
       const seen = new Set(state.seenVocabIds || []);
@@ -2912,10 +2929,11 @@
     function renderPart1Tabs() {
       const tabsEl = document.getElementById("part1ExamTabs");
       if (!tabsEl) return;
-      const labelPrefix = `<span class="muted">已刷出考卷並列：</span>`;
+      const labelPrefix = `<span class="muted">已保存考卷並列：</span>`;
       const btnsHtml = state.part1Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart1SheetIdx;
+          const gradedTag = isPart1SheetGraded(sheet) ? " [已批改]" : "";
           const modeTag = sheet.isNotebookQuiz
             ? `（錯題本 ${sheet.questions.length} 題）`
             : sheet.customVocab && sheet.customVocab.length > 0
@@ -2927,7 +2945,7 @@
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
               onclick="switchPart1Sheet(${idx})"
             >
-              第一部分 考卷 #${sheet.sheetNumber}${modeTag}
+              第一部分 考卷 #${sheet.sheetNumber}${modeTag}${gradedTag}
             </button>
           `;
         })
@@ -2955,7 +2973,7 @@
         const infoDiv = document.createElement("div");
         infoDiv.className = "notice";
         infoDiv.style.marginBottom = "12px";
-        infoDiv.textContent = `目前為「錯題本續考模式」，共收錄錯題本 ${sheet.questions.length} 題（依錯題本現有單字與片語出題，不強制凑滿 10 題）。`;
+        infoDiv.textContent = `目前為「錯題本續考模式」，共收錄錯題本 ${sheet.questions.length} 題（依錯題本現有單字與片語出題，不強制湊滿 10 題）。`;
         container.appendChild(infoDiv);
       }
 
@@ -3017,6 +3035,7 @@
       const selected = document.querySelector(`input[name="p1_${sheet.sheetNumber}_${num}"]:checked`);
       const userAns = selected ? selected.value : sheet.answers[num] || null;
       sheet.answers[num] = userAns;
+      sheet.graded = true;
 
       const ansIdx = q.options.indexOf(q.answer);
       const ansLetter = ansIdx >= 0 ? CHOICE_LETTERS[ansIdx] : q.correctLetter || "";
@@ -3065,26 +3084,29 @@
           correctCount += 1;
         }
       });
+      sheet.graded = true;
       const scoreText = `第一部分（考卷 #${sheet.sheetNumber}）得分：${correctCount} / ${sheet.questions.length}`;
       sheet.scoreText = scoreText;
       document.getElementById("part1Score").textContent = scoreText;
       persistProgress();
+      renderPart1Tabs();
     }
 
     function renderPart2Tabs() {
       const tabsEl = document.getElementById("part2ExamTabs");
       if (!tabsEl) return;
-      const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
+      const labelPrefix = `<span class="muted">已保存考卷並列（切回不扣額度）：</span>`;
       const btnsHtml = state.part2Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart2SheetIdx;
+          const gradedTag = isPart2SheetGraded(sheet) ? " [已批改]" : "";
           return `
             <button
               type="button"
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
               onclick="switchPart2Sheet(${idx})"
             >
-              第二部分 考卷 #${sheet.sheetNumber}
+              第二部分 考卷 #${sheet.sheetNumber}${gradedTag}
             </button>
           `;
         })
@@ -3264,6 +3286,7 @@
         });
       });
 
+      sheet.graded = true;
       let label = "第二部分";
       if (targetSetKey === "set0") label = "克漏字第一篇（11–15題）";
       if (targetSetKey === "set1") label = "克漏字第二篇（16–20題）";
@@ -3273,22 +3296,24 @@
       document.getElementById("part2Score").textContent = scoreText;
       persistProgress();
       renderMistakeNotebook();
+      renderPart2Tabs();
     }
 
     function renderPart3Tabs() {
       const tabsEl = document.getElementById("part3ExamTabs");
       if (!tabsEl) return;
-      const labelPrefix = `<span class="muted">已刷出考卷並列（切回不扣額度）：</span>`;
+      const labelPrefix = `<span class="muted">已保存考卷並列（切回不扣額度）：</span>`;
       const btnsHtml = state.part3Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart3SheetIdx;
+          const gradedTag = isPart3SheetGraded(sheet) ? " [已批改]" : "";
           return `
             <button
               type="button"
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
               onclick="switchPart3Sheet(${idx})"
             >
-              第三部分 考卷 #${sheet.sheetNumber}
+              第三部分 考卷 #${sheet.sheetNumber}${gradedTag}
             </button>
           `;
         })
@@ -3534,7 +3559,7 @@
       if (!state.isVip && getRemainingQuota("part2") <= 0) {
         refreshQuotaUI();
         document.getElementById("part2SubStatus").textContent =
-          "第二部分今日更新次數已達上限，但仍可切回舊考卷作答。";
+          "第二部分今日更新次數已達上限，但仍可切回已保存考卷作答。";
         return;
       }
 
@@ -3572,7 +3597,7 @@
       refreshQuotaUI();
 
       document.getElementById("part2SubStatus").textContent =
-        `已更新克漏字第 ${setIndex === 0 ? "一" : "二"} 篇（未出題）並新增為考卷 #${nextSheetNumber}。`;
+        `已更新克漏字第 ${setIndex === 0 ? "一" : "二"} 篇（未出題）並保存為考卷 #${nextSheetNumber}。`;
     }
 
     function performPart3Update() {
@@ -3701,49 +3726,49 @@
         ? `（已自動拼字修正：${res.corrections.join("、")}）`
         : "";
       document.getElementById("vocabStatus").textContent =
-        `已新增第一部分考卷 #${sheetNum}${corrNote}（含單字與片語搭配題）。`;
+        `已新增並保存第一部分考卷 #${sheetNum}${corrNote}（含單字與片語搭配題）。`;
     }
 
     function handleUpdatePart2() {
       if (isPart2Exhausted()) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第二部分題庫已全部出完，無法再更新；可切換考卷標籤複習。";
+          "第二部分題庫已全部出完，無法再更新；可切換上方已保存考卷標籤複習。";
         return;
       }
       if (!state.isVip && getRemainingQuota("part2") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第二部分今日更新次數已達 2 次上限，但仍可點選下方考卷標籤回到已刷出的考卷作答。";
+          "第二部分今日更新次數已達 2 次上限，已保存的考卷仍在上方分頁中可隨時切換作答。";
         return;
       }
       performPart2Update();
       refreshQuotaUI();
       const sheetNum = getActivePart2Sheet().sheetNumber;
       document.getElementById("vocabStatus").textContent = state.isVip
-        ? `（特權模式）已新增第二部分考卷 #${sheetNum}（不扣次數）。`
-        : `已新增第二部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次）。`;
+        ? `（特權模式）已新增並保存第二部分考卷 #${sheetNum}（不扣次數）。`
+        : `已新增並保存第二部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次）。`;
     }
 
     function handleUpdatePart3() {
       if (isPart3Exhausted()) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第三部分題庫已全部出完，無法再更新；可切換考卷標籤複習。";
+          "第三部分題庫已全部出完，無法再更新；可切換上方已保存考卷標籤複習。";
         return;
       }
       if (!state.isVip && getRemainingQuota("part3") <= 0) {
         refreshQuotaUI();
         document.getElementById("vocabStatus").textContent =
-          "第三部分今日更新次數已達 2 次上限，但仍可點選下方考卷標籤回到已刷出的考卷作答。";
+          "第三部分今日更新次數已達 2 次上限，已保存的考卷仍在上方分頁中可隨時切換作答。";
         return;
       }
       performPart3Update();
       refreshQuotaUI();
       const sheetNum = getActivePart3Sheet().sheetNumber;
       document.getElementById("vocabStatus").textContent = state.isVip
-        ? `（特權模式）已新增第三部分考卷 #${sheetNum}（不扣次數）。`
-        : `已新增第三部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次）。`;
+        ? `（特權模式）已新增並保存第三部分考卷 #${sheetNum}（不扣次數）。`
+        : `已新增並保存第三部分考卷 #${sheetNum}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次）。`;
     }
 
     function handleUpdateAll() {
@@ -3754,7 +3779,7 @@
       } else {
         const p1Res = performPart1Update(true);
         const corrText = p1Res.corrections.length > 0 ? `，修正拼字 ${p1Res.corrections.join("、")}` : "";
-        notes.push(`第一部分已新增考卷 #${getActivePart1Sheet().sheetNumber}${corrText}`);
+        notes.push(`第一部分已新增並保存考卷 #${getActivePart1Sheet().sheetNumber}${corrText}`);
       }
 
       if (isPart2Exhausted()) {
@@ -3763,11 +3788,11 @@
         performPart2Update();
         notes.push(
           state.isVip
-            ? `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（特權無限）`
-            : `第二部分已新增考卷 #${getActivePart2Sheet().sheetNumber}（剩 ${getRemainingQuota("part2")} 次）`
+            ? `第二部分已新增並保存考卷 #${getActivePart2Sheet().sheetNumber}（特權無限）`
+            : `第二部分已新增並保存考卷 #${getActivePart2Sheet().sheetNumber}（剩 ${getRemainingQuota("part2")} 次）`
         );
       } else {
-        notes.push("第二部分今日已達上限");
+        notes.push("第二部分今日已達上限（已保存考卷仍在分頁中）");
       }
 
       if (isPart3Exhausted()) {
@@ -3776,11 +3801,11 @@
         performPart3Update();
         notes.push(
           state.isVip
-            ? `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（特權無限）`
-            : `第三部分已新增考卷 #${getActivePart3Sheet().sheetNumber}（剩 ${getRemainingQuota("part3")} 次）`
+            ? `第三部分已新增並保存考卷 #${getActivePart3Sheet().sheetNumber}（特權無限）`
+            : `第三部分已新增並保存考卷 #${getActivePart3Sheet().sheetNumber}（剩 ${getRemainingQuota("part3")} 次）`
         );
       } else {
-        notes.push("第三部分今日已達上限");
+        notes.push("第三部分今日已達上限（已保存考卷仍在分頁中）");
       }
 
       refreshQuotaUI();
@@ -4101,6 +4126,7 @@
             const sheet = getActivePart2Sheet();
             sheet.answers = {};
             sheet.feedbacks = {};
+            sheet.graded = false;
             sheet.scoreText = "";
             persistProgress();
             renderPart2();
@@ -4108,6 +4134,7 @@
           } else {
             const sheet = getActivePart1Sheet();
             sheet.answers = {};
+            sheet.graded = false;
             sheet.scoreText = "";
             persistProgress();
             renderPart1();
@@ -4350,14 +4377,24 @@
     initNavigationHighlight();
     updatePart3BankVisibility();
 
-    if (restoredProgress) {
-      document.getElementById("vocabStatus").textContent = "已自動還原今天稍早的作答與出題進度。";
+    if (startupRefresh.refreshed) {
+      document.getElementById("vocabStatus").textContent =
+        `已執行 04:00 (GMT+8) 考卷刷新：${startupRefresh.notes.join("；")}。`;
+    } else if (restoredProgress) {
+      document.getElementById("vocabStatus").textContent = "已自動還原先前保存的考卷、作答進度與更新次數。";
     }
 
     setInterval(() => {
       const prevCycleId = state.quota.cycleId;
+      const liveRefresh = apply0400RefreshIfNeeded();
       refreshQuotaUI();
-      if (prevCycleId !== state.quota.cycleId) {
+      if (liveRefresh.refreshed) {
+        renderPart1();
+        renderPart2();
+        renderPart3();
+        document.getElementById("vocabStatus").textContent =
+          `已到達 04:00 (GMT+8)，每日額度已重置並刷新考卷：${liveRefresh.notes.join("；")}。`;
+      } else if (prevCycleId !== state.quota.cycleId) {
         document.getElementById("vocabStatus").textContent =
           "已到達 04:00 (GMT+8)，第二、三部分每日更新次數已自動重置為各 2 次。";
       }
