@@ -640,6 +640,22 @@
       margin-top: 8px;
     }
 
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
     .notebook-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -669,10 +685,46 @@
       border-color: #f59e0b;
     }
 
+    .notebook-entry.mastered {
+      border-left: 4px solid var(--success);
+      opacity: 0.9;
+    }
+
+    .notebook-entry-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .notebook-entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .notebook-term {
       font-weight: 700;
       color: var(--primary-dark);
       font-size: 1rem;
+    }
+
+    .mastery-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .mastery-pill.mastered {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
     }
 
     .floating-bank {
@@ -773,16 +825,12 @@
       cursor: grab;
       user-select: none;
       touch-action: none;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
-    .dynamic-island-orb:active {
+    .dynamic-island-orb.dragging {
       cursor: grabbing;
-      transform: scale(0.96);
-    }
-
-    .dynamic-island-orb.avoid-bank {
-      bottom: 292px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.6);
     }
 
     .orb-dot {
@@ -824,11 +872,6 @@
 
     .floating-notebook.open {
       display: block;
-    }
-
-    .floating-notebook.avoid-bank {
-      bottom: 292px;
-      max-height: calc(100vh - 312px);
     }
 
     .floating-notebook.drop-target-active {
@@ -879,7 +922,7 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">完整保存三部分考卷與已扣更新次數、優先出未寫過題組、04:00 GMT+8 依是否送出批改刷新考卷、英文反白智慧分流、單字/片語詞性與中文釋義，以及錯題本雙擊刪除。</p>
+      <p class="muted">完整保存三部分考卷與已扣更新次數、優先出未寫過題組、04:00 GMT+8 依是否送出批改刷新考卷、英文反白智慧分流、語音朗讀與熟練度追蹤，以及錯題本雙擊刪除與一鍵復原。</p>
 
       <div class="guide-box" aria-label="使用說明">
         <div class="guide-header">
@@ -890,8 +933,8 @@
         <div id="quickGuideView">
           <ul class="guide-list">
             <li><strong>1. 設定新單字與計時：</strong>可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
-            <li><strong>2. 作答與批改：</strong>第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
-            <li><strong>3. 錯題本靈動球與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄；畫面上的「錯題本」靈動球可拖曳移動，點按可開啟／關閉錯題本浮動視窗，在項目上點兩下可從錯題本內刪除；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
+            <li><strong>2. 作答與批改：</strong>第一部分可逐題或全卷批改（詳解含句譯、難字補充與朗讀）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
+            <li><strong>3. 綁定式錯題本靈動球與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄；「錯題本」靈動球與錯題本浮動視窗已綁定位置，<strong>拖曳靈動球時視窗會一併移動</strong>，<strong>單擊靈動球即可穩定開啟或關閉</strong>（不再閃動），在項目上點兩下可刪除並支援復原；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
           </ul>
           <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</p>
         </div>
@@ -921,18 +964,18 @@
             <div class="guide-detail-card">
               <strong class="card-heading">三、三大測驗區塊操作</strong>
               <ul>
-                <li><strong>第一部分</strong>：每卷 10 題共 40 個選項皆不重複（含 1～2 題片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
-                <li><strong>第二部分</strong>：每卷 2 篇（各 5 題，整部分含 1 題文法題），可單篇換題或分篇／全卷批改；點文章題號可置頂對應題目。</li>
+                <li><strong>第一部分</strong>：每卷 10 題共 40 個選項皆不重複（含片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
+                <li><strong>第二部分</strong>：每卷 2 篇（各 5 題，整部分含文法題），可單篇換題或分篇／全卷批改；點文章題號可置頂對應題目。</li>
                 <li><strong>第三部分</strong>：1 篇 10 格，滑動至此時右下角浮現字庫視窗（可拖曳、閉合）；點已填空格可清除重選。</li>
               </ul>
             </div>
 
             <div class="guide-detail-card">
-              <strong class="card-heading">四、錯題本靈動球、專區與快捷鍵</strong>
+              <strong class="card-heading">四、綁定式錯題本靈動球、朗讀與快捷鍵</strong>
               <ul>
-                <li>畫面上的「錯題本」靈動球會隨畫面顯示，可拖曳至任意位置；<strong>點按靈動球即可開啟錯題本浮動視窗，再按一次靈動球即可關閉</strong>，且在第三部分會自動避開右下角字庫視窗不重疊。</li>
+                <li>「錯題本」靈動球與錯題本浮動視窗位置綁定：<strong>單擊靈動球可穩定開啟或關閉浮動視窗</strong>，<strong>拖曳靈動球時浮動視窗會同步一起移動</strong>，且在第三部分會自動避開右下角字庫視窗不重疊。</li>
                 <li>反白英文單字拖曳進錯題本會入單字區；反白長句或片語拖曳會自動擷取片語入片語區並偵測中文與搭配詞；非英文內容會被防呆攔截。</li>
-                <li>在任何選項上點兩下會自動判斷單字或片語並加入對應錯題本區且跳出錯題本浮動視窗；在錯題本項目上點兩下可從錯題本內刪除。</li>
+                <li>在任何選項上點兩下會自動判斷單字或片語加入對應錯題本區並開啟視窗；在錯題本項目上點兩下可刪除，並可使用「復原剛刪除的項目」、英文朗讀、熟練度切換與 JSON 匯出／匯入。</li>
                 <li>快捷鍵：<code>1–4</code> 或 <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</li>
               </ul>
             </div>
@@ -1064,7 +1107,7 @@
       <div class="section-title-row">
         <h2>第三部分：文意選填（每卷 1 篇，10 個空格）</h2>
       </div>
-      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；錯題本靈動球與視窗會自動避開字庫視窗不重疊，且皆可隨意拖曳。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
+      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；錯題本靈動球與視窗位置綁定，拖曳靈動球時會一起移動且自動避開字庫視窗不重疊。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -1078,13 +1121,19 @@
       <div class="q-header">
         <div>
           <h2 style="margin-bottom:4px;">錯題本專區（單字區 &amp; 片語區）</h2>
-          <p class="muted" style="margin-bottom:0;">支援反白英文單字/片語拖曳至此自動分流、手動新增單字/片語，以及在項目上點兩下可從錯題本內刪除。</p>
+          <p class="muted" style="margin-bottom:0;">支援反白英文單字/片語拖曳至此自動分流、手動新增、語音朗讀、熟練度切換、JSON 匯出/匯入，以及在項目上點兩下刪除與一鍵復原。</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="quizFromNotebookBtn" type="button" class="small">用錯題本出第一部分考題</button>
+          <button id="undoDeleteMistakeBtn" type="button" class="small secondary" disabled>復原剛刪除的項目</button>
+          <button id="exportNotebookBtn" type="button" class="small secondary">匯出錯題本 JSON</button>
+          <button id="importNotebookTriggerBtn" type="button" class="small secondary">匯入錯題本</button>
+          <input id="importNotebookFileInput" type="file" accept="application/json,.json" style="display:none;" />
           <button id="clearMistakesBtn" type="button" class="small secondary">清空錯題本</button>
         </div>
       </div>
+
+      <div id="learningStatsStrip" class="stats-strip"></div>
 
       <div class="manual-add-box">
         <strong>自行新增單字或片語至錯題本（輸入單字後自動補充詞性並列中文、搭配詞與常用片語）</strong>
@@ -1106,11 +1155,11 @@
 
       <div class="notebook-grid">
         <div class="notebook-col">
-          <h3 style="margin-top:0;">單字區（點兩下可從錯題本內刪除）</h3>
+          <h3 style="margin-top:0;">單字區（點兩下可刪除｜可朗讀與標記熟練度）</h3>
           <div id="vocabMistakesList" class="muted">尚無錯題單字。答錯、雙擊單字選項、反白單字拖曳或自行新增單字後會顯示在這裡。</div>
         </div>
         <div class="notebook-col">
-          <h3 style="margin-top:0;">片語區（點兩下可從錯題本內刪除）</h3>
+          <h3 style="margin-top:0;">片語區（點兩下可刪除｜可朗讀與標記熟練度）</h3>
           <div id="phraseMistakesList" class="muted">尚無錯題片語。反白片語或長句拖曳至此、答錯、雙擊片語選項或自行新增片語後會顯示在這裡。</div>
         </div>
       </div>
@@ -1122,7 +1171,7 @@
     type="button"
     class="dynamic-island-orb drop-zone-target"
     data-drop-zone="notebook"
-    title="拖曳可移動位置；點按開啟或關閉錯題本浮動視窗"
+    title="單擊開啟/關閉錯題本；拖曳可移動靈動球與錯題本視窗"
     aria-label="錯題本靈動球"
   >
     <span class="orb-dot"></span>
@@ -1132,7 +1181,7 @@
 
   <aside id="floatingNotebook" class="floating-notebook drop-zone-target" data-drop-zone="notebook" aria-label="錯題本浮動視窗">
     <div id="floatingNotebookHeader" class="floating-header">
-      <span>錯題本專區（再按一次靈動球可關閉）</span>
+      <span>錯題本專區（再按一次靈動球關閉）</span>
     </div>
     <div id="floatingNotebookBody" class="floating-notebook-body"></div>
   </aside>
@@ -1154,7 +1203,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v3";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v18";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v19";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const THEME_STORAGE_KEY = "gsat_daily_quiz_theme_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
@@ -1663,6 +1712,24 @@
         return `(adv.) ${w} 相關副詞`;
       }
       return `(v. / n.) ${w}（核心詞彙）`;
+    }
+
+    function speakEnglishText(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("vocabStatus").textContent = "此瀏覽器目前不支援語音朗讀功能。";
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "en-US";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        document.getElementById("vocabStatus").textContent = "語音朗讀啟動失敗，請稍後再試。";
+      }
     }
 
     function getSystemThemePreference() {
@@ -2648,6 +2715,7 @@
     let clozePool = [...DEFAULT_CLOZE_POOL];
     let part3Pool = [...DEFAULT_PART3_POOL];
     let importedVocabWords = [];
+    let lastDeletedMistake = null;
 
     function extractWordsFromImportedBank(data) {
       const collected = [];
@@ -2865,6 +2933,10 @@
         seenPart3Ids: [],
         mistakeVocab: {},
         mistakePhrases: {},
+        stats: {
+          gradedCount: 0,
+          correctCount: 0
+        },
         part1Sheets: [],
         activePart1SheetIdx: 0,
         part2Sheets: [],
@@ -2949,6 +3021,7 @@
               options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
             })),
             answers: {},
+            gradedQuestions: {},
             graded: false,
             scoreText: ""
           };
@@ -2982,6 +3055,7 @@
             options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
           })),
           answers: {},
+          gradedQuestions: {},
           graded: false,
           scoreText: ""
         };
@@ -3079,6 +3153,7 @@
           options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
         })),
         answers: {},
+        gradedQuestions: {},
         graded: false,
         scoreText: ""
       };
@@ -3297,6 +3372,7 @@
           seenPart3Ids: state.seenPart3Ids,
           mistakeVocab: state.mistakeVocab,
           mistakePhrases: state.mistakePhrases,
+          stats: state.stats,
           part1Sheets: state.part1Sheets,
           activePart1SheetIdx: state.activePart1SheetIdx,
           part2Sheets: state.part2Sheets,
@@ -3329,6 +3405,12 @@
         state.seenPart3Ids = Array.isArray(saved.seenPart3Ids) ? saved.seenPart3Ids : [];
         state.mistakeVocab = saved.mistakeVocab && typeof saved.mistakeVocab === "object" ? saved.mistakeVocab : {};
         state.mistakePhrases = saved.mistakePhrases && typeof saved.mistakePhrases === "object" ? saved.mistakePhrases : {};
+        state.stats = saved.stats && typeof saved.stats === "object"
+          ? {
+              gradedCount: Number(saved.stats.gradedCount) || 0,
+              correctCount: Number(saved.stats.correctCount) || 0
+            }
+          : { gradedCount: 0, correctCount: 0 };
         state.part1Sheets = saved.part1Sheets;
         state.activePart1SheetIdx = Math.min(Math.max(0, Number(saved.activePart1SheetIdx) || 0), state.part1Sheets.length - 1);
         state.part2Sheets = saved.part2Sheets;
@@ -3355,7 +3437,7 @@
       return questionBank.every((q) => seen.has(q.id));
     }
 
-    function buildVocabEntryData(word, existingCount = 0) {
+    function buildVocabEntryData(word, existingCount = 0, existingMastered = false) {
       const info = WORD_GLOSSARY[word];
       if (info) {
         return {
@@ -3363,7 +3445,8 @@
           zh: info.posZh || info.zh,
           collocations: info.collocations || [],
           commonPhrases: info.commonPhrases || [],
-          count: existingCount + 1
+          count: existingCount + 1,
+          mastered: Boolean(existingMastered)
         };
       }
       const posZh = formatPosAndMeaning(word);
@@ -3378,11 +3461,12 @@
           `be + ${word} + 介系詞（視用法搭配 to / for / with / in）`,
           `${word} in context（結合上下文語境判斷詞義與詞性）`
         ],
-        count: existingCount + 1
+        count: existingCount + 1,
+        mastered: Boolean(existingMastered)
       };
     }
 
-    function buildPhraseEntryData(phraseInputOrObj, existingCount = 0) {
+    function buildPhraseEntryData(phraseInputOrObj, existingCount = 0, existingMastered = false) {
       if (typeof phraseInputOrObj === "object" && phraseInputOrObj !== null) {
         const detected = detectPhraseFromSelection(phraseInputOrObj.phrase || "");
         const phraseName = String(phraseInputOrObj.phrase || (detected && detected.phrase) || "").trim();
@@ -3392,7 +3476,8 @@
           collocations: phraseInputOrObj.collocations || (detected && detected.collocations) || [`${phraseName} + 常見搭配詞`],
           related: phraseInputOrObj.related || (detected && detected.related) || [],
           usage: phraseInputOrObj.usage || (detected && detected.usage) || `片語「${phraseName}」用法補充。`,
-          count: existingCount + 1
+          count: existingCount + 1,
+          mastered: Boolean(existingMastered)
         };
       }
       const key = String(phraseInputOrObj || "").trim();
@@ -3404,7 +3489,8 @@
           collocations: info.collocations || [],
           related: info.related || [],
           usage: info.usage,
-          count: existingCount + 1
+          count: existingCount + 1,
+          mastered: Boolean(existingMastered)
         };
       }
       const detected = detectPhraseFromSelection(key);
@@ -3414,7 +3500,8 @@
         collocations: (detected && detected.collocations) || [`${key} + 常見搭配詞`],
         related: (detected && detected.related) || [`搭配例句記憶「${key}」`],
         usage: (detected && detected.usage) || `片語「${key}」：建議搭配完整句子記憶主詞與受詞（或動名詞／介系詞）結構。`,
-        count: existingCount + 1
+        count: existingCount + 1,
+        mastered: Boolean(existingMastered)
       };
     }
 
@@ -3422,43 +3509,95 @@
       if (word) {
         const cleanWord = String(word).trim().toLowerCase();
         if (cleanWord) {
-          const prevCount = state.mistakeVocab[cleanWord]?.count || 0;
-          state.mistakeVocab[cleanWord] = buildVocabEntryData(cleanWord, prevCount);
+          const prev = state.mistakeVocab[cleanWord];
+          state.mistakeVocab[cleanWord] = buildVocabEntryData(cleanWord, prev?.count || 0, prev?.mastered || false);
         }
       }
       if (phraseKeyOrObj) {
         const canon = typeof phraseKeyOrObj === "object" ? phraseKeyOrObj.phrase : String(phraseKeyOrObj).trim();
         if (canon) {
-          const prevPCount = state.mistakePhrases[canon]?.count || 0;
-          state.mistakePhrases[canon] = buildPhraseEntryData(phraseKeyOrObj, prevPCount);
+          const prevP = state.mistakePhrases[canon];
+          state.mistakePhrases[canon] = buildPhraseEntryData(phraseKeyOrObj, prevP?.count || 0, prevP?.mastered || false);
         }
       }
     }
+
+    let notebookLastToggleMs = 0;
 
     function openFloatingNotebook() {
       const nbBox = document.getElementById("floatingNotebook");
       if (!nbBox) return;
       nbBox.classList.add("open");
       renderMistakeNotebook();
-      updateAvoidFloatingBankLayout();
+      positionNotebookAttachedToOrb();
+    }
+
+    function closeFloatingNotebook() {
+      const nbBox = document.getElementById("floatingNotebook");
+      if (!nbBox) return;
+      nbBox.classList.remove("open");
+    }
+
+    function toggleFloatingNotebookSafe() {
+      const now = Date.now();
+      if (now - notebookLastToggleMs < 240) return;
+      notebookLastToggleMs = now;
+      const nbBox = document.getElementById("floatingNotebook");
+      if (!nbBox) return;
+      if (nbBox.classList.contains("open")) {
+        closeFloatingNotebook();
+      } else {
+        openFloatingNotebook();
+      }
+    }
+
+    function updateUndoButtonUI() {
+      const undoBtn = document.getElementById("undoDeleteMistakeBtn");
+      if (!undoBtn) return;
+      undoBtn.disabled = !lastDeletedMistake;
+      undoBtn.textContent = lastDeletedMistake
+        ? `復原「${lastDeletedMistake.key}」`
+        : "復原剛刪除的項目";
     }
 
     function removeMistakeVocab(word) {
       const key = String(word || "").trim().toLowerCase();
       if (!key || !state.mistakeVocab[key]) return;
+      lastDeletedMistake = {
+        kind: "vocab",
+        key,
+        data: { ...state.mistakeVocab[key] }
+      };
       delete state.mistakeVocab[key];
       persistProgress();
       renderMistakeNotebook();
-      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除單字「${key}」。`;
+      updateUndoButtonUI();
+      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除單字「${key}」（可按「復原」救回）。`;
     }
 
     function removeMistakePhrase(phraseKey) {
       const key = String(phraseKey || "").trim();
       if (!key || !state.mistakePhrases[key]) return;
+      lastDeletedMistake = {
+        kind: "phrase",
+        key,
+        data: { ...state.mistakePhrases[key] }
+      };
       delete state.mistakePhrases[key];
       persistProgress();
       renderMistakeNotebook();
-      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除片語「${key}」。`;
+      updateUndoButtonUI();
+      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除片語「${key}」（可按「復原」救回）。`;
+    }
+
+    function toggleMastery(kind, key) {
+      if (kind === "vocab" && state.mistakeVocab[key]) {
+        state.mistakeVocab[key].mastered = !state.mistakeVocab[key].mastered;
+      } else if (kind === "phrase" && state.mistakePhrases[key]) {
+        state.mistakePhrases[key].mastered = !state.mistakePhrases[key].mastered;
+      }
+      persistProgress();
+      renderMistakeNotebook();
     }
 
     function addOptionByDoubleClick(rawOptionText, questionPhrase = "", questionAnswer = "") {
@@ -3474,7 +3613,6 @@
           : text;
         recordMistakeItem("", detectPhraseFromSelection(targetPhrase) || targetPhrase);
         persistProgress();
-        renderMistakeNotebook();
         openFloatingNotebook();
         document.getElementById("vocabStatus").textContent =
           `已雙擊判斷為片語，將「${targetPhrase}」加入錯題本片語區並開啟錯題本浮動視窗。`;
@@ -3482,11 +3620,30 @@
         const cleanWord = text.toLowerCase().replace(/[^a-z'-]/g, "");
         recordMistakeItem(cleanWord, "");
         persistProgress();
-        renderMistakeNotebook();
         openFloatingNotebook();
         document.getElementById("vocabStatus").textContent =
           `已雙擊判斷為單字，將「${cleanWord}」加入錯題本單字區並開啟錯題本浮動視窗。`;
       }
+    }
+
+    function renderLearningStats() {
+      const strip = document.getElementById("learningStatsStrip");
+      if (!strip) return;
+      const graded = state.stats?.gradedCount || 0;
+      const correct = state.stats?.correctCount || 0;
+      const acc = graded > 0 ? `${Math.round((correct / graded) * 100)}%` : "尚未批改";
+      const vocabCount = Object.keys(state.mistakeVocab || {}).length;
+      const phraseCount = Object.keys(state.mistakePhrases || {}).length;
+      const masteredCount = [
+        ...Object.values(state.mistakeVocab || {}),
+        ...Object.values(state.mistakePhrases || {})
+      ].filter((x) => x.mastered).length;
+
+      strip.innerHTML = `
+        <span class="stat-chip">累計作答批改：${correct} / ${graded}（${acc}）</span>
+        <span class="stat-chip">錯題本總數：${vocabCount + phraseCount} 項（單字 ${vocabCount}｜片語 ${phraseCount}）</span>
+        <span class="stat-chip">已標記掌握：${masteredCount} 項</span>
+      `;
     }
 
     function renderMistakeNotebook() {
@@ -3501,6 +3658,8 @@
       if (orbCountEl) {
         orbCountEl.textContent = String(vocabEntries.length + phraseEntries.length);
       }
+      renderLearningStats();
+      updateUndoButtonUI();
 
       if (vocabEl) {
         if (vocabEntries.length === 0) {
@@ -3511,8 +3670,15 @@
               const colHtml = (item.collocations || []).map((c) => `<li>${c}</li>`).join("");
               const phraseHtml = (item.commonPhrases || []).map((p) => `<li>${p}</li>`).join("");
               return `
-                <div class="notebook-entry" title="點兩下可從錯題本內刪除" ondblclick="removeMistakeVocab('${item.word}')">
-                  <div class="notebook-term">${item.word} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
+                <div class="notebook-entry ${item.mastered ? "mastered" : ""}" data-nb-kind="vocab" data-nb-key="${item.word}" title="點兩下可從錯題本內刪除">
+                  <div class="notebook-entry-top">
+                    <div class="notebook-term">${item.word} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
+                    <div class="notebook-entry-actions">
+                      <span class="mastery-pill ${item.mastered ? "mastered" : ""}">${item.mastered ? "已掌握" : "需加強"}</span>
+                      <button type="button" class="small secondary" data-speak-text="${item.word}">朗讀</button>
+                      <button type="button" class="small secondary" data-toggle-mastery-kind="vocab" data-toggle-mastery-key="${item.word}">${item.mastered ? "改需加強" : "標記掌握"}</button>
+                    </div>
+                  </div>
                   <div class="muted" style="margin-top:4px;"><strong>常見搭配詞：</strong></div>
                   <ul style="margin:3px 0 0; padding-left:18px; font-size:0.9rem;">${colHtml}</ul>
                   <div class="muted" style="margin-top:6px;"><strong>常用片語與用法：</strong></div>
@@ -3538,8 +3704,15 @@
                   ? `<div class="muted" style="margin-top:4px; font-size:0.86rem;"><strong>關聯片語補充：</strong>${item.related.join("；")}</div>`
                   : "";
               return `
-                <div class="notebook-entry" title="點兩下可從錯題本內刪除" ondblclick="removeMistakePhrase('${item.phrase.replace(/'/g, "\\'")}')">
-                  <div class="notebook-term">${item.phrase} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
+                <div class="notebook-entry ${item.mastered ? "mastered" : ""}" data-nb-kind="phrase" data-nb-key="${item.phrase}" title="點兩下可從錯題本內刪除">
+                  <div class="notebook-entry-top">
+                    <div class="notebook-term">${item.phrase} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
+                    <div class="notebook-entry-actions">
+                      <span class="mastery-pill ${item.mastered ? "mastered" : ""}">${item.mastered ? "已掌握" : "需加強"}</span>
+                      <button type="button" class="small secondary" data-speak-text="${item.phrase}">朗讀</button>
+                      <button type="button" class="small secondary" data-toggle-mastery-kind="phrase" data-toggle-mastery-key="${item.phrase}">${item.mastered ? "改需加強" : "標記掌握"}</button>
+                    </div>
+                  </div>
                   ${colText}
                   <div style="margin-top:4px; font-size:0.9rem;"><strong>片語用法：</strong>${item.usage}</div>
                   ${relatedHtml}
@@ -3557,8 +3730,12 @@
             : vocabEntries
                 .map(
                   (v) => `
-                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下可從錯題本內刪除" ondblclick="removeMistakeVocab('${v.word}')">
-                    <strong>${v.word}</strong> <span class="muted">(${v.zh}｜點兩下可從錯題本內刪除)</span>
+                  <div class="notebook-entry ${v.mastered ? "mastered" : ""}" style="margin-top:6px; padding:8px 10px;" data-nb-kind="vocab" data-nb-key="${v.word}" title="點兩下可從錯題本內刪除">
+                    <div class="notebook-entry-top">
+                      <strong>${v.word}</strong>
+                      <button type="button" class="small secondary" data-speak-text="${v.word}">朗讀</button>
+                    </div>
+                    <span class="muted">(${v.zh}｜${v.mastered ? "已掌握" : "需加強"}｜點兩下刪除)</span>
                     <div class="muted" style="margin-top:3px;">搭配：${(v.collocations || []).join("；")}</div>
                   </div>
                 `
@@ -3571,8 +3748,12 @@
             : phraseEntries
                 .map(
                   (p) => `
-                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下可從錯題本內刪除" ondblclick="removeMistakePhrase('${p.phrase.replace(/'/g, "\\'")}')">
-                    <strong>${p.phrase}</strong> <span class="muted">(${p.zh}｜點兩下可從錯題本內刪除)</span>
+                  <div class="notebook-entry ${p.mastered ? "mastered" : ""}" style="margin-top:6px; padding:8px 10px;" data-nb-kind="phrase" data-nb-key="${p.phrase}" title="點兩下可從錯題本內刪除">
+                    <div class="notebook-entry-top">
+                      <strong>${p.phrase}</strong>
+                      <button type="button" class="small secondary" data-speak-text="${p.phrase}">朗讀</button>
+                    </div>
+                    <span class="muted">(${p.zh}｜${p.mastered ? "已掌握" : "需加強"}｜點兩下刪除)</span>
                     <div class="muted" style="margin-top:3px;">搭配：${(p.collocations || []).join("；")}</div>
                     <div class="muted" style="margin-top:2px;">${p.usage}</div>
                   </div>
@@ -3616,7 +3797,7 @@
       let currentSelectedText = "";
 
       document.addEventListener("mousedown", (e) => {
-        if (e.target && e.target.closest && e.target.closest(".notebook-entry")) {
+        if (e.target && e.target.closest && (e.target.closest(".notebook-entry") || e.target.closest("#notebookIslandOrb"))) {
           currentSelectedText = "";
           return;
         }
@@ -3739,7 +3920,8 @@
       const btnsHtml = state.part1Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart1SheetIdx;
-          const gradedTag = isPart1SheetGraded(sheet) ? " [已批改]" : "";
+          const ansCount = Object.values(sheet.answers || {}).filter(Boolean).length;
+          const gradedTag = isPart1SheetGraded(sheet) ? " [已批改]" : ` (${ansCount}/${sheet.questions.length})`;
           const modeTag = sheet.isNotebookQuiz
             ? `（錯題本 ${sheet.questions.length} 題）`
             : sheet.isImportedQuiz
@@ -3751,7 +3933,7 @@
             <button
               type="button"
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
-              onclick="switchPart1Sheet(${idx})"
+              data-switch-p1="${idx}"
             >
               第一部分 考卷 #${sheet.sheetNumber}${modeTag}${gradedTag}
             </button>
@@ -3802,15 +3984,17 @@
             (opt, oIdx) => `
             <label
               class="option-label"
-              title="點兩下可將「${opt}」加入錯題本並開啟浮動視窗"
-              ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
+              title="點兩下可將選項加入錯題本並開啟浮動視窗"
+              data-p1-opt-value="${encodeURIComponent(opt)}"
+              data-q-phrase="${encodeURIComponent(q.phrase || "")}"
+              data-q-answer="${encodeURIComponent(q.answer || "")}"
             >
               <input
                 type="radio"
                 name="p1_${sheet.sheetNumber}_${q.displayNum}"
-                value="${opt}"
+                value="${encodeURIComponent(opt)}"
+                data-p1-num="${q.displayNum}"
                 ${savedAns === opt ? "checked" : ""}
-                onchange="savePart1Answer(${q.displayNum}, '${opt.replace(/'/g, "\\'")}')"
               />
               <span>(${CHOICE_LETTERS[oIdx]}) ${opt}</span>
             </label>
@@ -3830,7 +4014,10 @@
               <strong>第 ${q.displayNum} 題（考卷 #${sheet.sheetNumber}）</strong>
               ${tagHtml}
             </div>
-            <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="small secondary" data-speak-text="${q.prompt}">朗讀題句</button>
+              <button type="button" class="small secondary" data-grade-p1-num="${q.displayNum}">批改此題</button>
+            </div>
           </div>
           <p>${q.displayNum}. ${q.prompt}</p>
           <div class="options-grid">${optionsHtml}</div>
@@ -3844,6 +4031,7 @@
       const sheet = getActivePart1Sheet();
       sheet.answers[num] = val;
       persistProgress();
+      renderPart1Tabs();
     }
 
     function gradeSinglePart1(num) {
@@ -3852,7 +4040,7 @@
       if (!q) return false;
 
       const selected = document.querySelector(`input[name="p1_${sheet.sheetNumber}_${num}"]:checked`);
-      const userAns = selected ? selected.value : sheet.answers[num] || null;
+      const userAns = selected ? decodeURIComponent(selected.value) : sheet.answers[num] || null;
       sheet.answers[num] = userAns;
       sheet.graded = true;
 
@@ -3861,6 +4049,13 @@
 
       const fb = document.getElementById(`p1_fb_${num}`);
       const isCorrect = userAns === q.answer;
+
+      sheet.gradedQuestions = sheet.gradedQuestions || {};
+      if (!sheet.gradedQuestions[num]) {
+        state.stats.gradedCount = (state.stats.gradedCount || 0) + 1;
+        if (isCorrect) state.stats.correctCount = (state.stats.correctCount || 0) + 1;
+        sheet.gradedQuestions[num] = isCorrect ? "correct" : "wrong";
+      }
 
       const wrongSet = new Set(state.wrongVocabIds || []);
       if (!isCorrect) {
@@ -3918,6 +4113,11 @@
 
     function gradeAllPart1() {
       const sheet = getActivePart1Sheet();
+      const unanswered = sheet.questions.filter((q) => !sheet.answers[q.displayNum]).length;
+      if (unanswered > 0) {
+        document.getElementById("vocabStatus").textContent =
+          `提醒：第一部分尚有 ${unanswered} 題未作答，已為您完成目前作答批改。`;
+      }
       let correctCount = 0;
       sheet.questions.forEach((q) => {
         if (gradeSinglePart1(q.displayNum)) {
@@ -3939,12 +4139,14 @@
       const btnsHtml = state.part2Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart2SheetIdx;
-          const gradedTag = isPart2SheetGraded(sheet) ? " [已批改]" : "";
+          const totalQ = (sheet.sets || []).reduce((acc, s) => acc + s.questions.length, 0);
+          const ansCount = Object.values(sheet.answers || {}).filter(Boolean).length;
+          const gradedTag = isPart2SheetGraded(sheet) ? " [已批改]" : ` (${ansCount}/${totalQ})`;
           return `
             <button
               type="button"
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
-              onclick="switchPart2Sheet(${idx})"
+              data-switch-p2="${idx}"
             >
               第二部分 考卷 #${sheet.sheetNumber}${gradedTag}
             </button>
@@ -3966,6 +4168,7 @@
       const sheet = getActivePart2Sheet();
       sheet.answers[num] = val;
       persistProgress();
+      renderPart2Tabs();
     }
 
     function prioritizeClozeQuestion(setKey, qNum, shouldScroll = true) {
@@ -4013,8 +4216,8 @@
             tabindex="0"
             class="cloze-blank-trigger ${isPrioritized ? "prioritized" : ""}"
             title="點擊將第 ${num} 題置頂"
-            onclick="prioritizeClozeQuestion('${set.key}', ${num}, true)"
-            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();prioritizeClozeQuestion('${set.key}', ${num}, true);}"
+            data-prio-set="${set.key}"
+            data-prio-num="${num}"
           >(${num})</span>`;
         });
 
@@ -4029,15 +4232,17 @@
                 (opt, idx) => `
                 <label
                   class="option-label"
-                  title="點兩下可將「${opt}」加入錯題本並開啟浮動視窗"
-                  ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
+                  title="點兩下可將選項加入錯題本並開啟浮動視窗"
+                  data-p2-opt-value="${encodeURIComponent(opt)}"
+                  data-q-phrase="${encodeURIComponent(q.phrase || "")}"
+                  data-q-answer="${encodeURIComponent(q.answer || "")}"
                 >
                   <input
                     type="radio"
                     name="p2_${sheet.sheetNumber}_${q.num}"
-                    value="${opt}"
+                    value="${encodeURIComponent(opt)}"
+                    data-p2-num="${q.num}"
                     ${savedAns === opt ? "checked" : ""}
-                    onchange="savePart2Answer(${q.num}, '${opt.replace(/'/g, "\\'")}')"
                   />
                   <span>(${CHOICE_LETTERS[idx]}) ${opt}</span>
                 </label>
@@ -4056,7 +4261,7 @@
                     <strong>第 ${q.num} 題</strong>
                     ${isTopPriority ? '<span class="priority-tag">目前優先顯示</span>' : ""}
                   </div>
-                  ${!isTopPriority ? `<button type="button" class="small secondary" onclick="prioritizeClozeQuestion('${set.key}', ${q.num}, false)">置頂此題</button>` : ""}
+                  ${!isTopPriority ? `<button type="button" class="small secondary" data-prio-set="${set.key}" data-prio-num="${q.num}" data-prio-noscroll="1">置頂此題</button>` : ""}
                 </div>
                 <div class="options-grid">${opts}</div>
                 ${fbHtml}
@@ -4072,7 +4277,7 @@
         const firstSetGradeBar =
           setIdx === 0
             ? `<div class="controls-row" style="margin-top:16px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
-                 <button type="button" class="secondary" onclick="gradePart2('set0')">批改第一篇（11–15題）</button>
+                 <button type="button" class="secondary" data-grade-p2-scope="set0">批改第一篇（11–15題）</button>
                </div>`
             : "";
 
@@ -4090,15 +4295,18 @@
     function gradePart2(targetSetKey = null) {
       const sheet = getActivePart2Sheet();
       sheet.feedbacks = sheet.feedbacks || {};
+      sheet.gradedQuestions = sheet.gradedQuestions || {};
       let correct = 0;
       let total = 0;
+      let unanswered = 0;
 
       sheet.sets.forEach((set) => {
         if (targetSetKey && set.key !== targetSetKey) return;
         set.questions.forEach((q) => {
           total += 1;
           const picked = document.querySelector(`input[name="p2_${sheet.sheetNumber}_${q.num}"]:checked`);
-          const userVal = picked ? picked.value : sheet.answers[q.num] || null;
+          const userVal = picked ? decodeURIComponent(picked.value) : sheet.answers[q.num] || null;
+          if (!userVal) unanswered += 1;
           sheet.answers[q.num] = userVal;
 
           const ansIdx = q.options.indexOf(q.answer);
@@ -4112,6 +4320,12 @@
             } else {
               recordMistakeItem(q.answer, "");
             }
+          }
+
+          if (!sheet.gradedQuestions[q.num]) {
+            state.stats.gradedCount = (state.stats.gradedCount || 0) + 1;
+            if (ok) state.stats.correctCount = (state.stats.correctCount || 0) + 1;
+            sheet.gradedQuestions[q.num] = ok ? "correct" : "wrong";
           }
 
           const fbContent = `
@@ -4128,6 +4342,11 @@
           }
         });
       });
+
+      if (unanswered > 0) {
+        document.getElementById("vocabStatus").textContent =
+          `提醒：本次批改範圍尚有 ${unanswered} 題未作答，已為您完成批改。`;
+      }
 
       sheet.graded = true;
       let label = "第二部分";
@@ -4149,12 +4368,13 @@
       const btnsHtml = state.part3Sheets
         .map((sheet, idx) => {
           const isActive = idx === state.activePart3SheetIdx;
-          const gradedTag = isPart3SheetGraded(sheet) ? " [已批改]" : "";
+          const ansCount = Object.values(sheet.answers || {}).filter(Boolean).length;
+          const gradedTag = isPart3SheetGraded(sheet) ? " [已批改]" : ` (${ansCount}/10)`;
           return `
             <button
               type="button"
               class="exam-tab-btn ${isActive ? "active-exam" : ""}"
-              onclick="switchPart3Sheet(${idx})"
+              data-switch-p3="${idx}"
             >
               第三部分 考卷 #${sheet.sheetNumber}${gradedTag}
             </button>
@@ -4216,7 +4436,7 @@
         if (isActive) classes.push("active-slot");
         if (filledWord) classes.push("filled");
 
-        html += `<span id="slot_${slotNum}" class="${classes.join(" ")}" onclick="selectSlot(${slotNum})">(${slotNum}) ${filledWord || "______"}</span>`;
+        html += `<span id="slot_${slotNum}" class="${classes.join(" ")}" data-p3-slot="${slotNum}">(${slotNum}) ${filledWord || "______"}</span>`;
       }
 
       html += currentP3.passageParts[10];
@@ -4246,7 +4466,7 @@
               type="button"
               class="bank-word-btn"
               style="${isUsed ? "opacity:0.55;" : ""}"
-              onclick="fillSelectedSlot('${item.word}')"
+              data-p3-bank-word="${item.word}"
             >
               (${item.letter}) ${item.word}
             </button>
@@ -4300,19 +4520,34 @@
     function gradePart3() {
       const sheet = getActivePart3Sheet();
       const currentP3 = sheet.data;
+      sheet.gradedQuestions = sheet.gradedQuestions || {};
       let correct = 0;
+      let unanswered = 0;
       const phraseMap = currentP3.phraseMap || {};
 
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
         const ans = currentP3.answers[i];
-        const userAns = sheet.answers[slotNum] || "未作答";
-        if (userAns === ans) {
+        const userAns = sheet.answers[slotNum] || null;
+        if (!userAns) unanswered += 1;
+        const ok = userAns === ans;
+        if (ok) {
           correct += 1;
         } else {
           recordMistakeItem(ans, phraseMap[slotNum] || "");
         }
+        if (!sheet.gradedQuestions[slotNum]) {
+          state.stats.gradedCount = (state.stats.gradedCount || 0) + 1;
+          if (ok) state.stats.correctCount = (state.stats.correctCount || 0) + 1;
+          sheet.gradedQuestions[slotNum] = ok ? "correct" : "wrong";
+        }
       }
+
+      if (unanswered > 0) {
+        document.getElementById("vocabStatus").textContent =
+          `提醒：第三部分尚有 ${unanswered} 格未填入，已為您完成目前作答批改。`;
+      }
+
       sheet.graded = true;
       const scoreText = `第三部分（考卷 #${sheet.sheetNumber}）得分：${correct} / 10`;
       sheet.scoreText = scoreText;
@@ -4935,396 +5170,753 @@
       });
     }
 
-    function initClearMistakesButton() {
+    function initNotebookActions() {
+      document.getElementById("undoDeleteMistakeBtn").addEventListener("click", () => {
+        if (!lastDeletedMistake) return;
+        const { kind, key, data } = lastDeletedMistake;
+        if (kind === "vocab") {
+          state.mistakeVocab[key] = data;
+        } else if (kind === "phrase") {
+          state.mistakePhrases[key] = data;
+        }
+        lastDeletedMistake = null;
+        persistProgress();
+        renderMistakeNotebook();
+        document.getElementById("vocabStatus").textContent = `已復原錯題本項目「${key}」。`;
+      });
+
+      document.getElementById("exportNotebookBtn").addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          mistakeVocab: state.mistakeVocab || {},
+          mistakePhrases: state.mistakePhrases || {}
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "gsat-mistake-notebook.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("vocabStatus").textContent = "已匯出錯題本 JSON 檔案。";
+      });
+
+      const fileInput = document.getElementById("importNotebookFileInput");
+      document.getElementById("importNotebookTriggerBtn").addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            let added = 0;
+            if (parsed.mistakeVocab && typeof parsed.mistakeVocab === "object") {
+              for (const [k, v] of Object.entries(parsed.mistakeVocab)) {
+                state.mistakeVocab[k.toLowerCase()] = { ...v, word: k.toLowerCase() };
+                added += 1;
+              }
+            }
+            if (parsed.mistakePhrases && typeof parsed.mistakePhrases === "object") {
+              for (const [k, v] of Object.entries(parsed.mistakePhrases)) {
+                state.mistakePhrases[k] = { ...v, phrase: k };
+                added += 1;
+              }
+            }
+            persistProgress();
+            renderMistakeNotebook();
+            document.getElementById("vocabStatus").textContent = `已匯入 ${added} 筆錯題本紀錄。`;
+          } catch (err) {
+            document.getElementById("vocabStatus").textContent = `匯入錯題本失敗：${err.message}`;
+          }
+          fileInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+
       document.getElementById("clearMistakesBtn").addEventListener("click", () => {
         state.mistakeVocab = {};
         state.mistakePhrases = {};
         state.wrongVocabIds = [];
+        lastDeletedMistake = null;
         persistProgress();
         renderMistakeNotebook();
       });
     }
 
-    function getCurrentFocusedSection() {
-      const active = document.activeElement;
-      if (active && active.closest) {
-        if (active.closest("#part3")) return "part3";
-        if (active.closest("#part2")) return "part2";
-        if (active.closest("#part1")) return "part1";
-      }
-      const p2 = document.getElementById("part2").getBoundingClientRect();
-      const p3 = document.getElementById("part3").getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      if (p3.top < vh * 0.65 && p3.bottom > 120) return "part3";
-      if (p2.top < vh * 0.65 && p2.bottom > 120) return "part2";
-      return "part1";
-    }
+    function initDelegatedEvents() {
+      document.getElementById("part1ExamTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-switch-p1]");
+        if (btn) switchPart1Sheet(Number(btn.dataset.switchP1));
+      });
 
-    function initKeyboardShortcuts() {
-      document.addEventListener("keydown", (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const tag = (e.target && e.target.tagName) || "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-        const key = e.key.toUpperCase();
-        const section = getCurrentFocusedSection();
-
-        if (key === "R") {
-          if (section === "part3") {
-            clearPart3();
-            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第三部分考卷作答。";
-          } else if (section === "part2") {
-            const sheet = getActivePart2Sheet();
-            sheet.answers = {};
-            sheet.feedbacks = {};
-            sheet.graded = false;
-            sheet.scoreText = "";
-            persistProgress();
-            renderPart2();
-            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第二部分考卷作答。";
-          } else {
-            const sheet = getActivePart1Sheet();
-            sheet.answers = {};
-            sheet.graded = false;
-            sheet.scoreText = "";
-            persistProgress();
-            renderPart1();
-            document.getElementById("vocabStatus").textContent = "快捷鍵 [R]：已清空目前第一部分考卷作答。";
-          }
-          return;
-        }
-
-        if (section === "part3" && /^[A-J]$/.test(key)) {
-          const idx = key.charCodeAt(0) - 65;
-          const sheet = getActivePart3Sheet();
-          const word = sheet.data.words[idx];
-          if (word) {
-            e.preventDefault();
-            fillSelectedSlot(word);
-          }
-          return;
-        }
-
-        let optionIdx = -1;
-        if (["1", "2", "3", "4"].includes(e.key)) {
-          optionIdx = Number(e.key) - 1;
-        } else if (["A", "B", "C", "D"].includes(key)) {
-          optionIdx = key.charCodeAt(0) - 65;
-        }
-
-        if (optionIdx >= 0 && optionIdx <= 3 && (section === "part1" || section === "part2")) {
-          const containerId = section === "part1" ? "part1Container" : "part2Container";
-          const inputs = Array.from(document.querySelectorAll(`#${containerId} input[type="radio"]`));
-          const activeEl = document.activeElement;
-          let targetGroupName = null;
-
-          if (activeEl && activeEl.type === "radio" && activeEl.closest(`#${containerId}`)) {
-            targetGroupName = activeEl.name;
-          } else {
-            const firstUnanswered = inputs.find((inp) => {
-              const group = inputs.filter((x) => x.name === inp.name);
-              return !group.some((x) => x.checked);
-            });
-            targetGroupName = firstUnanswered ? firstUnanswered.name : inputs[0] && inputs[0].name;
-          }
-
-          if (targetGroupName) {
-            const groupRadios = inputs.filter((x) => x.name === targetGroupName);
-            const chosen = groupRadios[optionIdx];
-            if (chosen) {
-              e.preventDefault();
-              chosen.checked = true;
-              chosen.dispatchEvent(new Event("change", { bubbles: true }));
-            }
-          }
+      document.getElementById("part1Container").addEventListener("change", (e) => {
+        const inp = e.target.closest('input[type="radio"][data-p1-num]');
+        if (inp) {
+          savePart1Answer(Number(inp.dataset.p1Num), decodeURIComponent(inp.value));
         }
       });
+
+      document.getElementById("part1Container").addEventListener("click", (e) => {
+        const gradeBtn = e.target.closest("[data-grade-p1-num]");
+        if (gradeBtn) {
+          gradeSinglePart1(Number(gradeBtn.dataset.gradeP1Num));
+          return;
+        }
+        const speakBtn = e.target.closest("[data-speak-text]");
+        if (speakBtn) {
+          speakEnglishText(speakBtn.dataset.speakText);
+        }
+      });
+
+      document.getElementById("part1Container").addEventListener("dblclick", (e) => {
+        const lbl = e.target.closest(".option-label[data-p1-opt-value]");
+        if (!lbl) return;
+        e.preventDefault();
+        addOptionByDoubleClick(
+          decodeURIComponent(lbl.dataset.p1OptValue),
+          decodeURIComponent(lbl.dataset.qPhrase || ""),
+          decodeURIComponent(lbl.dataset.qAnswer || "")
+        );
+      });
+
+      document.getElementById("part2ExamTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-switch-p2]");
+        if (btn) switchPart2Sheet(Number(btn.dataset.switchP2));
+      });
+
+      document.getElementById("part2Container").addEventListener("change", (e) => {
+        const inp = e.target.closest('input[type="radio"][data-p2-num]');
+        if (inp) {
+          savePart2Answer(Number(inp.dataset.p2Num), decodeURIComponent(inp.value));
+        }
+      });
+
+      document.getElementById("part2Container").addEventListener("click", (e) => {
+        const prioEl = e.target.closest("[data-prio-set][data-prio-num]");
+        if (prioEl) {
+          const shouldScroll = prioEl.dataset.prioNoscroll !== "1";
+          prioritizeClozeQuestion(prioEl.dataset.prioSet, Number(prioEl.dataset.prioNum), shouldScroll);
+          return;
+        }
+        const scopeBtn = e.target.closest("[data-grade-p2-scope]");
+        if (scopeBtn) {
+          gradePart2(scopeBtn.dataset.gradeP2Scope);
+        }
+      });
+
+      document.getElementById("part2Container").addEventListener("dblclick", (e) => {
+        const lbl = e.target.closest(".option-label[data-p2-opt-value]");
+        if (!lbl) return;
+        e.preventDefault();
+        addOptionByDoubleClick(
+          decodeURIComponent(lbl.dataset.p2OptValue),
+          decodeURIComponent(lbl.dataset.qPhrase || ""),
+          decodeURIComponent(lbl.dataset.qAnswer || "")
+        );
+      });
+
+      document.getElementById("part3ExamTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-switch-p3]");
+        if (btn) switchPart3Sheet(Number(btn.dataset.switchP3));
+      });
+
+      document.getElementById("part3Container").addEventListener("click", (e) => {
+        const slotEl = e.target.closest("[data-p3-slot]");
+        if (slotEl) {
+          selectSlot(Number(slotEl.dataset.p3Slot));
+        }
+      });
+
+      document.getElementById("floatingBody").addEventListener("click", (e) => {
+        const wordBtn = e.target.closest("[data-p3-bank-word]");
+        if (wordBtn) {
+          fillSelectedSlot(wordBtn.dataset.p3BankWord);
+        }
+      });
+
+      const handleNotebookDelegatedClick = (e) => {
+        const speakBtn = e.target.closest("[data-speak-text]");
+        if (speakBtn) {
+          e.stopPropagation();
+          speakEnglishText(speakBtn.dataset.speakText);
+          return;
+        }
+        const masteryBtn = e.target.closest("[data-toggle-mastery-kind][data-toggle-mastery-key]");
+        if (masteryBtn) {
+          e.stopPropagation();
+          toggleMastery(masteryBtn.dataset.toggleMasteryKind, masteryBtn.dataset.toggleMasteryKey);
+        }
+      };
+
+      const handleNotebookDelegatedDblClick = (e) => {
+        if (e.target.closest("button")) return;
+        const entryEl = e.target.closest(".notebook-entry[data-nb-kind][data-nb-key]");
+        if (!entryEl) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (entryEl.dataset.nbKind === "vocab") {
+          removeMistakeVocab(entryEl.dataset.nbKey);
+        } else if (entryEl.dataset.nbKind === "phrase") {
+          removeMistakePhrase(entryEl.dataset.nbKey);
+        }
+      };
+
+      document.getElementById("mistakesSection").addEventListener("click", handleNotebookDelegatedClick);
+      document.getElementById("mistakesSection").addEventListener("dblclick", handleNotebookDelegatedDblClick);
+      document.getElementById("floatingNotebookBody").addEventListener("click", handleNotebookDelegatedClick);
+      document.getElementById("floatingNotebookBody").addEventListener("dblclick", handleNotebookDelegatedDblClick);
     }
 
-    function initSecretControls() {
+    function initFloatingBank() {
+      const bank = document.getElementById("floatingBank");
+      const header = document.getElementById("floatingHeader");
+      const body = document.getElementById("floatingBody");
+      const toggleBtn = document.getElementById("toggleBankBtn");
+      const part3Section = document.getElementById("part3");
+
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isCollapsed = body.classList.toggle("collapsed");
+        toggleBtn.textContent = isCollapsed ? "展開" : "閉合";
+        repositionNotebookIfAvoidingBank();
+      });
+
+      header.addEventListener("mousedown", (e) => {
+        if (e.target === toggleBtn) return;
+        isDragging = true;
+        const rect = bank.getBoundingClientRect();
+        bank.style.left = `${rect.left}px`;
+        bank.style.top = `${rect.top}px`;
+        bank.style.right = "auto";
+        bank.style.bottom = "auto";
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        e.preventDefault();
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const maxX = Math.max(0, window.innerWidth - bank.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - bank.offsetHeight);
+        bank.style.left = `${Math.min(maxX, Math.max(0, origLeft + dx))}px`;
+        bank.style.top = `${Math.min(maxY, Math.max(0, origTop + dy))}px`;
+        repositionNotebookIfAvoidingBank();
+      });
+
+      document.addEventListener("mouseup", () => {
+        isDragging = false;
+      });
+
+      function updatePart3Visibility() {
+        if (!part3Section) return;
+        const rect = part3Section.getBoundingClientRect();
+        const inView = rect.top < window.innerHeight * 0.85 && rect.bottom > 120;
+        bank.classList.toggle("visible-in-part3", inView);
+        repositionNotebookIfAvoidingBank();
+      }
+
+      window.addEventListener("scroll", updatePart3Visibility, { passive: true });
+      window.addEventListener("resize", updatePart3Visibility);
+      updatePart3Visibility();
+    }
+
+    let orbOffsetX = 0;
+    let orbOffsetY = -12;
+    let orbHasCustomOffset = false;
+
+    function clampOrbAndNotebookIntoViewport() {
+      const orb = document.getElementById("notebookIslandOrb");
+      const nbBox = document.getElementById("floatingNotebook");
+      if (!orb) return;
+
+      const orbRect = orb.getBoundingClientRect();
+      const pad = 12;
+      const maxOrbLeft = Math.max(pad, window.innerWidth - orbRect.width - pad);
+      const maxOrbTop = Math.max(pad + 52, window.innerHeight - orbRect.height - pad);
+
+      if (orb.style.left !== "" && orb.style.top !== "") {
+        const clampedLeft = Math.min(maxOrbLeft, Math.max(pad, parseFloat(orb.style.left) || pad));
+        const clampedTop = Math.min(maxOrbTop, Math.max(pad + 52, parseFloat(orb.style.top) || maxOrbTop));
+        orb.style.left = `${clampedLeft}px`;
+        orb.style.top = `${clampedTop}px`;
+        orb.style.right = "auto";
+        orb.style.bottom = "auto";
+      }
+
+      if (nbBox && nbBox.classList.contains("open")) {
+        positionNotebookAttachedToOrb();
+      }
+    }
+
+    function positionNotebookAttachedToOrb() {
+      const orb = document.getElementById("notebookIslandOrb");
+      const nbBox = document.getElementById("floatingNotebook");
+      if (!orb || !nbBox || !nbBox.classList.contains("open")) return;
+
+      const orbRect = orb.getBoundingClientRect();
+      const nbWidth = nbBox.offsetWidth || 320;
+      const nbHeight = nbBox.offsetHeight || 340;
+      const pad = 12;
+
+      if (!orbHasCustomOffset) {
+        orbOffsetX = 0;
+        orbOffsetY = -(nbHeight + 12);
+      }
+
+      let targetLeft = orbRect.left + orbOffsetX;
+      let targetTop = orbRect.top + orbOffsetY;
+
+      if (targetTop < pad + 56) {
+        targetTop = orbRect.bottom + 12;
+      }
+
+      targetLeft = Math.min(Math.max(pad, targetLeft), Math.max(pad, window.innerWidth - nbWidth - pad));
+      targetTop = Math.min(Math.max(pad + 56, targetTop), Math.max(pad + 56, window.innerHeight - nbHeight - pad));
+
+      nbBox.style.left = `${targetLeft}px`;
+      nbBox.style.top = `${targetTop}px`;
+      nbBox.style.right = "auto";
+      nbBox.style.bottom = "auto";
+
+      repositionNotebookIfAvoidingBank();
+    }
+
+    function repositionNotebookIfAvoidingBank() {
+      const bank = document.getElementById("floatingBank");
+      const nbBox = document.getElementById("floatingNotebook");
+      const orb = document.getElementById("notebookIslandOrb");
+      if (!bank || !nbBox || !nbBox.classList.contains("open")) return;
+      if (!bank.classList.contains("visible-in-part3")) return;
+
+      const nbRect = nbBox.getBoundingClientRect();
+      const bankRect = bank.getBoundingClientRect();
+
+      const overlaps = !(
+        nbRect.right < bankRect.left ||
+        nbRect.left > bankRect.right ||
+        nbRect.bottom < bankRect.top ||
+        nbRect.top > bankRect.bottom
+      );
+
+      if (overlaps) {
+        const pad = 12;
+        const shiftedLeft = Math.max(pad, bankRect.left - nbRect.width - 14);
+        const shiftedTop = Math.max(pad + 56, bankRect.top - nbRect.height - 12);
+        nbBox.style.left = `${shiftedLeft}px`;
+        nbBox.style.top = `${shiftedTop}px`;
+
+        if (orb && orb.style.left !== "" && orb.style.top !== "") {
+          const orbRect = orb.getBoundingClientRect();
+          orbOffsetX = shiftedLeft - orbRect.left;
+          orbOffsetY = shiftedTop - orbRect.top;
+          orbHasCustomOffset = true;
+        }
+      }
+    }
+
+    function initNotebookIslandOrb() {
+      const orb = document.getElementById("notebookIslandOrb");
+      const nbBox = document.getElementById("floatingNotebook");
+      const nbHeader = document.getElementById("floatingNotebookHeader");
+
+      let isDraggingOrb = false;
+      let hasMovedOrb = false;
+      let startX = 0;
+      let startY = 0;
+      let origOrbLeft = 0;
+      let origOrbTop = 0;
+
+      orb.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        isDraggingOrb = true;
+        hasMovedOrb = false;
+        const rect = orb.getBoundingClientRect();
+        orb.style.left = `${rect.left}px`;
+        orb.style.top = `${rect.top}px`;
+        orb.style.right = "auto";
+        orb.style.bottom = "auto";
+        startX = e.clientX;
+        startY = e.clientY;
+        origOrbLeft = rect.left;
+        origOrbTop = rect.top;
+        orb.classList.add("dragging");
+        try {
+          orb.setPointerCapture(e.pointerId);
+        } catch (err) {
+          // Ignore if unsupported
+        }
+      });
+
+      orb.addEventListener("pointermove", (e) => {
+        if (!isDraggingOrb) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 5) {
+          hasMovedOrb = true;
+        }
+        if (!hasMovedOrb) return;
+
+        const pad = 12;
+        const maxX = Math.max(pad, window.innerWidth - orb.offsetWidth - pad);
+        const maxY = Math.max(pad + 56, window.innerHeight - orb.offsetHeight - pad);
+        const nextLeft = Math.min(maxX, Math.max(pad, origOrbLeft + dx));
+        const nextTop = Math.min(maxY, Math.max(pad + 56, origOrbTop + dy));
+
+        orb.style.left = `${nextLeft}px`;
+        orb.style.top = `${nextTop}px`;
+
+        if (nbBox && nbBox.classList.contains("open")) {
+          positionNotebookAttachedToOrb();
+        }
+      });
+
+      const finishOrbPointer = (e) => {
+        if (!isDraggingOrb) return;
+        isDraggingOrb = false;
+        orb.classList.remove("dragging");
+        try {
+          if (orb.hasPointerCapture(e.pointerId)) {
+            orb.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {
+          // Ignore
+        }
+        if (!hasMovedOrb) {
+          toggleFloatingNotebookSafe();
+        }
+        hasMovedOrb = false;
+      };
+
+      orb.addEventListener("pointerup", finishOrbPointer);
+      orb.addEventListener("pointercancel", finishOrbPointer);
+
+      let isDraggingNb = false;
+      let nbStartX = 0;
+      let nbStartY = 0;
+      let origNbLeft = 0;
+      let origNbTop = 0;
+
+      nbHeader.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        isDraggingNb = true;
+        const rect = nbBox.getBoundingClientRect();
+        nbBox.style.left = `${rect.left}px`;
+        nbBox.style.top = `${rect.top}px`;
+        nbBox.style.right = "auto";
+        nbBox.style.bottom = "auto";
+        nbStartX = e.clientX;
+        nbStartY = e.clientY;
+        origNbLeft = rect.left;
+        origNbTop = rect.top;
+        try {
+          nbHeader.setPointerCapture(e.pointerId);
+        } catch (err) {
+          // Ignore
+        }
+        e.preventDefault();
+      });
+
+      nbHeader.addEventListener("pointermove", (e) => {
+        if (!isDraggingNb) return;
+        const dx = e.clientX - nbStartX;
+        const dy = e.clientY - nbStartY;
+        const pad = 12;
+        const maxX = Math.max(pad, window.innerWidth - nbBox.offsetWidth - pad);
+        const maxY = Math.max(pad + 56, window.innerHeight - nbBox.offsetHeight - pad);
+        const nextNbLeft = Math.min(maxX, Math.max(pad, origNbLeft + dx));
+        const nextNbTop = Math.min(maxY, Math.max(pad + 56, origNbTop + dy));
+
+        nbBox.style.left = `${nextNbLeft}px`;
+        nbBox.style.top = `${nextNbTop}px`;
+
+        const orbRect = orb.getBoundingClientRect();
+        const orbMaxX = Math.max(pad, window.innerWidth - orb.offsetWidth - pad);
+        const orbMaxY = Math.max(pad + 56, window.innerHeight - orb.offsetHeight - pad);
+        const nextOrbLeft = Math.min(orbMaxX, Math.max(pad, orbRect.left + dx));
+        const nextOrbTop = Math.min(orbMaxY, Math.max(pad + 56, orbRect.top + dy));
+        orb.style.left = `${nextOrbLeft}px`;
+        orb.style.top = `${nextOrbTop}px`;
+        orb.style.right = "auto";
+        orb.style.bottom = "auto";
+
+        nbStartX = e.clientX;
+        nbStartY = e.clientY;
+        origNbLeft = nextNbLeft;
+        origNbTop = nextNbTop;
+      });
+
+      const finishNbPointer = (e) => {
+        if (!isDraggingNb) return;
+        isDraggingNb = false;
+        try {
+          if (nbHeader.hasPointerCapture(e.pointerId)) {
+            nbHeader.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {
+          // Ignore
+        }
+      };
+
+      nbHeader.addEventListener("pointerup", finishNbPointer);
+      nbHeader.addEventListener("pointercancel", finishNbPointer);
+
+      window.addEventListener("resize", clampOrbAndNotebookIntoViewport);
+    }
+
+    function initSecretVipControls() {
       const triggerBtn = document.getElementById("secretTriggerBtn");
-      const box = document.getElementById("secretBox");
-      const input = document.getElementById("secretPassInput");
+      const secretBox = document.getElementById("secretBox");
+      const passInput = document.getElementById("secretPassInput");
       const unlockBtn = document.getElementById("unlockVipBtn");
       const lockBtn = document.getElementById("lockVipBtn");
-      const msg = document.getElementById("secretMsg");
+      const msgEl = document.getElementById("secretMsg");
 
       triggerBtn.addEventListener("click", () => {
-        box.classList.toggle("open");
-        if (box.classList.contains("open")) {
-          input.focus();
+        secretBox.classList.toggle("open");
+        if (secretBox.classList.contains("open")) {
+          passInput.focus();
         }
       });
 
       unlockBtn.addEventListener("click", () => {
-        if (input.value === ADMIN_PASSCODE) {
+        const code = passInput.value.trim();
+        if (code === ADMIN_PASSCODE) {
           state.isVip = true;
           saveVipState(true);
-          input.value = "";
-          msg.textContent = "已啟用特權無限更新。";
+          passInput.value = "";
+          msgEl.textContent = "已啟用無限更新特權（第二、三部分更新不扣次數）。";
           refreshQuotaUI();
         } else {
-          msg.textContent = "通行碼不正確。";
+          msgEl.textContent = "通行碼不正確。";
         }
       });
 
       lockBtn.addEventListener("click", () => {
         state.isVip = false;
         saveVipState(false);
-        msg.textContent = "已關閉特權模式，恢復一般每日額度限制。";
+        msgEl.textContent = "已關閉特權，恢復每日各 2 次更新額度。";
         refreshQuotaUI();
       });
     }
 
-    function makeFloatingDraggable(boxEl, headerEl) {
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
+    function initNavActiveHighlight() {
+      const navLinks = Array.from(document.querySelectorAll(".nav-btn[data-nav]"));
+      const sections = navLinks
+        .map((link) => document.getElementById(link.dataset.nav))
+        .filter(Boolean);
 
-      headerEl.addEventListener("mousedown", (e) => {
-        if (e.target.tagName === "BUTTON") return;
-        dragging = true;
-        const rect = boxEl.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        boxEl.style.left = `${origLeft}px`;
-        boxEl.style.top = `${origTop}px`;
-        boxEl.style.right = "auto";
-        boxEl.style.bottom = "auto";
-      });
-
-      document.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        boxEl.style.left = `${Math.max(8, origLeft + dx)}px`;
-        boxEl.style.top = `${Math.max(8, origTop + dy)}px`;
-      });
-
-      document.addEventListener("mouseup", () => {
-        dragging = false;
-      });
-    }
-
-    function rectsOverlap(r1, r2, pad = 8) {
-      return !(
-        r1.right + pad < r2.left ||
-        r1.left - pad > r2.right ||
-        r1.bottom + pad < r2.top ||
-        r1.top - pad > r2.bottom
-      );
-    }
-
-    function updateAvoidFloatingBankLayout() {
-      const bankEl = document.getElementById("floatingBank");
-      const orbEl = document.getElementById("notebookIslandOrb");
-      const nbBox = document.getElementById("floatingNotebook");
-      if (!bankEl || !orbEl || !nbBox) return;
-
-      const bankActive = bankEl.classList.contains("visible-in-part3");
-      orbEl.classList.remove("avoid-bank");
-      nbBox.classList.remove("avoid-bank");
-
-      if (!bankActive) return;
-
-      const bankRect = bankEl.getBoundingClientRect();
-      const orbRect = orbEl.getBoundingClientRect();
-      if (rectsOverlap(orbRect, bankRect, 10)) {
-        orbEl.classList.add("avoid-bank");
-      }
-
-      if (nbBox.classList.contains("open")) {
-        const nbRect = nbBox.getBoundingClientRect();
-        if (rectsOverlap(nbRect, bankRect, 10)) {
-          nbBox.classList.add("avoid-bank");
-        }
-      }
-    }
-
-    function initDynamicIslandOrb(orbEl, nbBox) {
-      let pointerDown = false;
-      let dragged = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
-
-      const onPointerDown = (e) => {
-        pointerDown = true;
-        dragged = false;
-        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-        const rect = orbEl.getBoundingClientRect();
-        startX = pt.clientX;
-        startY = pt.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-      };
-
-      const onPointerMove = (e) => {
-        if (!pointerDown) return;
-        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-        const dx = pt.clientX - startX;
-        const dy = pt.clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
-          dragged = true;
-        }
-        if (dragged) {
-          orbEl.classList.remove("avoid-bank");
-          const maxLeft = Math.max(8, window.innerWidth - orbEl.offsetWidth - 8);
-          const maxTop = Math.max(64, window.innerHeight - orbEl.offsetHeight - 8);
-          const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + dx));
-          const nextTop = Math.min(maxTop, Math.max(64, origTop + dy));
-          orbEl.style.left = `${nextLeft}px`;
-          orbEl.style.top = `${nextTop}px`;
-          orbEl.style.right = "auto";
-          orbEl.style.bottom = "auto";
-        }
-      };
-
-      const onPointerUp = () => {
-        if (!pointerDown) return;
-        pointerDown = false;
-        if (!dragged) {
-          if (nbBox.classList.contains("open")) {
-            nbBox.classList.remove("open");
-          } else {
-            openFloatingNotebook();
+      function updateActiveNav() {
+        const scrollPos = window.scrollY + 140;
+        let currentId = sections[0] ? sections[0].id : "part1";
+        for (const sec of sections) {
+          if (sec.offsetTop <= scrollPos) {
+            currentId = sec.id;
           }
         }
-      };
-
-      orbEl.addEventListener("mousedown", onPointerDown);
-      window.addEventListener("mousemove", onPointerMove);
-      window.addEventListener("mouseup", onPointerUp);
-
-      orbEl.addEventListener("touchstart", onPointerDown, { passive: true });
-      window.addEventListener("touchmove", onPointerMove, { passive: true });
-      window.addEventListener("touchend", onPointerUp);
-    }
-
-    function initFloatingWindows() {
-      const bankBox = document.getElementById("floatingBank");
-      const bankHeader = document.getElementById("floatingHeader");
-      makeFloatingDraggable(bankBox, bankHeader);
-
-      document.getElementById("toggleBankBtn").addEventListener("click", (e) => {
-        const body = document.getElementById("floatingBody");
-        const isCollapsed = body.classList.toggle("collapsed");
-        e.target.textContent = isCollapsed ? "展開" : "閉合";
-        setTimeout(updateAvoidFloatingBankLayout, 60);
-      });
-
-      const orbEl = document.getElementById("notebookIslandOrb");
-      const nbBox = document.getElementById("floatingNotebook");
-      const nbHeader = document.getElementById("floatingNotebookHeader");
-
-      makeFloatingDraggable(nbBox, nbHeader);
-      initDynamicIslandOrb(orbEl, nbBox);
-    }
-
-    function updatePart3BankVisibility() {
-      const part3El = document.getElementById("part3");
-      const bankEl = document.getElementById("floatingBank");
-      if (!part3El || !bankEl) return;
-
-      const rect = part3El.getBoundingClientRect();
-      const viewHeight = window.innerHeight || document.documentElement.clientHeight;
-      const isInPart3 = rect.top < viewHeight * 0.78 && rect.bottom > viewHeight * 0.18;
-
-      bankEl.classList.toggle("visible-in-part3", isInPart3);
-      updateAvoidFloatingBankLayout();
-    }
-
-    function initNavigationHighlight() {
-      const links = document.querySelectorAll(".nav-btn");
-      links.forEach((link) => {
-        link.addEventListener("click", () => {
-          links.forEach((l) => l.classList.remove("active"));
-          link.classList.add("active");
-          setTimeout(updatePart3BankVisibility, 250);
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.dataset.nav === currentId);
         });
+      }
+
+      window.addEventListener("scroll", updateActiveNav, { passive: true });
+      updateActiveNav();
+    }
+
+    function getFocusedSectionId() {
+      const sections = ["part1", "part2", "part3", "mistakesSection"];
+      const scrollMid = window.scrollY + window.innerHeight * 0.35;
+      let bestId = "part1";
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollMid) {
+          bestId = id;
+        }
+      }
+      return bestId;
+    }
+
+    function resetCurrentFocusedSectionAnswers() {
+      const secId = getFocusedSectionId();
+      if (secId === "part1") {
+        const sheet = getActivePart1Sheet();
+        sheet.answers = {};
+        sheet.gradedQuestions = {};
+        sheet.graded = false;
+        sheet.scoreText = "";
+        persistProgress();
+        renderPart1();
+        document.getElementById("vocabStatus").textContent = `已清空第一部分考卷 #${sheet.sheetNumber} 作答。`;
+      } else if (secId === "part2") {
+        const sheet = getActivePart2Sheet();
+        sheet.answers = {};
+        sheet.feedbacks = {};
+        sheet.gradedQuestions = {};
+        sheet.graded = false;
+        sheet.scoreText = "";
+        persistProgress();
+        renderPart2();
+        document.getElementById("vocabStatus").textContent = `已清空第二部分考卷 #${sheet.sheetNumber} 作答。`;
+      } else if (secId === "part3") {
+        clearPart3();
+        document.getElementById("vocabStatus").textContent = `已清空第三部分考卷 #${getActivePart3Sheet().sheetNumber} 作答。`;
+      }
+    }
+
+    function initKeyboardShortcuts() {
+      document.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
+        if (activeTag === "input" || activeTag === "textarea") return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        const key = e.key.toUpperCase();
+
+        if (key === "R") {
+          e.preventDefault();
+          resetCurrentFocusedSectionAnswers();
+          return;
+        }
+
+        const secId = getFocusedSectionId();
+
+        if (secId === "part3") {
+          const idx = key.charCodeAt(0) - 65;
+          if (idx >= 0 && idx < 10) {
+            const sheet = getActivePart3Sheet();
+            const word = sheet && sheet.data && sheet.data.words[idx];
+            if (word) {
+              e.preventDefault();
+              fillSelectedSlot(word);
+            }
+          }
+          return;
+        }
+
+        let optionIndex = -1;
+        if (["1", "2", "3", "4"].includes(key)) {
+          optionIndex = Number(key) - 1;
+        } else if (["A", "B", "C", "D"].includes(key)) {
+          optionIndex = key.charCodeAt(0) - 65;
+        }
+
+        if (optionIndex >= 0 && optionIndex < 4) {
+          if (secId === "part1") {
+            const sheet = getActivePart1Sheet();
+            const targetQ = sheet.questions.find((q) => !sheet.answers[q.displayNum]) || sheet.questions[0];
+            if (targetQ && targetQ.options[optionIndex]) {
+              e.preventDefault();
+              const chosen = targetQ.options[optionIndex];
+              savePart1Answer(targetQ.displayNum, chosen);
+              renderPart1();
+            }
+          } else if (secId === "part2") {
+            const sheet = getActivePart2Sheet();
+            const allQs = sheet.sets.flatMap((s) => s.questions);
+            const targetQ = allQs.find((q) => !sheet.answers[q.num]) || allQs[0];
+            if (targetQ && targetQ.options[optionIndex]) {
+              e.preventDefault();
+              const chosen = targetQ.options[optionIndex];
+              savePart2Answer(targetQ.num, chosen);
+              renderPart2();
+            }
+          }
+        }
+      });
+    }
+
+    function init() {
+      initGuideToggle();
+      initSecretVipControls();
+      initTimerControls();
+      initImporterControls();
+      initClearProgressButton();
+      initManualMistakeControls();
+      initNotebookActions();
+      initDelegatedEvents();
+      initSelectionDragToNotebook();
+      initFloatingBank();
+      initNotebookIslandOrb();
+      initNavActiveHighlight();
+      initKeyboardShortcuts();
+
+      if (state.customVocab && state.customVocab.length > 0) {
+        document.getElementById("vocabInput").value = state.customVocab.join(", ");
+      }
+
+      renderPart1();
+      renderPart2();
+      renderPart3();
+      renderMistakeNotebook();
+      refreshQuotaUI();
+      refreshTimerUI();
+
+      setInterval(() => {
+        const res = apply0400RefreshIfNeeded();
+        if (res.refreshed) {
+          renderPart1();
+          renderPart2();
+          renderPart3();
+          renderMistakeNotebook();
+          refreshQuotaUI();
+          document.getElementById("vocabStatus").textContent =
+            `已達 04:00 (GMT+8) 每日刷新時間（${res.notes.join("；")}），並已重置更新額度。`;
+        } else {
+          refreshQuotaUI();
+        }
+      }, 30000);
+
+      if (startupRefresh.refreshed) {
+        document.getElementById("vocabStatus").textContent =
+          `已執行 04:00 (GMT+8) 每日刷新（${startupRefresh.notes.join("；")}），並重置更新額度。`;
+      } else if (restoredProgress) {
+        document.getElementById("vocabStatus").textContent =
+          `已自動還原上次保存的作答進度（目前位於第一部分考卷 #${getActivePart1Sheet().sheetNumber}）。`;
+      }
+
+      document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
+      document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
+      document.getElementById("updatePart1FromImportedBtn").addEventListener("click", handleStartImportedQuiz);
+      document.getElementById("part1ImportedQuizBtn").addEventListener("click", handleStartImportedQuiz);
+      document.getElementById("updatePart1FromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
+      document.getElementById("part1NotebookQuizBtn").addEventListener("click", handleStartNotebookQuiz);
+      document.getElementById("quizFromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
+      document.getElementById("updatePart2Btn").addEventListener("click", handleUpdatePart2);
+      document.getElementById("updatePart3Btn").addEventListener("click", handleUpdatePart3);
+      document.getElementById("updateAllBtn").addEventListener("click", handleUpdateAll);
+      document.getElementById("noNewVocabBtn").addEventListener("click", () => {
+        document.getElementById("vocabInput").value = "";
+        state.customVocab = [];
+        const wasExhausted = isPart1Exhausted();
+        performPart1Update(false);
+        refreshQuotaUI();
+        const cycleNote = wasExhausted ? "（已開啟新一輪不重複出題）" : "";
+        document.getElementById("vocabStatus").textContent =
+          `已清除新單字並新增第一部分考卷 #${getActivePart1Sheet().sheetNumber}${cycleNote}。`;
       });
 
-      window.addEventListener("scroll", updatePart3BankVisibility, { passive: true });
-      window.addEventListener("resize", updatePart3BankVisibility, { passive: true });
+      document.getElementById("updateClozeSet0Btn").addEventListener("click", () => updateSingleClozeSet(0));
+      document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
+      document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
+      document.getElementById("gradePart2SecondBtn").addEventListener("click", () => gradePart2("set1"));
+      document.getElementById("gradePart2Btn").addEventListener("click", () => gradePart2(null));
+      document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
+      document.getElementById("clearPart3Btn").addEventListener("click", clearPart3);
     }
 
-    document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
-    document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
-    document.getElementById("updatePart1FromImportedBtn").addEventListener("click", handleStartImportedQuiz);
-    document.getElementById("part1ImportedQuizBtn").addEventListener("click", handleStartImportedQuiz);
-    document.getElementById("updatePart1FromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
-    document.getElementById("part1NotebookQuizBtn").addEventListener("click", handleStartNotebookQuiz);
-    document.getElementById("quizFromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
-    document.getElementById("updatePart2Btn").addEventListener("click", handleUpdatePart2);
-    document.getElementById("updatePart3Btn").addEventListener("click", handleUpdatePart3);
-    document.getElementById("updateAllBtn").addEventListener("click", handleUpdateAll);
-    document.getElementById("updateClozeSet0Btn").addEventListener("click", () => updateSingleClozeSet(0));
-    document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
-
-    document.getElementById("noNewVocabBtn").addEventListener("click", () => {
-      state.customVocab = [];
-      document.getElementById("vocabInput").value = "";
-      performPart1Update(false);
-      refreshQuotaUI();
-      document.getElementById("vocabStatus").textContent =
-        `已清除新單字並新增第一部分考卷 #${getActivePart1Sheet().sheetNumber}。`;
-    });
-
-    document.getElementById("gradePart1AllBtn").addEventListener("click", gradeAllPart1);
-    document.getElementById("gradePart2SecondBtn").addEventListener("click", () => gradePart2("set1"));
-    document.getElementById("gradePart2Btn").addEventListener("click", () => gradePart2(null));
-    document.getElementById("gradePart3Btn").addEventListener("click", gradePart3);
-    document.getElementById("clearPart3Btn").addEventListener("click", clearPart3);
-
-    if (state.customVocab.length > 0) {
-      document.getElementById("vocabInput").value = state.customVocab.join(", ");
-    }
-
-    renderPart1();
-    renderPart2();
-    renderPart3();
-    renderMistakeNotebook();
-    refreshQuotaUI();
-    refreshTimerUI();
-    initGuideToggle();
-    initSelectionDragToNotebook();
-    initTimerControls();
-    initImporterControls();
-    initManualMistakeControls();
-    initClearProgressButton();
-    initClearMistakesButton();
-    initKeyboardShortcuts();
-    initSecretControls();
-    initFloatingWindows();
-    initNavigationHighlight();
-    updatePart3BankVisibility();
-
-    if (startupRefresh.refreshed) {
-      document.getElementById("vocabStatus").textContent =
-        `已執行 04:00 (GMT+8) 考卷刷新：${startupRefresh.notes.join("；")}。`;
-    } else if (restoredProgress) {
-      document.getElementById("vocabStatus").textContent = "已自動還原先前保存的考卷、作答進度與更新次數。";
-    }
-
-    setInterval(() => {
-      const prevCycleId = state.quota.cycleId;
-      const liveRefresh = apply0400RefreshIfNeeded();
-      refreshQuotaUI();
-      if (liveRefresh.refreshed) {
-        renderPart1();
-        renderPart2();
-        renderPart3();
-        document.getElementById("vocabStatus").textContent =
-          `已到達 04:00 (GMT+8)，每日額度已重置並刷新考卷：${liveRefresh.notes.join("；")}。`;
-      } else if (prevCycleId !== state.quota.cycleId) {
-        document.getElementById("vocabStatus").textContent = "已到達每日 04:00 (GMT+8)，額度已自動重置。";
-      }
-    }, 30000);
+    init();
   </script>
 </body>
 </html>
