@@ -136,6 +136,63 @@
       font-size: 0.92rem;
     }
 
+    .guide-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .guide-list {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      font-size: 0.93rem;
+    }
+
+    .guide-list li {
+      margin-bottom: 4px;
+    }
+
+    .guide-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .guide-detail-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .guide-detail-card strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .guide-detail-card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .guide-detail-card li {
+      margin-bottom: 4px;
+    }
+
     .share-row {
       display: flex;
       flex-wrap: wrap;
@@ -190,7 +247,8 @@
 
     textarea,
     input[type="number"],
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"] {
       font-family: inherit;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -431,18 +489,6 @@
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
-      border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-
-    .phrase-q-tag {
-      display: inline-block;
-      background: #e0e7ff;
-      color: #1e3a8a;
-      border: 1px solid #c7d2fe;
       border-radius: 999px;
       padding: 1px 8px;
       font-size: 0.78rem;
@@ -750,7 +796,65 @@
   <main class="container">
     <section class="card">
       <h1>學測英文每日練習卷</h1>
-      <p class="muted">完整保存三部分考卷與已扣更新次數、優先出未寫過題組、04:00 GMT+8 依是否送出批改刷新考卷、115 學測型片語搭配題[cite: 3]、反白片語拖曳偵測與錯題本雙擊踢出。</p>
+      <p class="muted">完整保存三部分考卷與已扣更新次數、優先出未寫過題組、04:00 GMT+8 依是否送出批改刷新考卷、英文反白智慧分流、單字/片語詞性與中文釋義，以及錯題本雙擊刪除。</p>
+
+      <div class="guide-box" aria-label="使用說明">
+        <div class="guide-header">
+          <strong id="guideModeTitle">快速上手版（3 分鐘看懂怎麼練）</strong>
+          <button id="toggleGuideDetailBtn" type="button" class="small secondary" aria-expanded="false">詳細資訊</button>
+        </div>
+
+        <div id="quickGuideView">
+          <ul class="guide-list">
+            <li><strong>1. 設定新單字與計時</strong>：可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
+            <li><strong>2. 作答與批改</strong>：第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
+            <li><strong>3. 錯題本與刷新</strong>：答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上<strong>點兩下可從錯題本內刪除</strong>；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
+          </ul>
+          <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前區塊當份作答。</p>
+        </div>
+
+        <div id="fullGuideView" style="display:none;">
+          <div class="guide-detail-grid">
+            <div class="guide-detail-card">
+              <strong>一、導覽、分享與計時器</strong>
+              <ul>
+                <li>頂部導覽列可平滑跳轉至三大測驗區塊與錯題本專區。</li>
+                <li>「複製分享網址」會帶入目前各部分考卷編號並移除特權參數。</li>
+                <li>計時器預設 30:00，支援開始／暫停、重設、自訂 1～180 分鐘與 5／20／30 分鐘快選；最後 3 分鐘紅色警示。</li>
+                <li>「匯入題庫」可套用自訂 JSON 題庫或還原預設；「清除本機暫存」可回到初始考卷 #1。</li>
+              </ul>
+            </div>
+
+            <div class="guide-detail-card">
+              <strong>二、新單字、出題優先與 04:00 刷新</strong>
+              <ul>
+                <li>輸入新單字（逗號、空白或換行分隔）會自動比對拼字修正，並融入第一部分考卷。</li>
+                <li>每次出新考卷皆優先挑「尚未寫過」的題目／篇目並避免同卷重複，減少重複感。</li>
+                <li>第二、三部分每日各 2 次更新額度，每天 <strong>04:00 (GMT+8)</strong> 自動重置並刷新：<strong>已批改保留</strong>，<strong>未批改回流題庫</strong>。</li>
+                <li>「特權」按鈕輸入通行碼可啟用或關閉無限更新模式。</li>
+              </ul>
+            </div>
+
+            <div class="guide-detail-card">
+              <strong>三、三大測驗區塊操作</strong>
+              <ul>
+                <li><strong>第一部分</strong>：每卷 10 題（含 1～2 題片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
+                <li><strong>第二部分</strong>：每卷 2 篇（各 5 題，整部分含 1 題文法題），可單篇換題或分篇／全卷批改；點文章題號可置頂對應題目。</li>
+                <li><strong>第三部分</strong>：1 篇 10 格，滑動至此時右下角浮現字庫視窗（可拖曳、閉合）；點已填空格可清除重選。</li>
+              </ul>
+            </div>
+
+            <div class="guide-detail-card">
+              <strong>四、錯題本專區與快捷鍵</strong>
+              <ul>
+                <li>反白英文單字拖曳進錯題本會入<strong>單字區</strong>；反白長句或片語拖曳會自動擷取片語入<strong>片語區</strong>並偵測中文與搭配詞；非英文內容會被防呆攔截。</li>
+                <li>在任何選項上<strong>點兩下</strong>會自動判斷單字或片語並加入對應錯題本區；在錯題本項目上<strong>點兩下可從錯題本內刪除</strong>。</li>
+                <li>快捷鍵：<code>1–4</code> 或 <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <h3>分享給朋友的網址</h3>
       <div class="share-row">
@@ -769,9 +873,9 @@
             分鐘：
             <input id="timerMinutesInput" type="number" min="1" max="180" value="30" style="width:68px;" />
           </label>
-          <button id="preset15Btn" type="button" class="small secondary">15分</button>
+          <button id="preset5Btn" type="button" class="small secondary">5分</button>
+          <button id="preset20Btn" type="button" class="small secondary">20分</button>
           <button id="preset30Btn" type="button" class="small secondary">30分</button>
-          <button id="preset50Btn" type="button" class="small secondary">50分</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <button id="toggleImporterBtn" type="button" class="small secondary">匯入題庫</button>
@@ -815,7 +919,7 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 120 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 60 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次（共 18 篇）</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次（共 16 篇）</span>
         </div>
@@ -831,19 +935,19 @@
       </div>
 
       <div class="notice">
-        出題與保存規則：每次出新考卷時，<strong>只要題庫還有未寫過的題組就先出未寫過的</strong>，不浪費題庫；在 <strong>04:00 (GMT+8)</strong> 刷新時，<strong>已送出批改</strong>的考卷視為已寫過並保留，<strong>未送出批改</strong>的考卷視為未寫過並可回流題庫。
+        出題與保存規則：每次出新考卷時，<strong>只要題庫還有未寫過的題組就先出未寫過的</strong>，並避免同份考卷重複出題；在 <strong>04:00 (GMT+8)</strong> 刷新時，<strong>已送出批改</strong>的考卷視為已寫過並保留，<strong>未送出批改</strong>的考卷視為未寫過並可回流題庫。
       </div>
     </section>
 
     <section id="part1" class="card">
       <div class="section-title-row">
-        <h2>第一部分：詞彙與片語搭配（每卷至多 10 題，含片語搭配題）</h2>
+        <h2>第一部分：詞彙與片語搭配（每卷 10 題）</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="part1NotebookQuizBtn" type="button" class="small secondary">以錯題本出題</button>
           <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
         </div>
       </div>
-      <p class="muted">可點擊下方考卷標籤切換不同份考卷；在選項上點兩下可加入錯題本，或在題目反白片語拖曳至錯題本區。</p>
+      <p class="muted">可點擊下方考卷標籤切換不同份考卷；在選項上點兩下可加入錯題本（單字進單字區、片語進片語區），或在題目反白英文單字/片語拖曳至錯題本區。</p>
       <div id="part1ExamTabs" class="exam-tabs-bar"></div>
       <div id="part1Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -854,10 +958,10 @@
 
     <section id="part2" class="card">
       <div class="section-title-row">
-        <h2>第二部分：綜合測驗／克漏字（每卷 2 篇，每篇 5 題，每篇至少 1 題片語搭配）</h2>
+        <h2>第二部分：綜合測驗／克漏字（每卷 2 篇，每篇 5 題）</h2>
         <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
       </div>
-      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；將文章或選項中的片語反白拖曳至錯題本區即可自動收錄。</p>
+      <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；將文章或選項中的英文單字或片語反白拖曳至錯題本區即可自動收錄。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
       <div class="controls-row" style="margin-bottom:10px;">
         <button id="updateClozeSet0Btn" type="button" class="small secondary">換克漏字第一篇（11–15題）</button>
@@ -891,7 +995,7 @@
       <div class="q-header">
         <div>
           <h2 style="margin-bottom:4px;">錯題本專區（單字區 &amp; 片語區）</h2>
-          <p class="muted" style="margin-bottom:0;">支援反白拖曳片語至此自動偵測片語結構、手動新增單字/片語，以及在項目上<strong>連按兩下踢出錯題本</strong>。</p>
+          <p class="muted" style="margin-bottom:0;">支援反白英文單字/片語拖曳至此自動分流、手動新增單字/片語，以及在項目上<strong>點兩下可從錯題本內刪除</strong>。</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="quizFromNotebookBtn" type="button" class="small">用錯題本出第一部分考題</button>
@@ -901,7 +1005,7 @@
       </div>
 
       <div class="manual-add-box">
-        <strong>自行新增單字或片語至錯題本（輸入單字後自動補充搭配詞與常用片語）</strong>
+        <strong>自行新增單字或片語至錯題本（輸入單字後自動補充詞性並列中文、搭配詞與常用片語）</strong>
         <div class="manual-inputs-grid">
           <div>
             <label class="muted" for="manualVocabInput">新增單字（可輸入多個，用逗號、空白或換行分隔）：</label>
@@ -920,12 +1024,12 @@
 
       <div class="notebook-grid">
         <div class="notebook-col">
-          <h3 style="margin-top:0;">單字區（點兩下可踢出錯題本）</h3>
-          <div id="vocabMistakesList" class="muted">尚無錯題單字。答錯、雙擊選項或自行新增單字後會顯示在這裡。</div>
+          <h3 style="margin-top:0;">單字區（點兩下可從錯題本內刪除）</h3>
+          <div id="vocabMistakesList" class="muted">尚無錯題單字。答錯、雙擊單字選項、反白單字拖曳或自行新增單字後會顯示在這裡。</div>
         </div>
         <div class="notebook-col">
-          <h3 style="margin-top:0;">片語區（點兩下可踢出錯題本）</h3>
-          <div id="phraseMistakesList" class="muted">尚無錯題片語。反白拖曳片語至此、答錯或自行新增片語後會顯示在這裡。</div>
+          <h3 style="margin-top:0;">片語區（點兩下可從錯題本內刪除）</h3>
+          <div id="phraseMistakesList" class="muted">尚無錯題片語。反白片語或長句拖曳至此、答錯、雙擊片語選項或自行新增片語後會顯示在這裡。</div>
         </div>
       </div>
     </section>
@@ -933,7 +1037,7 @@
 
   <aside id="floatingNotebook" class="floating-notebook drop-zone-target" data-drop-zone="notebook" aria-label="錯題本浮動視窗">
     <div id="floatingNotebookHeader" class="floating-header">
-      <span>錯題本專區（可拖曳放入片語）</span>
+      <span>錯題本專區（可拖曳放入英文單字/片語）</span>
       <div class="floating-header-actions">
         <button id="toggleNotebookCollapseBtn" type="button">閉合</button>
         <button id="closeNotebookFloatBtn" type="button">關閉</button>
@@ -959,331 +1063,511 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v3";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v14";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v15";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
     const WORD_GLOSSARY = {
       visualize: {
-        zh: "想像；在腦海中描繪",
+        posZh: "(v.) 想像；在腦海中描繪",
+        zh: "(v.) 想像；在腦海中描繪",
         collocations: ["visualize the outcome / process（想像結果／過程）", "easily visualize（容易在腦中描繪）"],
         commonPhrases: ["visualize oneself + V-ing（想像自己正在做……）", "visualize clearly（清楚描繪出……）"]
       },
       consequence: {
-        zh: "後果；結果",
+        posZh: "(n.) 後果；結果；重要性",
+        zh: "(n.) 後果；結果；重要性",
         collocations: ["face the consequences（承擔後果）", "serious consequences（嚴重後果）", "as a consequence of（由於……的結果）"],
         commonPhrases: ["as a consequence of + N（由於……的結果）", "in consequence（因此；結果）"]
       },
       reluctant: {
-        zh: "勉強的；不情願的",
+        posZh: "(adj.) 勉強的；不情願的",
+        zh: "(adj.) 勉強的；不情願的",
         collocations: ["be reluctant to + V（不情願做……）", "reluctant acceptance（勉強接受）"],
         commonPhrases: ["be reluctant to + 原形動詞（不情願做……）", "feel reluctant about + N（對……感到猶豫不願）"]
       },
       sustain: {
-        zh: "維持；支撐",
+        posZh: "(v.) 維持；支撐；承受",
+        zh: "(v.) 維持；支撐；承受",
         collocations: ["sustain growth / life（維持成長／生命）", "sustain momentum（維持動能）"],
         commonPhrases: ["sustain oneself on + N（靠……維生／維持能量）", "sustain long-term development（維持長期發展）"]
       },
       alleviate: {
-        zh: "減輕；緩解",
+        posZh: "(v.) 減輕；緩解",
+        zh: "(v.) 減輕；緩解",
         collocations: ["alleviate stress / pain（緩解壓力／疼痛）", "alleviate congestion（紓解壅塞）"],
         commonPhrases: ["alleviate the burden on + N（減輕對……的負擔）", "help alleviate symptoms（有助緩解症狀）"]
       },
       ambiguous: {
-        zh: "模稜兩可的；含糊不清的",
+        posZh: "(adj.) 模稜兩可的；含糊不清的",
+        zh: "(adj.) 模稜兩可的；含糊不清的",
         collocations: ["ambiguous wording / instructions（含糊的措辭／指令）", "remain ambiguous（保持不明確）"],
         commonPhrases: ["leave little room for ambiguity（幾乎不留含糊空間）", "deliberately ambiguous（刻意模稜兩可）"]
       },
       feasible: {
-        zh: "可行的；行得通的",
+        posZh: "(adj.) 可行的；行得通的",
+        zh: "(adj.) 可行的；行得通的",
         collocations: ["financially feasible（財務上可行的）", "a feasible solution（可行的解決方案）"],
         commonPhrases: ["prove feasible in practice（在實務上證明可行）", "economically / technically feasible（經濟／技術上可行）"]
       },
       inevitable: {
-        zh: "不可避免的；必然的",
+        posZh: "(adj.) 不可避免的；必然的；(n.) 必然的事",
+        zh: "(adj.) 不可避免的；必然的；(n.) 必然的事",
         collocations: ["an inevitable outcome（必然的結果）", "seem inevitable（看似無可避免）"],
         commonPhrases: ["it is inevitable that...（……是無可避免的）", "inevitable consequence（必然結果）"]
       },
       consensus: {
-        zh: "共識；一致的意見",
+        posZh: "(n.) 共識；一致的意見",
+        zh: "(n.) 共識；一致的意見",
         collocations: ["reach a consensus on（就……達成共識）", "broad consensus（廣泛共識）"],
         commonPhrases: ["reach a consensus on / about（就……達成共識）", "build a consensus among（在……之間建立共識）"]
       },
       fluctuate: {
-        zh: "波動；起伏",
+        posZh: "(v.) 波動；起伏",
+        zh: "(v.) 波動；起伏",
         collocations: ["fluctuate sharply / widely（劇烈／大幅波動）", "seasonal fluctuations（季節性起伏）"],
         commonPhrases: ["fluctuate between A and B（在 A 與 B 之間起伏）", "fluctuate over time（隨時間波動）"]
       },
       eligible: {
-        zh: "有資格的；合格的",
+        posZh: "(adj.) 有資格的；合格的",
+        zh: "(adj.) 有資格的；合格的",
         collocations: ["be eligible for（有資格獲得……）", "eligible applicants（合格申請者）"],
         commonPhrases: ["be eligible for + N（有資格參與／獲得……）", "be eligible to + V（有資格做……）"]
       },
       vulnerable: {
-        zh: "易受傷的；脆弱的",
+        posZh: "(adj.) 易受傷的；脆弱的",
+        zh: "(adj.) 易受傷的；脆弱的",
         collocations: ["be vulnerable to（容易受到……影響／傷害）", "vulnerable groups（弱勢／易受衝擊群體）"],
         commonPhrases: ["be vulnerable to + N（易受……傷害或影響）", "financially / environmentally vulnerable（財務／環境上脆弱）"]
       },
       implement: {
-        zh: "實施；執行",
+        posZh: "(v.) 實施；執行；(n.) 工具；器具",
+        zh: "(v.) 實施；執行；(n.) 工具；器具",
         collocations: ["implement a policy / plan（推行政策／計畫）", "effectively implement（有效落實）"],
         commonPhrases: ["implement a measure / strategy（實施措施／策略）", "put into practice / implement（付諸實行）"]
       },
       diminish: {
-        zh: "減少；減弱",
+        posZh: "(v.) 減少；減弱；貶低",
+        zh: "(v.) 減少；減弱；貶低",
         collocations: ["diminish the risk / impact（降低風險／衝擊）", "gradually diminish（逐漸減弱）"],
         commonPhrases: ["diminish in importance / value（重要性／價值減弱）", "diminish the likelihood of（降低……的可能性）"]
       },
       explicit: {
-        zh: "明確的；清楚說明的",
+        posZh: "(adj.) 明確的；清楚說明的；坦率的",
+        zh: "(adj.) 明確的；清楚說明的；坦率的",
         collocations: ["explicit guidelines / criteria（明確的準則／標準）", "make explicit（清楚說明）"],
         commonPhrases: ["make one's intent explicit（把意圖說清楚）", "explicitly state / mention（明確指出）"]
       },
       undermine: {
-        zh: "削弱；破壞",
+        posZh: "(v.) 削弱；破壞；在……下方挖掘",
+        zh: "(v.) 削弱；破壞；在……下方挖掘",
         collocations: ["undermine trust / confidence（削弱信任／信心）", "undermine stability（破壞穩定）"],
         commonPhrases: ["undermine public confidence（削弱公眾信心）", "undermine the foundation of（動搖……的根基）"]
       },
       profound: {
-        zh: "深遠的；深刻的",
+        posZh: "(adj.) 深遠的；深刻的；淵博的",
+        zh: "(adj.) 深遠的；深刻的；淵博的",
         collocations: ["have a profound impact on（對……產生深遠影響）", "profound change（深刻轉變）"],
         commonPhrases: ["have a profound impact / influence on（對……產生深遠影響）", "a profound shift in（……的深刻轉變）"]
       },
       scrutinize: {
-        zh: "仔細檢查；詳細審查",
+        posZh: "(v.) 仔細檢查；詳細審查",
+        zh: "(v.) 仔細檢查；詳細審查",
         collocations: ["scrutinize evidence / details（仔細檢視證據／細節）", "closely scrutinize（嚴格審查）"],
         commonPhrases: ["scrutinize every detail（仔細檢視每個細節）", "come under close scrutiny（受到嚴格檢視）"]
       },
       resilient: {
-        zh: "有韌性的；能迅速恢復的",
+        posZh: "(adj.) 有韌性的；能迅速恢復的",
+        zh: "(adj.) 有韌性的；能迅速恢復的",
         collocations: ["a resilient community / system（具韌性的社群／系統）", "remain resilient（保持韌性）"],
         commonPhrases: ["bounce back / remain resilient（迅速恢復／保持韌性）", "build resilience against（建立對……的韌性）"]
       },
       allocate: {
-        zh: "分配；撥出",
+        posZh: "(v.) 分配；撥出",
+        zh: "(v.) 分配；撥出",
         collocations: ["allocate resources / funds to（將資源／經費分配給……）", "fairly allocate（公平分配）"],
         commonPhrases: ["allocate + 資源／時間 + to + 對象（分配……給……）", "allocate a budget for（為……編列／分配預算）"]
       },
       spontaneous: {
-        zh: "自發的；非刻意的",
+        posZh: "(adj.) 自發的；非刻意的；自然的",
+        zh: "(adj.) 自發的；非刻意的；自然的",
         collocations: ["spontaneous applause / response（自發的掌聲／回應）", "spontaneous idea（自發想法）"],
         commonPhrases: ["a spontaneous reaction / gesture（自發的反應／舉動）", "on a spontaneous impulse（出於一時自發衝動）"]
       },
       prohibit: {
-        zh: "禁止；阻止",
+        posZh: "(v.) 禁止；阻止",
+        zh: "(v.) 禁止；阻止",
         collocations: ["prohibit + O + from + V-ing（禁止……做某事）", "strictly prohibit（嚴格禁止）"],
         commonPhrases: ["prohibit sb. from doing sth.（禁止某人做某事）", "be strictly prohibited by law（依法嚴格禁止）"]
       },
       hesitate: {
-        zh: "猶豫；躊躇",
+        posZh: "(v.) 猶豫；躊躇",
+        zh: "(v.) 猶豫；躊躇",
         collocations: ["hesitate to + V（猶豫是否做……）", "without hesitation（毫不猶豫）"],
         commonPhrases: ["without hesitation（毫不猶豫）", "hesitate to + 原形動詞（猶豫做……）"]
       },
       accumulate: {
-        zh: "累積；積聚",
+        posZh: "(v.) 累積；積聚",
+        zh: "(v.) 累積；積聚",
         collocations: ["accumulate experience / data（累積經驗／數據）", "gradually accumulate（逐漸累積）"],
         commonPhrases: ["accumulate wealth / knowledge over time（隨時間累積財富／知識）", "pile up / accumulate（堆積／累積）"]
       },
       mitigate: {
-        zh: "減輕；緩和",
+        posZh: "(v.) 減輕；緩和",
+        zh: "(v.) 減輕；緩和",
         collocations: ["mitigate risks / impacts（減輕風險／衝擊）", "mitigate damage（減緩損害）"],
         commonPhrases: ["mitigate the effects of（減輕……的影響）", "take steps to mitigate（採取措施減緩）"]
       },
       compelling: {
-        zh: "令人信服的；引人入勝的",
+        posZh: "(adj.) 令人信服的；引人入勝的",
+        zh: "(adj.) 令人信服的；引人入勝的",
         collocations: ["compelling evidence / argument（令人信服的證據／論點）", "a compelling reason（充分理由）"],
         commonPhrases: ["a compelling argument / case（令人信服的論點／理由）", "find sth. compelling（覺得某事很有說服力／吸引人）"]
       },
       deteriorate: {
-        zh: "惡化；變壞",
+        posZh: "(v.) 惡化；變壞",
+        zh: "(v.) 惡化；變壞",
         collocations: ["deteriorate rapidly（迅速惡化）", "condition deteriorates（狀況惡化）"],
         commonPhrases: ["deteriorate into + N（惡化成……）", "go from bad to worse / deteriorate（惡化）"]
       },
       foster: {
-        zh: "促進；培養",
+        posZh: "(v.) 促進；培養；(adj.) 寄養的",
+        zh: "(v.) 促進；培養；(adj.) 寄養的",
         collocations: ["foster innovation / cooperation（促進創新／合作）", "foster trust（培養信任）"],
         commonPhrases: ["foster a sense of belonging（培養歸屬感）", "foster mutual understanding（促進相互理解）"]
       },
       verify: {
-        zh: "核實；查證",
+        posZh: "(v.) 核實；查證",
+        zh: "(v.) 核實；查證",
         collocations: ["verify accuracy / sources（核實準確度／來源）", "independently verify（獨立查證）"],
         commonPhrases: ["verify sth. against + N（對照……核實某事）", "verify the authenticity of（查證……的真實性）"]
       },
       adhere: {
-        zh: "遵守；黏附",
+        posZh: "(v.) 遵守；黏附；堅持",
+        zh: "(v.) 遵守；黏附；堅持",
         collocations: ["adhere to standards / rules（遵守標準／規定）", "adhere to a schedule（遵循時程）"],
         commonPhrases: ["adhere to principles / regulations（遵守原則／法規）", "stick to / adhere to（堅守／遵守）"]
       },
       exacerbate: {
-        zh: "使惡化；加劇",
+        posZh: "(v.) 使惡化；加劇",
+        zh: "(v.) 使惡化；加劇",
         collocations: ["exacerbate tensions / problems（加劇緊張／問題）", "further exacerbate（進一步惡化）"],
         commonPhrases: ["exacerbate an existing problem（加劇既有問題）", "add fuel to the fire / exacerbate（火上加油／加劇）"]
       },
       endorse: {
-        zh: "背書；支持；認可",
+        posZh: "(v.) 背書；支持；認可",
+        zh: "(v.) 背書；支持；認可",
         collocations: ["endorse a policy / candidate（支持政策／候選人）", "widely endorsed（獲廣泛認可）"],
         commonPhrases: ["endorse a proposal / standard（認可提案／標準）", "give one's endorsement to（給予……背書支持）"]
       },
       reconcile: {
-        zh: "調和；使一致",
+        posZh: "(v.) 調和；使一致；使和解",
+        zh: "(v.) 調和；使一致；使和解",
         collocations: ["reconcile differences（調和分歧）", "reconcile A with B（使 A 與 B 協調一致）"],
         commonPhrases: ["reconcile A with B（使 A 與 B 相容／一致）", "reconcile differences between（調和……之間的分歧）"]
       },
       obsolete: {
-        zh: "過時的；淘汰的",
+        posZh: "(adj.) 過時的；淘汰的；(v.) 使淘汰",
+        zh: "(adj.) 過時的；淘汰的；(v.) 使淘汰",
         collocations: ["become obsolete（變得過時）", "obsolete equipment / methods（淘汰的設備／方法）"],
         commonPhrases: ["render sth. obsolete（使某物淘汰／過時）", "out of date / obsolete（過時的）"]
       },
       stringent: {
-        zh: "嚴格的；苛刻的",
+        posZh: "(adj.) 嚴格的；苛刻的",
+        zh: "(adj.) 嚴格的；苛刻的",
         collocations: ["stringent regulations / standards（嚴格的法規／標準）", "enforce stringent rules（執行嚴格規定）"],
         commonPhrases: ["impose / enforce stringent controls（實施／執行嚴格管制）", "meet stringent requirements（符合嚴格要求）"]
       },
       plausible: {
-        zh: "看似合理的；可信的",
+        posZh: "(adj.) 看似合理的；可信的",
+        zh: "(adj.) 看似合理的；可信的",
         collocations: ["a plausible explanation（看似合理的解釋）", "sound plausible（聽起來合理）"],
         commonPhrases: ["a plausible excuse / theory（看似合理的藉口／理論）", "seem plausible at first glance（乍看之下合理）"]
       },
       culminate: {
-        zh: "達到頂點；以……告終",
+        posZh: "(v.) 達到頂點；以……告終",
+        zh: "(v.) 達到頂點；以……告終",
         collocations: ["culminate in（最終演變為／以……告終）", "culminate in success（最終圓滿成功）"],
         commonPhrases: ["culminate in + N（最終以……收場／達成……）", "reach a climax / culminate（達到高潮／頂點）"]
       },
       discrepancy: {
-        zh: "差異；不一致",
+        posZh: "(n.) 差異；不一致",
+        zh: "(n.) 差異；不一致",
         collocations: ["a discrepancy between A and B（A 與 B 之間的差異）", "explain the discrepancy（解釋差異）"],
         commonPhrases: ["a discrepancy between A and B（A 與 B 之間的落差）", "account for a discrepancy（解釋差異原因）"]
       },
       pervasive: {
-        zh: "普遍存在的；滲透的",
+        posZh: "(adj.) 普遍存在的；滲透的",
+        zh: "(adj.) 普遍存在的；滲透的",
         collocations: ["a pervasive influence（普遍存在的影響）", "pervasive use（普遍使用）"],
         commonPhrases: ["have a pervasive influence on（對……有普遍影響）", "become pervasive across（在……普遍存在）"]
       },
       bolster: {
-        zh: "加強；支持；提振",
+        posZh: "(v.) 加強；支持；提振；(n.) 靠墊；支撐物",
+        zh: "(v.) 加強；支持；提振；(n.) 靠墊；支撐物",
         collocations: ["bolster confidence / morale（提振信心／士氣）", "bolster defenses（加強防禦）"],
         commonPhrases: ["bolster one's confidence（提振信心）", "bolster support for（加強對……的支持）"]
       },
       detrimental: {
-        zh: "有害的；不利的",
+        posZh: "(adj.) 有害的；不利的",
+        zh: "(adj.) 有害的；不利的",
         collocations: ["be detrimental to（對……有害）", "detrimental effects（不良影響）"],
         commonPhrases: ["be detrimental to + N（對……有害／不利）", "do harm to / be detrimental to（損害……）"]
       },
       anticipate: {
-        zh: "預期；預料",
+        posZh: "(v.) 預期；預料；期待",
+        zh: "(v.) 預期；預料；期待",
         collocations: ["anticipate demand / challenges（預期需求／挑戰）", "widely anticipated（備受預期）"],
         commonPhrases: ["anticipate problems in advance（預先料到問題）", "look forward to / anticipate（期待／預料）"]
       },
       comprehend: {
-        zh: "理解；領會",
+        posZh: "(v.) 理解；領會",
+        zh: "(v.) 理解；領會",
         collocations: ["comprehend instructions / concepts（理解指令／概念）", "readily comprehend（迅速理解）"],
         commonPhrases: ["beyond comprehension（難以理解的）", "fully comprehend the meaning（充分理解含義）"]
       },
       substantiate: {
-        zh: "證實；提供證據支持",
+        posZh: "(v.) 證實；提供證據支持",
+        zh: "(v.) 證實；提供證據支持",
         collocations: ["substantiate a claim / theory（證實說法／理論）", "substantiate findings（佐證研究結果）"],
         commonPhrases: ["substantiate a claim with evidence（以證據佐證說法）", "back up / substantiate（支持／證實）"]
       },
       distinguish: {
-        zh: "區分；辨別",
+        posZh: "(v.) 區分；辨別",
+        zh: "(v.) 區分；辨別",
         collocations: ["distinguish A from B（區分 A 與 B）", "distinguish between A and B（分辨 A 與 B 之間差異）"],
         commonPhrases: ["distinguish ... from ...（將……與……區分開來）", "distinguish between ... and ...（區分……與……）"]
+      },
+      forbid: {
+        posZh: "(v.) 禁止；不准",
+        zh: "(v.) 禁止；不准",
+        collocations: ["forbid + O + to V（禁止……做某事）", "strictly forbidden（嚴格禁止）"],
+        commonPhrases: ["forbid sb. from doing sth.（禁止某人做某事）", "weather permitting / forbidden（視天氣而定／禁止）"]
+      },
+      postpone: {
+        posZh: "(v.) 延期；延後",
+        zh: "(v.) 延期；延後",
+        collocations: ["postpone a meeting / trip（延後會議／行程）", "postpone doing sth.（延後做某事）"],
+        commonPhrases: ["put off / postpone（延後）", "postpone until + 時間（延至……）"]
+      },
+      eager: {
+        posZh: "(adj.) 渴望的；熱切的",
+        zh: "(adj.) 渴望的；熱切的",
+        collocations: ["be eager to + V（渴望做……）", "eager learners（求知若渴的學習者）"],
+        commonPhrases: ["be eager for + N（渴望獲得……）", "be eager to + V（急切想做……）"]
+      },
+      endure: {
+        posZh: "(v.) 忍受；持久；持續存在",
+        zh: "(v.) 忍受；持久；持續存在",
+        collocations: ["endure hardships（忍受艱苦）", "endure over time（隨時間持續）"],
+        commonPhrases: ["endure for decades（持續數十年）", "endure through + 困境（熬過……）"]
       }
     };
 
     const PHRASE_GLOSSARY = {
       "distinguish ... from ...": {
-        zh: "將……與……區分開來",
+        zh: "(phr.) 將……與……區分開來",
+        collocations: ["distinguish facts from rumors（分辨事實與謠言）", "distinguish A from B"],
         related: ["distinguish between ... and ...（區分……與……）", "tell ... apart（分辨出……）"],
         usage: "distinguish + 對象 A + from + 對象 B，強調辨別兩者差異。例：Readers must distinguish real news from fake news."
       },
       "distinguish between ... and ...": {
-        zh: "區分……與……（之間的不同）",
+        zh: "(phr.) 區分……與……（之間的不同）",
+        collocations: ["distinguish between A and B", "distinguish between cause and effect"],
         related: ["distinguish ... from ...（將……與……區分開來）", "draw a distinction between（在……之間劃分界線）"],
         usage: "distinguish between + A + and + B，常接兩個並列名詞或子句。例：It is important to distinguish between fact and opinion."
       },
       "in other words": {
-        zh: "換句話說；也就是說",
+        zh: "(phr.) 換句話說；也就是說",
+        collocations: ["in other words, ...（換句話說，……）"],
         related: ["that is to say（也就是說）", "put differently（換言之）"],
         usage: "用來用更清楚或更簡潔的方式重述前一句的意思。"
       },
       "all in all": {
-        zh: "總而言之；整體來說",
+        zh: "(phr.) 總而言之；整體來說",
+        collocations: ["all in all, it was a success（總而言之，這是成功的）"],
         related: ["on the whole（大體而言）", "in summary（總結來說）"],
         usage: "常用於段落或全文結尾，對整體情況作總結。"
       },
       "it turns out": {
-        zh: "結果發現；原來",
+        zh: "(phr.) 結果發現；原來",
+        collocations: ["it turns out that...（結果發現……）"],
         related: ["turn out to be + N/Adj（結果證明是……）", "as it happens（碰巧；事實上）"],
         usage: "表示事情的最終結果或出乎意料的真相。"
       },
       "what is more": {
-        zh: "此外；更重要的是",
+        zh: "(phr.) 此外；更重要的是",
+        collocations: ["what is more, ...（此外，更重要的是……）"],
         related: ["moreover（此外）", "furthermore（再者）"],
         usage: "用來補充額外資訊，並常帶有進一步加強語氣的效果。"
       },
       "responsive to": {
-        zh: "對……有反應的；敏銳回應……的",
+        zh: "(phr.) 對……有反應的；敏銳回應……的",
+        collocations: ["be responsive to needs / changes（對需求／變化作出回應）"],
         related: ["react to（對……作出反應）", "sensitive to（對……敏感的）"],
         usage: "形容人或系統對外界刺激、需求或變化能迅速作出回應。"
       },
       "considerate of": {
-        zh: "體貼……的；替……著想的",
+        zh: "(phr.) 體貼……的；替……著想的",
+        collocations: ["be considerate of others（替他人著想）"],
         related: ["thoughtful of（體貼的）", "mindful of（留心……的）"],
         usage: "be considerate of + 他人／他人感受，指行事顧慮到別人的處境。"
       },
       "tolerant with": {
-        zh: "對……寬容的",
+        zh: "(phr.) 對……寬容的",
+        collocations: ["be tolerant with beginners（對初學者寬容）"],
         related: ["tolerant of（能容忍……的）", "patient with（對……有耐心的）"],
         usage: "be tolerant with + 人（或 tolerant of + 行為／差異），表示願意包容不同情況。"
       },
       "meant to be": {
-        zh: "本意是……；注定要……的",
+        zh: "(phr.) 本意是……；注定要……的",
+        collocations: ["be meant to be a bridge（本意是作為橋樑）"],
         related: ["intended to be（打算成為……的）", "supposed to be（理應是……的）"],
         usage: "可指設計或規劃的初衷，也可指命中注定的安排。"
       },
       "brought up as": {
-        zh: "被撫養長大成為……；以……身分養大",
+        zh: "(phr.) 被撫養長大成為……；以……身分養大",
+        collocations: ["be brought up as a bilingual speaker（以雙語環境長大）"],
         related: ["bring up（撫養長大；提出）", "raise ... as（把……養育成……）"],
         usage: "常用被動式 be brought up as，指在成長過程中被培養或教導成某種角色／觀念。"
       },
       "passed on to": {
-        zh: "傳承給……；轉交給……",
+        zh: "(phr.) 傳承給……；轉交給……",
+        collocations: ["pass traditions on to the next generation（將傳統傳承給下一代）"],
         related: ["pass down to（流傳給後代）", "hand over to（移交給……）"],
         usage: "指將知識、傳統、技藝或責任傳遞給下一代或他人。"
       },
       "account for": {
-        zh: "占（比例）；解釋；說明……的原因",
+        zh: "(phr.) 占（比例）；解釋；說明……的原因",
+        collocations: ["account for 30% of...（占……的 30%）", "account for the delay（解釋延誤原因）"],
         related: ["explain why（解釋原因）", "make up（構成；占）"],
         usage: "學測高頻片語，兼具「解釋原因」與「占某個比例／數量」兩大用法。"
       },
       "be reluctant to": {
-        zh: "不情願……；勉強……",
+        zh: "(phr.) 不情願……；勉強……",
+        collocations: ["be reluctant to admit（不情願承認）"],
         related: ["feel reluctant about + N（對……感到猶豫）", "hesitate to + V（猶豫做……）"],
         usage: "主詞 + be reluctant to + 原形動詞，表達內心抗拒或有所顧慮。"
       },
       "be eligible for": {
-        zh: "有資格獲得……；符合……條件",
+        zh: "(phr.) 有資格獲得……；符合……條件",
+        collocations: ["be eligible for a scholarship（有資格申請獎學金）"],
         related: ["be eligible to + V（有資格做……）", "meet eligibility criteria（符合資格標準）"],
         usage: "主詞 + be eligible for + 名詞，強調符合既定資格。"
       },
       "be vulnerable to": {
-        zh: "容易受到……傷害／影響",
+        zh: "(phr.) 容易受到……傷害／影響",
+        collocations: ["be vulnerable to cyberattacks / droughts（易受網路攻擊／乾旱影響）"],
         related: ["build resilience against（建立對……的韌性）", "pose a threat to（對……構成威脅）"],
         usage: "主詞 + be vulnerable to + 名詞，表示缺乏足夠防護或抗力。"
       },
       "have a profound impact on": {
-        zh: "對……產生深遠影響",
+        zh: "(phr.) 對……產生深遠影響",
+        collocations: ["have a profound impact on society（對社會產生深遠影響）"],
         related: ["exert a profound influence on（對……產生深遠影響）", "a profound shift in（……的深刻轉變）"],
         usage: "指長期且深入的改變。"
       },
       "allocate resources to": {
-        zh: "將資源分配給……",
+        zh: "(phr.) 將資源分配給……",
+        collocations: ["allocate resources to urgent tasks（將資源分配給急迫任務）"],
         related: ["allocate a budget for（為……編列預算）", "distribute ... among / to（分配……給……）"],
         usage: "allocate + 資源／經費／時間 + to + 對象或用途。"
       }
     };
+
+    function formatPosAndMeaning(word) {
+      const w = String(word || "").trim().toLowerCase();
+      if (WORD_GLOSSARY[w]) {
+        return WORD_GLOSSARY[w].posZh || WORD_GLOSSARY[w].zh;
+      }
+      if (PHRASE_GLOSSARY[w]) {
+        return PHRASE_GLOSSARY[w].zh;
+      }
+      if (w.endsWith("tion") || w.endsWith("ment") || w.endsWith("ness") || w.endsWith("ity") || w.endsWith("cy")) {
+        return `(n.) ${w} 相關名詞`;
+      }
+      if (w.endsWith("ous") || w.endsWith("ive") || w.endsWith("able") || w.endsWith("ible") || w.endsWith("ent") || w.endsWith("ant")) {
+        return `(adj.) ${w} 相關形容詞`;
+      }
+      if (w.endsWith("ly")) {
+        return `(adv.) ${w} 相關副詞`;
+      }
+      return `(v. / n.) ${w}（核心詞彙）`;
+    }
+
+    function isPureEnglishSelection(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) return false;
+      if (/[\u4e00-\u9fff\u3400-\u4dbf\uff00-\uffef]/.test(trimmed)) {
+        return false;
+      }
+      const hasLetters = /[a-zA-Z]/.test(trimmed);
+      if (!hasLetters) return false;
+      const allowedOnly = /^[a-zA-Z0-9\s.,'"()\-–—…/]+$/;
+      return allowedOnly.test(trimmed);
+    }
+
+    function isPhraseCandidate(cleanedText) {
+      const lower = cleanedText.toLowerCase().trim();
+      if (PHRASE_GLOSSARY[lower]) return true;
+      const words = lower.split(/\s+/).filter(Boolean);
+      return words.length >= 2;
+    }
+
+    function extractPhraseFromLongText(cleanedText) {
+      const lower = cleanedText.replace(/\s+/g, " ").trim().toLowerCase();
+      if (PHRASE_GLOSSARY[lower]) {
+        return lower;
+      }
+      for (const key of Object.keys(PHRASE_GLOSSARY)) {
+        const pattern = key.replace(/\.\.\./g, "[\\w\\s'-]+").replace(/\s+/g, "\\s+");
+        try {
+          const rx = new RegExp(`\\b${pattern}\\b`, "i");
+          const m = lower.match(rx);
+          if (m && m[0]) {
+            return m[0].trim();
+          }
+        } catch (err) {
+          // Ignore invalid regex
+        }
+      }
+      const words = cleanedText.replace(/[^a-zA-Z\s'-]/g, " ").trim().split(/\s+/).filter(Boolean);
+      if (words.length > 4) {
+        return words.slice(0, 4).join(" ").toLowerCase();
+      }
+      return words.join(" ").toLowerCase();
+    }
+
+    function analyzeEnglishSelection(rawText) {
+      if (!isPureEnglishSelection(rawText)) {
+        return { error: "防呆提醒：僅允許反白純英文內容放入錯題本，非英文內容已阻擋。" };
+      }
+      const cleaned = String(rawText || "").replace(/\s+/g, " ").trim();
+      if (isPhraseCandidate(cleaned)) {
+        const extracted = extractPhraseFromLongText(cleaned);
+        const detected = detectPhraseFromSelection(extracted);
+        return {
+          type: "phrase",
+          phraseObj: {
+            phrase: extracted,
+            rawSelected: cleaned,
+            zh: detected.zh,
+            collocations: detected.collocations || [],
+            related: detected.related || [],
+            usage: detected.usage
+          }
+        };
+      }
+      const single = cleaned.toLowerCase().replace(/[^a-z'-]/g, "");
+      if (!single) {
+        return { error: "防呆提醒：請選取有效的英文單字或片語。" };
+      }
+      return {
+        type: "word",
+        word: single
+      };
+    }
 
     function detectPhraseFromSelection(rawText) {
       const cleaned = String(rawText || "").replace(/\s+/g, " ").trim();
@@ -1296,6 +1580,7 @@
           phrase: lower,
           rawSelected: cleaned,
           zh: g.zh,
+          collocations: g.collocations || [],
           related: g.related || [],
           usage: g.usage
         };
@@ -1305,7 +1590,8 @@
         return {
           phrase: "distinguish ... from ...",
           rawSelected: cleaned,
-          zh: "將……與……區分開來",
+          zh: "(phr.) 將……與……區分開來",
+          collocations: ["distinguish A from B（區分 A 與 B）"],
           related: [
             "distinguish between ... and ...（區分……與……）",
             "tell A apart from B（分辨 A 與 B）"
@@ -1318,7 +1604,8 @@
         return {
           phrase: "distinguish between ... and ...",
           rawSelected: cleaned,
-          zh: "區分……與……",
+          zh: "(phr.) 區分……與……",
+          collocations: ["distinguish between A and B（區分 A 與 B 之間差異）"],
           related: [
             "distinguish ... from ...（將……與……區分開來）",
             "draw a distinction between（區分……）"
@@ -1346,6 +1633,7 @@
             phrase: pat.canon,
             rawSelected: cleaned,
             zh: g.zh,
+            collocations: g.collocations || [],
             related: g.related || [],
             usage: `${g.usage}（由選取內容「${cleaned}」自動偵測）`
           };
@@ -1353,11 +1641,12 @@
       }
 
       return {
-        phrase: cleaned,
+        phrase: lower,
         rawSelected: cleaned,
-        zh: "自訂／選取片語",
-        related: [`搭配例句記憶「${cleaned}」的詞性與語境`],
-        usage: `片語「${cleaned}」：已收錄至錯題本片語區，建議結合上下文例句加強記憶。`
+        zh: `(phr.) ${lower}（片語／搭配結構）`,
+        collocations: [`${lower} + 受詞／介系詞片語`],
+        related: [`搭配例句記憶「${lower}」的詞性與語境`],
+        usage: `片語「${lower}」：已自動偵測並收錄至錯題本片語區，建議結合上下文例句加強記憶。`
       };
     }
 
@@ -1451,56 +1740,61 @@
       {
         id: "pq_1",
         prompt: "A survey shows that the new transit pass cuts commuting costs; ______, it encourages people to leave their cars at home.",
+        sentenceZh: "一項調查顯示新通勤票證能降低通勤成本；更重要的是，它鼓勵人們把車留在家裡。",
+        difficultVocab: [
+          { word: "commuting", meaning: "(n.) 通勤；(adj.) 通勤的" },
+          { word: "encourage", meaning: "(v.) 鼓勵；促進" }
+        ],
         options: ["what is more", "in other words", "all in all", "it turns out"],
         answer: "what is more",
         phrase: "what is more",
         isPhraseQuestion: true,
-        explanation: "片語搭配 what is more 意為「此外、更重要的是」，用來補充另一項正面效益（比照 115 學測第 11 題語用片語考法）。"
+        explanation: "what is more 意為「此外、更重要的是」，用來補充另一項正面效益。"
       },
       {
         id: "pq_2",
         prompt: "Young saplings are particularly ______ sudden frosts before their bark grows thick enough.",
+        sentenceZh: "在樹皮長得夠厚之前，幼苗特別容易受到突如其來的霜凍影響。",
+        difficultVocab: [
+          { word: "saplings", meaning: "(n.) 幼苗；小樹" },
+          { word: "frosts", meaning: "(n.) 霜；霜凍；(v.) 結霜；覆蓋霜花" },
+          { word: "bark", meaning: "(n.) 樹皮；狗吠聲；(v.) 吠叫；大聲呵斥" }
+        ],
         options: ["responsive to", "considerate of", "tolerant with", "eligible for"],
         answer: "responsive to",
         phrase: "responsive to",
         isPhraseQuestion: true,
-        explanation: "形容詞片語搭配 responsive to 指「對……有反應／易受影響」，符合幼苗對霜凍的敏感反應（比照 115 學測第 15 題形容詞＋介系詞搭配）。"
+        explanation: "responsive to 指「對……有反應／易受影響」，符合幼苗對霜凍的敏感反應。"
       },
       {
         id: "pq_3",
         prompt: "The community repair café was ______ a neighborhood hub where residents fix broken items together.",
+        sentenceZh: "這間社區修理咖啡館原本打算成為一個鄰里交流中心，讓居民一起修理損壞的物品。",
+        difficultVocab: [
+          { word: "neighborhood", meaning: "(n.) 鄰里；社區；(adj.) 鄰近的" },
+          { word: "residents", meaning: "(n.) 居民；住戶" }
+        ],
         options: ["meant to be", "brought up as", "passed on to", "accounted for"],
         answer: "meant to be",
         phrase: "meant to be",
         isPhraseQuestion: true,
-        explanation: "片語動詞 be meant to be 意為「原本打算成為／本意是」，符合設立修理咖啡館的初衷（比照 115 學測第 18 題片語動詞考法）。"
+        explanation: "be meant to be 意為「原本打算成為／本意是」，符合設立修理咖啡館的初衷。"
       },
       {
         id: "pq_4",
         prompt: "The sensor looked faulty at first; ______, it was simply picking up reflections from wet pavement.",
+        sentenceZh: "感測器一開始看起來故障了；結果發現，它只是偵測到潮濕路面的反光。",
+        difficultVocab: [
+          { word: "sensor", meaning: "(n.) 感測器；感應器" },
+          { word: "faulty", meaning: "(adj.) 有瑕疵的；故障的" },
+          { word: "reflections", meaning: "(n.) 倒影；反光；沉思" },
+          { word: "pavement", meaning: "(n.) 人行道；路面" }
+        ],
         options: ["it turns out", "all in all", "in other words", "what is more"],
         answer: "it turns out",
         phrase: "it turns out",
         isPhraseQuestion: true,
-        explanation: "片語 it turns out 意為「結果發現、原來」，用於揭曉看似故障背後的實際原因。"
-      },
-      {
-        id: "pq_5",
-        prompt: "Good teammates are ______ others' workload during peak deadlines and step in to help.",
-        options: ["considerate of", "tolerant with", "responsive to", "reluctant to"],
-        answer: "considerate of",
-        phrase: "considerate of",
-        isPhraseQuestion: true,
-        explanation: "形容詞介系詞搭配 be considerate of + 人/事 指「體貼……、替……著想」。"
-      },
-      {
-        id: "pq_6",
-        prompt: "Traditional boat-building skills were ______ younger apprentices through hands-on workshops.",
-        options: ["passed on to", "meant to be", "brought up as", "vulnerable to"],
-        answer: "passed on to",
-        phrase: "passed on to",
-        isPhraseQuestion: true,
-        explanation: "片語動詞 pass sth. on to sb. 指「將技藝／知識傳承或轉交給……」。"
+        explanation: "it turns out 意為「結果發現、原來」，用於揭曉看似故障背後的實際原因。"
       }
     ];
 
@@ -1508,90 +1802,198 @@
       {
         id: "sw_1",
         prompt: "Ignoring early safety warnings forced the crew to face severe ______ later on.",
+        sentenceZh: "忽略早期的安全警訊迫使工作人員在日後面對嚴重的後果。",
+        difficultVocab: [
+          { word: "warnings", meaning: "(n.) 警告；警訊" },
+          { word: "crew", meaning: "(n.) 工作人員；機組人員；(v.) 擔任船員／組員" },
+          { word: "severe", meaning: "(adj.) 嚴重的；嚴厲的" }
+        ],
         options: ["consequence", "consensus", "fluctuate", "spontaneous"],
         answer: "consequence",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "consequence 為可數名詞「後果」，指忽略早期安全警訊所帶來的嚴重後果。"
+        explanation: "(n.) consequence 意為「後果；結果」，指忽略早期安全警訊所帶來的嚴重後果。"
       },
       {
         id: "sw_2",
         prompt: "Clean water and healthy wetlands are essential to ______ local biodiversity over decades.",
+        sentenceZh: "乾淨的水源與健康的濕地對於在數十年間維持當地的生物多樣性至關重要。",
+        difficultVocab: [
+          { word: "wetlands", meaning: "(n.) 濕地" },
+          { word: "essential", meaning: "(adj.) 必要的；至關重要的；(n.) 必需品" },
+          { word: "biodiversity", meaning: "(n.) 生物多樣性" }
+        ],
         options: ["sustain", "diminish", "undermine", "scrutinize"],
         answer: "sustain",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "sustain 意為「維持、支撐」，指讓在地生物多樣性長期延續。"
+        explanation: "(v.) sustain 意為「維持；支撐」，指讓在地生物多樣性長期延續。"
       },
       {
         id: "sw_3",
         prompt: "Brief rest intervals during marathon study hours can effectively ______ eye strain.",
+        sentenceZh: "在長時間馬拉松式的讀書時段中安排短暫休息，能有效緩解眼睛疲勞。",
+        difficultVocab: [
+          { word: "intervals", meaning: "(n.) 間隔；休息空檔" },
+          { word: "marathon", meaning: "(n.) 馬拉松；長時間耐力活動；(adj.) 馬拉松式的" },
+          { word: "strain", meaning: "(n.) 疲勞；壓力；拉傷；(v.) 緊張；拉傷" }
+        ],
         options: ["alleviate", "fluctuate", "allocate", "implement"],
         answer: "alleviate",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "alleviate 意為「減輕、緩解」，常搭配 eye strain、fatigue、pain。"
+        explanation: "(v.) alleviate 意為「減輕；緩解」，常搭配 eye strain、fatigue、pain。"
       },
       {
         id: "sw_4",
         prompt: "Because the contract wording remained ______, both sides interpreted the clause differently.",
+        sentenceZh: "由於合約措辭仍含糊不清，雙方對該條款做出了不同的解讀。",
+        difficultVocab: [
+          { word: "contract", meaning: "(n.) 合約；契約；(v.) 訂立契約；感染；縮短" },
+          { word: "interpreted", meaning: "(v.) 解讀；詮釋；口譯" },
+          { word: "clause", meaning: "(n.) 條款；子句" }
+        ],
         options: ["ambiguous", "resilient", "profound", "eligible"],
         answer: "ambiguous",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "ambiguous 指「模稜兩可的、語意不清的」。"
+        explanation: "(adj.) ambiguous 指「模稜兩可的；含糊不清的」。"
       },
       {
         id: "sw_5",
         prompt: "Before proposing the renovation, architects checked whether the plan was financially ______.",
+        sentenceZh: "在提出整修計畫前，建築師確認該方案在財務上是否可行。",
+        difficultVocab: [
+          { word: "proposing", meaning: "(v.) 提議；提出；求婚" },
+          { word: "renovation", meaning: "(n.) 整修；翻新" },
+          { word: "financially", meaning: "(adv.) 在財務上；在資金上" }
+        ],
         options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
         answer: "feasible",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "feasible 意為「可行的、行得通的」。"
+        explanation: "(adj.) feasible 意為「可行的；行得通的」。"
       },
       {
         id: "sw_6",
         prompt: "As urban traffic grows heavier, periodic route adjustments become ______.",
+        sentenceZh: "隨著都市交通愈來愈壅塞，定期調整路線變得無可避免。",
+        difficultVocab: [
+          { word: "periodic", meaning: "(adj.) 定期的；週期性的" },
+          { word: "adjustments", meaning: "(n.) 調整；適應" }
+        ],
         options: ["inevitable", "ambiguous", "resilient", "explicit"],
         answer: "inevitable",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "inevitable 意為「不可避免的、必然的」。"
+        explanation: "(adj.) inevitable 意為「不可避免的；必然的」。"
       },
       {
         id: "sw_7",
         prompt: "Demand for seasonal fruit tends to ______ sharply across weather shifts.",
+        sentenceZh: "當季水果的需求往往會隨著天氣變化而劇烈波動。",
+        difficultVocab: [
+          { word: "demand", meaning: "(n.) 需求；要求；(v.) 要求；需要" },
+          { word: "seasonal", meaning: "(adj.) 季節性的" },
+          { word: "sharply", meaning: "(adv.) 劇烈地；急遽地；銳利地" }
+        ],
         options: ["fluctuate", "allocate", "sustain", "alleviate"],
         answer: "fluctuate",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "fluctuate 指「波動、起伏」。"
+        explanation: "(v.) fluctuate 指「波動；起伏」。"
       },
       {
         id: "sw_8",
         prompt: "School administrators will ______ the new recycling system at the start of next semester.",
+        sentenceZh: "校方行政人員將在下學期初實施新的資源回收制度。",
+        difficultVocab: [
+          { word: "administrators", meaning: "(n.) 行政人員；管理員" },
+          { word: "semester", meaning: "(n.) 學期" }
+        ],
         options: ["implement", "diminish", "fluctuate", "reluctant"],
         answer: "implement",
         phrase: "",
         isPhraseQuestion: false,
-        explanation: "implement 意為「實施、執行」。"
+        explanation: "(v.) implement 意為「實施；執行」。"
+      },
+      {
+        id: "sw_9",
+        prompt: "Misleading rumors can quickly ______ public trust in local health agencies.",
+        sentenceZh: "誤導性的謠言很快就會削弱大眾對地方衛生機構的信任。",
+        difficultVocab: [
+          { word: "misleading", meaning: "(adj.) 誤導人的；具欺騙性的" },
+          { word: "rumors", meaning: "(n.) 謠言；傳聞" },
+          { word: "agencies", meaning: "(n.) 機構；代理處" }
+        ],
+        options: ["undermine", "bolster", "verify", "foster"],
+        answer: "undermine",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) undermine 意為「削弱；破壞」。"
+      },
+      {
+        id: "sw_10",
+        prompt: "Researchers must ______ experimental data before publishing their conclusions.",
+        sentenceZh: "研究人員在發表結論前，必須仔細查證實驗數據。",
+        difficultVocab: [
+          { word: "experimental", meaning: "(adj.) 實驗性的；實驗的" },
+          { word: "conclusions", meaning: "(n.) 結論；推論；結束" }
+        ],
+        options: ["verify", "exacerbate", "prohibit", "hesitate"],
+        answer: "verify",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) verify 意為「核實；查證」。"
+      },
+      {
+        id: "sw_11",
+        prompt: "Early flood barriers help ______ damage to low-lying coastal towns.",
+        sentenceZh: "及早設置的防洪設施有助於減輕低窪沿海城鎮的損害。",
+        difficultVocab: [
+          { word: "barriers", meaning: "(n.) 障礙；屏障；(v.) 以柵欄圍住" },
+          { word: "coastal", meaning: "(adj.) 沿海的；海岸的" }
+        ],
+        options: ["mitigate", "deteriorate", "fluctuate", "obsolete"],
+        answer: "mitigate",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) mitigate 意為「減輕；緩和」。"
+      },
+      {
+        id: "sw_12",
+        prompt: "Only applicants who meet every requirement are ______ for the exchange grant.",
+        sentenceZh: "只有符合每一項條件的申請者才有資格獲得這筆交換獎助金。",
+        difficultVocab: [
+          { word: "applicants", meaning: "(n.) 申請者" },
+          { word: "requirement", meaning: "(n.) 要求；必要條件" },
+          { word: "grant", meaning: "(n.) 補助款；獎助金；(v.) 給予；准予" }
+        ],
+        options: ["eligible", "ambiguous", "stringent", "plausible"],
+        answer: "eligible",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(adj.) eligible 意為「有資格的；合格的」，常搭配 be eligible for。"
       }
     ];
 
-    const BASE_VOCAB_BANK = Array.from({ length: 120 }, (_, idx) => {
-      const isPhraseSlot = idx % 5 === 1 || idx % 5 === 3;
-      if (isPhraseSlot) {
+    const BASE_VOCAB_BANK = Array.from({ length: 60 }, (_, idx) => {
+      const phrasePositions = new Set([1, 6]);
+      if (phrasePositions.has(idx % 10)) {
         const pq = PHRASE_QUESTIONS_POOL[idx % PHRASE_QUESTIONS_POOL.length];
         return {
           ...pq,
-          id: `v${idx + 1}`
+          id: `v${idx + 1}`,
+          prompt: idx < 10 ? pq.prompt : `${pq.prompt} (Set ${Math.floor(idx / 10) + 1})`,
+          isPhraseQuestion: true
         };
       }
       const sw = SINGLE_WORD_POOL[idx % SINGLE_WORD_POOL.length];
       return {
         ...sw,
-        id: `v${idx + 1}`
+        id: `v${idx + 1}`,
+        prompt: idx < 12 ? sw.prompt : `${sw.prompt} [Item #${idx + 1}]`,
+        isPhraseQuestion: false
       };
     });
 
@@ -1599,13 +2001,13 @@
       {
         id: "cloze_0",
         title: "克漏字 1：社區綠地與社區韌性",
-        passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods more __15__ during heat waves.",
+        passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods __15__ during heat waves.",
         questions: [
-          { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", phrase: "", zh: "alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
-          { num: 12, options: ["undermine", "decorate", "inherit", "multiply"], answer: "undermine", phrase: "", zh: "undermine 意為「削弱、破壞」，指糾紛可能破壞合作。" },
-          { num: 13, options: ["allocate tasks to", "get rid of", "look down on", "keep up with"], answer: "allocate tasks to", phrase: "allocate resources to", zh: "片語搭配 allocate tasks/resources to 意為「將任務／資源分配給……」。" },
-          { num: 14, options: ["diminish", "provoke", "imitate", "surrender"], answer: "diminish", phrase: "", zh: "diminish 意為「減少、減弱」，指綠地能減弱熱島效應。" },
-          { num: 15, options: ["resilient", "fragile", "passive", "indifferent"], answer: "resilient", phrase: "", zh: "resilient 意為「有韌性的、能調適恢復的」，符合高溫下的社區韌性。" }
+          { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", phrase: "", zh: "(v.) alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
+          { num: 12, options: ["undermine", "decorate", "inherit", "multiply"], answer: "undermine", phrase: "", zh: "(v.) undermine 意為「削弱、破壞」，指糾紛可能破壞合作。" },
+          { num: 13, options: ["allocate tasks to", "get rid of", "look down on", "keep up with"], answer: "allocate tasks to", phrase: "allocate resources to", zh: "(phr.) allocate tasks/resources to 意為「將任務／資源分配給……」。" },
+          { num: 14, options: ["diminish", "provoke", "imitate", "surrender"], answer: "diminish", phrase: "", zh: "(v.) diminish 意為「減少、減弱」，指綠地能減弱熱島效應。" },
+          { num: 15, options: ["more resilient", "most resilient", "resiliently", "resilience"], answer: "more resilient", phrase: "", isGrammarQuestion: true, zh: "比較級文法結構：making + 受詞 + 比較級形容詞 more resilient，表示比以往更具韌性。" }
         ]
       },
       {
@@ -1613,11 +2015,11 @@
         title: "克漏字 2：手寫筆記與學習策略",
         passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
         questions: [
-          { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", phrase: "", zh: "profound 意為「深遠的、深刻的」，指對複雜概念有更深入理解。" },
-          { num: 17, options: ["feasible", "hostile", "obscure", "reluctant"], answer: "feasible", phrase: "", zh: "feasible 意為「可行的」，指混合模式對考前複習最可行。" },
-          { num: 18, options: ["in other words", "what is more", "all in all", "it turns out"], answer: "in other words", phrase: "in other words", zh: "片語搭配 in other words 意為「換句話說」，用以補充說明如何訂定明確目標。" },
-          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", phrase: "", zh: "consequences 在此指「成果／結果」，與後文 cramming gains 相呼應。" },
-          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "fluctuate 指「波動、變動」，指即使行程有所變動仍能維持習慣。" }
+          { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", phrase: "", zh: "(adj.) profound 意為「深遠的、深刻的」，指對複雜概念有更深入理解。" },
+          { num: 17, options: ["feasible", "hostile", "obscure", "reluctant"], answer: "feasible", phrase: "", zh: "(adj.) feasible 意為「可行的」，指混合模式對考前複習最可行。" },
+          { num: 18, options: ["in other words", "what is more", "all in all", "it turns out"], answer: "in other words", phrase: "in other words", zh: "(phr.) in other words 意為「換句話說」，用以補充說明如何訂定明確目標。" },
+          { num: 19, options: ["consequences", "obstacles", "illusions", "complaints"], answer: "consequences", phrase: "", zh: "(n.) consequences 在此指「成果／結果」，與後文 cramming gains 相呼應。" },
+          { num: 20, options: ["fluctuate", "vanish", "freeze", "collide"], answer: "fluctuate", phrase: "", zh: "(v.) fluctuate 指「波動、變動」，指即使行程有所變動仍能維持習慣。" }
         ]
       },
       {
@@ -1625,11 +2027,11 @@
         title: "克漏字 3：海洋潮汐與沿海生態",
         passage: "Tidal marshes along coastlines act as natural buffers during storms. As seawater rises and falls, plants in these wetlands filter sediments and absorb excess nutrients. __11__, these marshes provide nurseries for young fish and shrimp. Local conservationists work closely with fishermen to __12__ net use in sensitive zones. When policymakers listen to both scientists and coastal residents, they can __13__ conservation and livelihoods. Over time, protecting tidal marshes proves __14__ to nearby towns facing rising sea levels, as it helps __15__ flood damage.",
         questions: [
-          { num: 11, options: ["what is more", "in other words", "it turns out", "all in all"], answer: "what is more", phrase: "what is more", zh: "片語搭配 what is more 意為「此外、更重要的是」，補充潮汐沼澤對魚蝦育苗的功能。" },
-          { num: 12, options: ["regulate", "abandon", "inflate", "erase"], answer: "regulate", phrase: "", zh: "regulate 意為「規範、管制」，指在敏感區域規範漁網使用。" },
-          { num: 13, options: ["reconcile", "separate", "provoke", "imitate"], answer: "reconcile", phrase: "", zh: "reconcile 意為「調和、兼顧」，指兼顧生態保育與生計。" },
-          { num: 14, options: ["beneficial to", "indifferent to", "suspicious of", "jealous of"], answer: "beneficial to", phrase: "be vulnerable to", zh: "形容詞片語搭配 beneficial to 指「對……有益」，符合保護沼澤對沿海城鎮的助益。" },
-          { num: 15, options: ["mitigate", "worsen", "delay", "conceal"], answer: "mitigate", phrase: "", zh: "mitigate 意為「減輕、緩和」，指減緩洪災損害。" }
+          { num: 11, options: ["what is more", "in other words", "it turns out", "all in all"], answer: "what is more", phrase: "what is more", zh: "(phr.) what is more 意為「此外、更重要的是」，補充潮汐沼澤對魚蝦育苗的功能。" },
+          { num: 12, options: ["regulate", "abandon", "inflate", "erase"], answer: "regulate", phrase: "", zh: "(v.) regulate 意為「規範、管制」，指在敏感區域規範漁網使用。" },
+          { num: 13, options: ["reconcile", "separate", "provoke", "imitate"], answer: "reconcile", phrase: "", zh: "(v.) reconcile 意為「調和、兼顧」，指兼顧生態保育與生計。" },
+          { num: 14, options: ["beneficial to", "indifferent to", "suspicious of", "jealous of"], answer: "beneficial to", phrase: "be vulnerable to", zh: "(phr.) beneficial to 指「對……有益」，符合保護沼澤對沿海城鎮的助益。" },
+          { num: 15, options: ["mitigate", "worsen", "delay", "conceal"], answer: "mitigate", phrase: "", zh: "(v.) mitigate 意為「減輕、緩和」，指減緩洪災損害。" }
         ]
       },
       {
@@ -1637,11 +2039,11 @@
         title: "克漏字 4：公眾科學與鳥類觀測",
         passage: "Citizen science projects invite everyday volunteers to record wildlife sightings on mobile apps. A single bird count may seem small; __16__, thousands of observations across regions reveal migration shifts earlier than isolated studies. Volunteers learn to __17__ closely related species by checking plumage and calls. Researchers also __18__ unusual records before adding them to open databases. __19__, public participation strengthens environmental awareness while giving scientists valuable long-term data that would otherwise __20__.",
         questions: [
-          { num: 16, options: ["it turns out", "all in all", "in other words", "meant to be"], answer: "it turns out", phrase: "it turns out", zh: "片語搭配 it turns out 意為「結果發現／原來」，帶出大量觀測能提早揭露遷徙變化。" },
-          { num: 17, options: ["distinguish", "confuse", "ignore", "reject"], answer: "distinguish", phrase: "distinguish ... from ...", zh: "distinguish 意為「區分、辨別」，指辨別外形相近的鳥類。" },
-          { num: 18, options: ["verify", "suppress", "distort", "postpone"], answer: "verify", phrase: "", zh: "verify 意為「核實、查證」，指研究人員在入庫前先核實異常紀錄。" },
-          { num: 19, options: ["all in all", "in other words", "what is more", "it turns out"], answer: "all in all", phrase: "all in all", zh: "片語搭配 all in all 意為「總而言之」，總結公民科學對環境意識與研究的雙重價值。" },
-          { num: 20, options: ["remain unavailable", "become obsolete", "turn into", "drop out"], answer: "remain unavailable", phrase: "", zh: "remain unavailable 指「維持無法取得／缺少」，指若無志工參與便難以取得長期數據。" }
+          { num: 16, options: ["it turns out", "all in all", "in other words", "meant to be"], answer: "it turns out", phrase: "it turns out", zh: "(phr.) it turns out 意為「結果發現／原來」，帶出大量觀測能提早揭露遷徙變化。" },
+          { num: 17, options: ["distinguish", "confuse", "ignore", "reject"], answer: "distinguish", phrase: "distinguish ... from ...", zh: "(v.) distinguish 意為「區分、辨別」，指辨別外形相近的鳥類。" },
+          { num: 18, options: ["verify", "suppress", "distort", "postpone"], answer: "verify", phrase: "", zh: "(v.) verify 意為「核實、查證」，指研究人員在入庫前先核實異常紀錄。" },
+          { num: 19, options: ["all in all", "in other words", "what is more", "it turns out"], answer: "all in all", phrase: "all in all", zh: "(phr.) all in all 意為「總而言之」，總結公民科學對環境意識與研究的雙重價值。" },
+          { num: 20, options: ["remain unavailable", "become obsolete", "turn into", "drop out"], answer: "remain unavailable", phrase: "", zh: "(phr.) remain unavailable 指「維持無法取得／缺少」，指若無志工參與便難以取得長期數據。" }
         ]
       },
       ...Array.from({ length: 14 }, (_, i) => {
@@ -1660,7 +2062,7 @@
           title: `克漏字 ${idx + 1}：${topicName}`,
           passage: isFirst
             ? `In modern planning around ${topicName}, clear communication helps participants __11__ realistic expectations. Organizers often __12__ time and materials to practical tasks that solve daily bottlenecks. When differences arise, teams try to __13__ conflicting needs through open dialogue. __14__, steady progress depends on habits that __15__ over time rather than one-day events.`
-            : `Discussions on ${topicName} show why careful preparation matters before launching a program. Coordinators review feedback to __16__ core priorities from minor distractions. __17__, participants learn how small adjustments can __18__ unnecessary friction. When rules stay __19__, members feel more confident and __20__ to contribute ideas.` ,
+            : `Discussions on ${topicName} show why careful preparation matters before launching a program. Coordinators review feedback to __16__ core priorities from minor distractions. __17__, participants learn how small adjustments can __18__ unnecessary friction. When rules stay __19__, members feel more confident and __20__ to contribute ideas.`,
           questions: [
             {
               num: baseNum,
@@ -1670,8 +2072,8 @@
               answer: isFirst ? "establish" : "distinguish",
               phrase: isFirst ? "" : "distinguish ... from ...",
               zh: isFirst
-                ? "establish expectations 指「建立合理預期」。"
-                : "distinguish core priorities from minor distractions 指「區分核心重點與次要干擾」。"
+                ? "(v.) establish expectations 指「建立合理預期」。"
+                : "(v.) distinguish core priorities from minor distractions 指「區分核心重點與次要干擾」。"
             },
             {
               num: baseNum + 1,
@@ -1681,8 +2083,8 @@
               answer: isFirst ? "allocate" : "what is more",
               phrase: isFirst ? "allocate resources to" : "what is more",
               zh: isFirst
-                ? "allocate time and materials to 指「分配時間與物料給……」。"
-                : "what is more 意為「此外、更重要的是」，補充後續效益。"
+                ? "(v.) allocate time and materials to 指「分配時間與物料給……」。"
+                : "(phr.) what is more 意為「此外、更重要的是」，補充後續效益。"
             },
             {
               num: baseNum + 2,
@@ -1692,8 +2094,8 @@
               answer: isFirst ? "reconcile" : "alleviate",
               phrase: "",
               zh: isFirst
-                ? "reconcile conflicting needs 指「調和衝突需求」。"
-                : "alleviate unnecessary friction 指「減輕不必要的摩擦」。"
+                ? "(v.) reconcile conflicting needs 指「調和衝突需求」。"
+                : "(v.) alleviate unnecessary friction 指「減輕不必要的摩擦」。"
             },
             {
               num: baseNum + 3,
@@ -1703,8 +2105,8 @@
               answer: isFirst ? "all in all" : "explicit",
               phrase: isFirst ? "all in all" : "",
               zh: isFirst
-                ? "all in all 意為「總而言之」，作段落總結。"
-                : "explicit 指「明確的」，指規範清楚明確。"
+                ? "(phr.) all in all 意為「總而言之」，作段落總結。"
+                : "(adj.) explicit 指「明確的」，指規範清楚明確。"
             },
             {
               num: baseNum + 4,
@@ -1714,8 +2116,8 @@
               answer: isFirst ? "endure" : "eager",
               phrase: "",
               zh: isFirst
-                ? "endure over time 指「隨時間持續留存」。"
-                : "eager to contribute 指「樂於／渴望貢獻想法」。"
+                ? "(v.) endure over time 指「隨時間持續留存」。"
+                : "(adj.) eager to contribute 指「樂於／渴望貢獻想法」。"
             }
           ]
         };
@@ -1753,16 +2155,16 @@
           28: "be vulnerable to"
         },
         explanations: {
-          21: "be reluctant to + V 為「不情願做……」，符合青少年不再怯於在討論中發聲。",
-          22: "sustain these programs 指「長期維持這些計畫」。",
-          23: "scrutinize 指「仔細檢視、分析」，搭配找出參與度最高的活動。",
-          24: "reach a consensus 指「達成共識」。",
-          25: "implement a clear plan 指「落實／執行明確計畫」。",
-          26: "spontaneous 指「自發的、自然的」，形容社群產生的讀書會與互助。",
-          27: "inevitable 指「不可避免的」，指預算變動是常態。",
-          28: "be vulnerable to 指「容易受到……影響／損害」。",
-          29: "feasible 指「可行的」，指在有限預算下仍可執行。",
-          30: "alleviate educational gaps 指「縮小／緩解教育落差」。"
+          21: "(adj.) be reluctant to + V 為「不情願做……」，符合青少年不再怯於在討論中發聲。",
+          22: "(v.) sustain these programs 指「長期維持這些計畫」。",
+          23: "(v.) scrutinize 指「仔細檢視、分析」，搭配找出參與度最高的活動。",
+          24: "(n.) reach a consensus 指「達成共識」。",
+          25: "(v.) implement a clear plan 指「落實／執行明確計畫」。",
+          26: "(adj.) spontaneous 指「自發的、自然的」，形容社群產生的讀書會與互助。",
+          27: "(adj.) inevitable 指「不可避免的」，指預算變動是常態。",
+          28: "(adj.) be vulnerable to 指「容易受到……影響／損害」。",
+          29: "(adj.) feasible 指「可行的」，指在有限預算下仍可執行。",
+          30: "(v.) alleviate educational gaps 指「縮小／緩解教育落差」。"
         }
       },
       ...Array.from({ length: 15 }, (_, idx) => {
@@ -1807,16 +2209,16 @@
             28: "be eligible for"
           },
           explanations: {
-            21: "explicit 指「明確的」，指清楚說明目標。",
-            22: "allocate 指「分配」，指調配經費與工具。",
-            23: "undermine 指「削弱、破壞」，指模糊規則會削弱合作。",
-            24: "distinguish ... from ... 指「區分……與……」。",
-            25: "profound 指「深遠的」，指留下深刻影響。",
-            26: "fluctuate 指「波動、起伏」，指需求起伏。",
-            27: "diminish 指「減少、減弱」，指減輕壓力。",
-            28: "eligible 指「有資格的」，be eligible for 指符合資格。",
-            29: "resilient 指「有韌性的」，指系統具韌性。",
-            30: "consequence 指「結果／成效」，指帶來實質成果。"
+            21: "(adj.) explicit 指「明確的」，指清楚說明目標。",
+            22: "(v.) allocate 指「分配」，指調配經費與工具。",
+            23: "(v.) undermine 指「削弱、破壞」，指模糊規則會削弱合作。",
+            24: "(v.) distinguish ... from ... 指「區分……與……」。",
+            25: "(adj.) profound 指「深遠的」，指留下深刻影響。",
+            26: "(v.) fluctuate 指「波動、起伏」，指需求起伏。",
+            27: "(v.) diminish 指「減少、減弱」，指減輕壓力。",
+            28: "(adj.) eligible 指「有資格的」，be eligible for 指符合資格。",
+            29: "(adj.) resilient 指「有韌性的」，指系統具韌性。",
+            30: "(n.) consequence 指「結果／成效」，指帶來實質成果。"
           }
         };
       })
@@ -2057,11 +2459,10 @@
 
     function buildPart1SheetWithState(targetState, sheetNumber, customVocab, options = {}) {
       const forceNotebookMode = Boolean(options.fromNotebook);
-      const seenSet = new Set(targetState.seenVocabIds || []);
+      let seenSet = new Set(targetState.seenVocabIds || []);
       const wrongSet = new Set(targetState.wrongVocabIds || []);
-      const unseen = questionBank.filter((q) => !seenSet.has(q.id));
 
-      if (forceNotebookMode || unseen.length === 0) {
+      if (forceNotebookMode) {
         const nbWords = Object.values(targetState.mistakeVocab || {});
         const nbPhrases = Object.values(targetState.mistakePhrases || {});
         const flexibleQuestions = [];
@@ -2071,7 +2472,12 @@
           const poolWords = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
           flexibleQuestions.push({
             id: `nb_word_${sheetNumber}_${idx}_${word}`,
-            prompt: `Choose the best word for this sentence: "Careful learners review '${word}' in context to avoid confusion."`,
+            prompt: `Careful learners review "${word}" in context to avoid confusion during exams.`,
+            sentenceZh: `細心的學習者在考試期間會在語境中複習「${word}」，以避免混淆。`,
+            difficultVocab: [
+              { word, meaning: wObj.zh || formatPosAndMeaning(word) },
+              { word: "context", meaning: "(n.) 語境；上下文" }
+            ],
             options: [
               word,
               poolWords[(idx * 3 + 1) % poolWords.length],
@@ -2096,7 +2502,9 @@
           ];
           flexibleQuestions.push({
             id: `nb_phrase_${sheetNumber}_${idx}`,
-            prompt: `Select the phrase structure that matches this target item: "______" (${pObj.zh})`,
+            prompt: `Choose the phrase that best completes the idea of "${ph}" in a formal passage.`,
+            sentenceZh: `在正式文章中選擇最適合表達「${ph}」概念的片語。`,
+            difficultVocab: [{ word: "formal", meaning: "(adj.) 正式的；正規的" }],
             options: [ph, ...distractors],
             answer: ph,
             phrase: ph,
@@ -2125,15 +2533,36 @@
         }
       }
 
-      const picked = [];
-      for (const q of unseen) {
-        if (picked.length >= 10) break;
-        picked.push({ ...q, isSupplement: false });
-        seenSet.add(q.id);
+      let unseenSingle = questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id));
+      let unseenPhrase = questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id));
+
+      if (unseenSingle.length + unseenPhrase.length < 10) {
+        const keepNonCustom = (targetState.seenVocabIds || []).filter((id) => id.startsWith("custom_"));
+        seenSet = new Set(keepNonCustom);
+        unseenSingle = questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id));
+        unseenPhrase = questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id));
       }
 
+      const targetPhraseCount = Math.min(2, unseenPhrase.length);
+      const pickedPhrases = unseenPhrase.slice(0, targetPhraseCount).map((q) => ({
+        ...q,
+        isPhraseQuestion: true,
+        isSupplement: false
+      }));
+      pickedPhrases.forEach((q) => seenSet.add(q.id));
+
+      const neededSingleCount = 10 - pickedPhrases.length;
+      const pickedSingles = unseenSingle.slice(0, neededSingleCount).map((q) => ({
+        ...q,
+        isPhraseQuestion: false,
+        isSupplement: false
+      }));
+      pickedSingles.forEach((q) => seenSet.add(q.id));
+
+      const picked = [...pickedSingles.slice(0, 4), ...pickedPhrases, ...pickedSingles.slice(4)];
+      const pickedIds = new Set(picked.map((item) => item.id));
+
       if (picked.length < 10) {
-        const pickedIds = new Set(picked.map((item) => item.id));
         const wrongCandidates = questionBank.filter((q) => wrongSet.has(q.id) && !pickedIds.has(q.id));
         for (const q of wrongCandidates) {
           if (picked.length >= 10) break;
@@ -2143,7 +2572,6 @@
       }
 
       if (picked.length < 10) {
-        const pickedIds = new Set(picked.map((item) => item.id));
         for (const q of questionBank) {
           if (picked.length >= 10) break;
           if (!pickedIds.has(q.id)) {
@@ -2156,7 +2584,7 @@
       targetState.seenVocabIds = Array.from(seenSet);
 
       if (customVocab && customVocab.length > 0) {
-        const count = Math.min(4, customVocab.length, picked.length);
+        const count = Math.min(3, customVocab.length, picked.length);
         for (let i = 0; i < count; i++) {
           const word = customVocab[i];
           const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
@@ -2169,14 +2597,34 @@
           const glossaryItem = WORD_GLOSSARY[word];
           picked[i] = {
             id: `custom_${sheetNumber}_${i}_${word}`,
-            prompt: `Choose the word that best fits the context: "The committee decided to ______ the proposal carefully before voting."`,
+            prompt: `The committee decided to ______ the proposal carefully before voting on the final budget.`,
+            sentenceZh: `委員會決定在表決最終預算前，仔細${glossaryItem ? glossaryItem.zh.replace(/^\([^)]+\)\s*/, "") : "審慎處理"}這項提案。`,
+            difficultVocab: [
+              { word: "committee", meaning: "(n.) 委員會" },
+              { word: "proposal", meaning: "(n.) 提案；建議" }
+            ],
             options: opts,
             answer: word,
             phrase: "",
             isPhraseQuestion: false,
             isSupplement: false,
-            explanation: `本題針對你輸入的單字「${word}」（${glossaryItem ? glossaryItem.zh : "核心詞彙"}），在句中使用最符合語意。`
+            explanation: `${glossaryItem ? glossaryItem.posZh : formatPosAndMeaning(word)}：在句中搭配提案語境最為恰當。`
           };
+        }
+      }
+
+      let currentPhraseCount = picked.filter((q) => q.isPhraseQuestion).length;
+      if (currentPhraseCount > 2) {
+        for (let i = picked.length - 1; i >= 0 && currentPhraseCount > 2; i--) {
+          if (picked[i].isPhraseQuestion) {
+            const altSingle = SINGLE_WORD_POOL[(i + sheetNumber) % SINGLE_WORD_POOL.length];
+            picked[i] = {
+              ...altSingle,
+              id: `${altSingle.id}_adj_${sheetNumber}_${i}`,
+              isPhraseQuestion: false
+            };
+            currentPhraseCount -= 1;
+          }
         }
       }
 
@@ -2209,6 +2657,9 @@
           return { index: i, usedFallback: false };
         }
       }
+      if (seen.size >= clozePool.length) {
+        state.seenClozeIds = Array.from(excludeSet);
+      }
       for (let i = 0; i < clozePool.length; i++) {
         if (!excludeSet.has(clozePool[i].id)) {
           return { index: i, usedFallback: true };
@@ -2226,6 +2677,35 @@
       const letters0 = generateDistributedLetterSequence(firstSet.questions.length, safeIdx0 + sheetNumber);
       const letters1 = generateDistributedLetterSequence(secondSet.questions.length, safeIdx1 + sheetNumber + 2);
 
+      const mapped0 = firstSet.questions.map((q, idx) => ({
+        ...q,
+        num: 11 + idx,
+        isGrammarQuestion: false,
+        correctLetter: letters0[idx],
+        options: arrangeOptionsForAnswer(q.options, q.answer, letters0[idx])
+      }));
+
+      const mapped1 = secondSet.questions.map((q, idx) => ({
+        ...q,
+        num: 16 + idx,
+        isGrammarQuestion: false,
+        correctLetter: letters1[idx],
+        options: arrangeOptionsForAnswer(q.options, q.answer, letters1[idx])
+      }));
+
+      const grammarTarget = mapped1[mapped1.length - 1];
+      if (grammarTarget) {
+        grammarTarget.isGrammarQuestion = true;
+        grammarTarget.phrase = "";
+        grammarTarget.answer = "more resilient";
+        grammarTarget.options = arrangeOptionsForAnswer(
+          ["more resilient", "most resilient", "resiliently", "resilience"],
+          "more resilient",
+          grammarTarget.correctLetter
+        );
+        grammarTarget.zh = "文法結構解析：此處需填比較級形容詞片語 more resilient，搭配前文語境表示比以往更具韌性。";
+      }
+
       return {
         sheetNumber,
         set0PoolIdx: safeIdx0,
@@ -2237,12 +2717,7 @@
             priorityNum: null,
             title: `第一篇（第 11–15 題）— ${firstSet.title}`,
             passage: firstSet.passage,
-            questions: firstSet.questions.map((q, idx) => ({
-              ...q,
-              num: 11 + idx,
-              correctLetter: letters0[idx],
-              options: arrangeOptionsForAnswer(q.options, q.answer, letters0[idx])
-            }))
+            questions: mapped0
           },
           {
             key: "set1",
@@ -2250,12 +2725,7 @@
             priorityNum: null,
             title: `第二篇（第 16–20 題）— ${secondSet.title}`,
             passage: secondSet.passage,
-            questions: secondSet.questions.map((q, idx) => ({
-              ...q,
-              num: 16 + idx,
-              correctLetter: letters1[idx],
-              options: arrangeOptionsForAnswer(q.options, q.answer, letters1[idx])
-            }))
+            questions: mapped1
           }
         ],
         answers: {},
@@ -2272,6 +2742,7 @@
           return { index: i, usedFallback: false };
         }
       }
+      state.seenPart3Ids = [];
       const currentIdx = getActivePart3Sheet() ? getActivePart3Sheet().p3Index : 0;
       const nextFallback = (currentIdx + 1) % part3Pool.length;
       return { index: nextFallback, usedFallback: true };
@@ -2445,15 +2916,16 @@
       if (info) {
         return {
           word,
-          zh: info.zh,
+          zh: info.posZh || info.zh,
           collocations: info.collocations || [],
           commonPhrases: info.commonPhrases || [],
           count: existingCount + 1
         };
       }
+      const posZh = formatPosAndMeaning(word);
       return {
         word,
-        zh: "核心詞彙（可搭配語境與句型複習）",
+        zh: posZh,
         collocations: [
           `${word} + 名詞受詞（依詞性搭配核心名詞）`,
           `副詞 + ${word}（如 clearly / effectively ${word}）`
@@ -2468,11 +2940,14 @@
 
     function buildPhraseEntryData(phraseInputOrObj, existingCount = 0) {
       if (typeof phraseInputOrObj === "object" && phraseInputOrObj !== null) {
+        const detected = detectPhraseFromSelection(phraseInputOrObj.phrase || "");
+        const phraseName = String(phraseInputOrObj.phrase || (detected && detected.phrase) || "").trim();
         return {
-          phrase: phraseInputOrObj.phrase,
-          zh: phraseInputOrObj.zh,
-          related: phraseInputOrObj.related || [],
-          usage: phraseInputOrObj.usage,
+          phrase: phraseName,
+          zh: phraseInputOrObj.zh || (detected && detected.zh) || `(phr.) ${phraseName}`,
+          collocations: phraseInputOrObj.collocations || (detected && detected.collocations) || [`${phraseName} + 常見搭配詞`],
+          related: phraseInputOrObj.related || (detected && detected.related) || [],
+          usage: phraseInputOrObj.usage || (detected && detected.usage) || `片語「${phraseName}」用法補充。`,
           count: existingCount + 1
         };
       }
@@ -2482,16 +2957,19 @@
         return {
           phrase: key,
           zh: info.zh,
+          collocations: info.collocations || [],
           related: info.related || [],
           usage: info.usage,
           count: existingCount + 1
         };
       }
+      const detected = detectPhraseFromSelection(key);
       return {
         phrase: key,
-        zh: "常用片語／搭配結構",
-        related: [`搭配例句記憶「${key}」`],
-        usage: `片語「${key}」：建議搭配完整句子記憶主詞與受詞（或動名詞／介系詞）結構，並留意時態變化。`,
+        zh: (detected && detected.zh) || `(phr.) ${key}`,
+        collocations: (detected && detected.collocations) || [`${key} + 常見搭配詞`],
+        related: (detected && detected.related) || [`搭配例句記憶「${key}」`],
+        usage: (detected && detected.usage) || `片語「${key}」：建議搭配完整句子記憶主詞與受詞（或動名詞／介系詞）結構。`,
         count: existingCount + 1
       };
     }
@@ -2519,7 +2997,7 @@
       delete state.mistakeVocab[key];
       persistProgress();
       renderMistakeNotebook();
-      document.getElementById("vocabStatus").textContent = `已雙擊踢出錯題本單字「${key}」。`;
+      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除單字「${key}」。`;
     }
 
     function removeMistakePhrase(phraseKey) {
@@ -2528,17 +3006,33 @@
       delete state.mistakePhrases[key];
       persistProgress();
       renderMistakeNotebook();
-      document.getElementById("vocabStatus").textContent = `已雙擊踢出錯題本片語「${key}」。`;
+      document.getElementById("vocabStatus").textContent = `已雙擊從錯題本內刪除片語「${key}」。`;
     }
 
-    function addWordByDoubleClick(rawWord, phraseKey = "") {
-      const clean = String(rawWord || "").trim().toLowerCase();
-      if (!clean) return;
-      recordMistakeItem(clean, phraseKey);
-      persistProgress();
-      renderMistakeNotebook();
-      document.getElementById("vocabStatus").textContent =
-        `已雙擊將「${clean}」加入錯題本並補充搭配詞與常用片語。`;
+    function addOptionByDoubleClick(rawOptionText, questionPhrase = "", questionAnswer = "") {
+      const text = String(rawOptionText || "").trim();
+      if (!text) return;
+      if (!isPureEnglishSelection(text)) {
+        document.getElementById("vocabStatus").textContent = "防呆提醒：僅能加入純英文選項至錯題本。";
+        return;
+      }
+      if (isPhraseCandidate(text)) {
+        const targetPhrase = questionPhrase && text.toLowerCase() === questionAnswer.toLowerCase()
+          ? questionPhrase
+          : text;
+        recordMistakeItem("", detectPhraseFromSelection(targetPhrase) || targetPhrase);
+        persistProgress();
+        renderMistakeNotebook();
+        document.getElementById("vocabStatus").textContent =
+          `已雙擊判斷為片語，將「${targetPhrase}」加入錯題本片語區並補充中文與搭配詞。`;
+      } else {
+        const cleanWord = text.toLowerCase().replace(/[^a-z'-]/g, "");
+        recordMistakeItem(cleanWord, "");
+        persistProgress();
+        renderMistakeNotebook();
+        document.getElementById("vocabStatus").textContent =
+          `已雙擊判斷為單字，將「${cleanWord}」加入錯題本單字區並補充詞性並列中文與搭配詞。`;
+      }
     }
 
     function renderMistakeNotebook() {
@@ -2551,15 +3045,15 @@
 
       if (vocabEl) {
         if (vocabEntries.length === 0) {
-          vocabEl.innerHTML = `<div class="muted">尚無錯題單字。答錯、雙擊選項或自行新增單字後會顯示在這裡。</div>`;
+          vocabEl.innerHTML = `<div class="muted">尚無錯題單字。答錯、雙擊單字選項、反白單字拖曳或自行新增單字後會顯示在這裡。</div>`;
         } else {
           vocabEl.innerHTML = vocabEntries
             .map((item) => {
               const colHtml = (item.collocations || []).map((c) => `<li>${c}</li>`).join("");
               const phraseHtml = (item.commonPhrases || []).map((p) => `<li>${p}</li>`).join("");
               return `
-                <div class="notebook-entry" title="點兩下可踢出錯題本" ondblclick="removeMistakeVocab('${item.word}')">
-                  <div class="notebook-term">${item.word} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下踢出）</span></div>
+                <div class="notebook-entry" title="點兩下可從錯題本內刪除" ondblclick="removeMistakeVocab('${item.word}')">
+                  <div class="notebook-term">${item.word} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
                   <div class="muted" style="margin-top:4px;"><strong>常見搭配詞：</strong></div>
                   <ul style="margin:3px 0 0; padding-left:18px; font-size:0.9rem;">${colHtml}</ul>
                   <div class="muted" style="margin-top:6px;"><strong>常用片語與用法：</strong></div>
@@ -2573,17 +3067,21 @@
 
       if (phraseEl) {
         if (phraseEntries.length === 0) {
-          phraseEl.innerHTML = `<div class="muted">尚無錯題片語。反白拖曳片語至此、答錯或自行新增片語後會顯示在這裡。</div>`;
+          phraseEl.innerHTML = `<div class="muted">尚無錯題片語。反白片語或長句拖曳至此、答錯、雙擊片語選項或自行新增片語後會顯示在這裡。</div>`;
         } else {
           phraseEl.innerHTML = phraseEntries
             .map((item) => {
+              const colText = item.collocations && item.collocations.length > 0
+                ? `<div class="muted" style="margin-top:4px; font-size:0.86rem;"><strong>搭配詞：</strong>${item.collocations.join("；")}</div>`
+                : "";
               const relatedHtml =
                 item.related && item.related.length > 0
                   ? `<div class="muted" style="margin-top:4px; font-size:0.86rem;"><strong>關聯片語補充：</strong>${item.related.join("；")}</div>`
                   : "";
               return `
-                <div class="notebook-entry" title="點兩下可踢出錯題本" ondblclick="removeMistakePhrase('${item.phrase.replace(/'/g, "\\'")}')">
-                  <div class="notebook-term">${item.phrase} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下踢出）</span></div>
+                <div class="notebook-entry" title="點兩下可從錯題本內刪除" ondblclick="removeMistakePhrase('${item.phrase.replace(/'/g, "\\'")}')">
+                  <div class="notebook-term">${item.phrase} <span class="muted">（${item.zh}｜紀錄 ${item.count} 次｜點兩下可從錯題本內刪除）</span></div>
+                  ${colText}
                   <div style="margin-top:4px; font-size:0.9rem;"><strong>片語用法：</strong>${item.usage}</div>
                   ${relatedHtml}
                 </div>
@@ -2600,8 +3098,8 @@
             : vocabEntries
                 .map(
                   (v) => `
-                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下踢出" ondblclick="removeMistakeVocab('${v.word}')">
-                    <strong>${v.word}</strong> <span class="muted">(${v.zh}｜點兩下踢出)</span>
+                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下可從錯題本內刪除" ondblclick="removeMistakeVocab('${v.word}')">
+                    <strong>${v.word}</strong> <span class="muted">(${v.zh}｜點兩下可從錯題本內刪除)</span>
                     <div class="muted" style="margin-top:3px;">搭配：${(v.collocations || []).join("；")}</div>
                   </div>
                 `
@@ -2614,9 +3112,10 @@
             : phraseEntries
                 .map(
                   (p) => `
-                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下踢出" ondblclick="removeMistakePhrase('${p.phrase.replace(/'/g, "\\'")}')">
-                    <strong>${p.phrase}</strong> <span class="muted">(${p.zh}｜點兩下踢出)</span>
-                    <div class="muted" style="margin-top:3px;">${p.usage}</div>
+                  <div class="notebook-entry" style="margin-top:6px; padding:8px 10px;" title="點兩下可從錯題本內刪除" ondblclick="removeMistakePhrase('${p.phrase.replace(/'/g, "\\'")}')">
+                    <strong>${p.phrase}</strong> <span class="muted">(${p.zh}｜點兩下可從錯題本內刪除)</span>
+                    <div class="muted" style="margin-top:3px;">搭配：${(p.collocations || []).join("；")}</div>
+                    <div class="muted" style="margin-top:2px;">${p.usage}</div>
                   </div>
                 `
                 )
@@ -2626,6 +3125,31 @@
           <div><strong>【單字區】</strong>${floatVocabHtml}</div>
           <div style="margin-top:10px;"><strong>【片語區】</strong>${floatPhraseHtml}</div>
         `;
+      }
+    }
+
+    function applyAnalyzedSelectionToNotebook(rawText) {
+      const analyzed = analyzeEnglishSelection(rawText);
+      if (analyzed.error) {
+        document.getElementById("vocabStatus").textContent = analyzed.error;
+        return;
+      }
+
+      if (analyzed.type === "word") {
+        recordMistakeItem(analyzed.word, "");
+        persistProgress();
+        renderMistakeNotebook();
+        const entry = state.mistakeVocab[analyzed.word];
+        document.getElementById("vocabStatus").textContent =
+          `已偵測英文單字「${analyzed.word}」（${entry ? entry.zh : ""}）並放入單字區，自動補充搭配詞。`;
+      } else {
+        recordMistakeItem("", analyzed.phraseObj);
+        persistProgress();
+        renderMistakeNotebook();
+        const ph = analyzed.phraseObj.phrase;
+        const entry = state.mistakePhrases[ph];
+        document.getElementById("vocabStatus").textContent =
+          `已由反白內容偵測片語「${ph}」（${entry ? entry.zh : ""}）並放入片語區，自動補充搭配詞。`;
       }
     }
 
@@ -2652,17 +3176,7 @@
 
         const dropTarget = e.target && e.target.closest ? e.target.closest(".drop-zone-target") : null;
         if (dropTarget && currentSelectedText) {
-          const detected = detectPhraseFromSelection(currentSelectedText);
-          if (detected) {
-            recordMistakeItem("", detected);
-            persistProgress();
-            renderMistakeNotebook();
-            const relText = detected.related && detected.related.length > 0
-              ? `，並補充 ${detected.related.join("、")}`
-              : "";
-            document.getElementById("vocabStatus").textContent =
-              `已偵測反白片語「${detected.phrase}」（來源：「${detected.rawSelected}」）${relText}。`;
-          }
+          applyAnalyzedSelectionToNotebook(currentSelectedText);
           currentSelectedText = "";
           if (selObj && selObj.removeAllRanges) {
             selObj.removeAllRanges();
@@ -2696,16 +3210,8 @@
           (window.getSelection && window.getSelection().toString()) ||
           currentSelectedText;
 
-        const detected = detectPhraseFromSelection(droppedText);
-        if (detected) {
-          recordMistakeItem("", detected);
-          persistProgress();
-          renderMistakeNotebook();
-          const relText = detected.related && detected.related.length > 0
-            ? `，並補充 ${detected.related.join("、")}`
-            : "";
-          document.getElementById("vocabStatus").textContent =
-            `已拖入並偵測片語「${detected.phrase}」${relText}。`;
+        if (droppedText) {
+          applyAnalyzedSelectionToNotebook(droppedText);
         }
         currentSelectedText = "";
       });
@@ -2751,7 +3257,7 @@
     function formatOptionDetail(word) {
       const info = WORD_GLOSSARY[word];
       if (info) {
-        const parts = [info.zh];
+        const parts = [info.posZh || info.zh];
         if (info.collocations && info.collocations.length > 0) {
           parts.push(`搭配：${info.collocations.join("、")}`);
         }
@@ -2764,7 +3270,7 @@
       if (phInfo) {
         return `${word}：${phInfo.zh}｜${phInfo.usage}`;
       }
-      return `${word}：片語／詞彙搭配選項`;
+      return `${word}：${formatPosAndMeaning(word)}`;
     }
 
     function renderPart1Tabs() {
@@ -2830,7 +3336,7 @@
             <label
               class="option-label"
               title="點兩下可將「${opt}」加入錯題本"
-              ondblclick="addWordByDoubleClick('${opt.replace(/'/g, "\\'")}', '${opt === q.answer ? (q.phrase || "").replace(/'/g, "\\'") : ""}')"
+              ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
             >
               <input
                 type="radio"
@@ -2849,7 +3355,6 @@
           <div class="q-header">
             <div>
               <strong>第 ${q.displayNum} 題（考卷 #${sheet.sheetNumber}）</strong>
-              ${q.isPhraseQuestion ? '<span class="phrase-q-tag">片語搭配題</span>' : ""}
               ${q.isSupplement ? '<span class="supplement-tag">補題／錯題複習</span>' : ""}
             </div>
             <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
@@ -2889,7 +3394,7 @@
         if (!q.id.startsWith("custom_") && !q.id.startsWith("nb_")) {
           wrongSet.add(q.id);
         }
-        if (q.isPhraseQuestion) {
+        if (q.isPhraseQuestion || isPhraseCandidate(q.answer)) {
           recordMistakeItem("", q.phrase || q.answer);
         } else {
           recordMistakeItem(q.answer, q.phrase || "");
@@ -2906,9 +3411,30 @@
         .map((opt, idx) => `<li>(${CHOICE_LETTERS[idx]}) ${formatOptionDetail(opt)}</li>`)
         .join("");
 
+      const diffVocabList =
+        q.difficultVocab && q.difficultVocab.length > 0
+          ? q.difficultVocab
+          : q.prompt
+              .replace(/[^a-zA-Z\s]/g, " ")
+              .split(/\s+/)
+              .filter((w) => w.length >= 7)
+              .slice(0, 3)
+              .map((w) => ({ word: w.toLowerCase(), meaning: formatPosAndMeaning(w) }));
+
+      const diffVocabHtml =
+        diffVocabList.length > 0
+          ? `<div style="margin-top:6px;"><strong>句中較難詞彙補充：</strong>${diffVocabList.map((d) => `${d.word}（${d.meaning}）`).join("；")}</div>`
+          : "";
+
+      const sentenceZhHtml = q.sentenceZh
+        ? `<div style="margin-top:6px;"><strong>本句翻譯：</strong>${q.sentenceZh}</div>`
+        : "";
+
       fb.innerHTML = `
         <div><strong>${isCorrect ? `答對了！（正確選項：(${ansLetter}) ${q.answer}）` : `尚未答對（你的作答：${userAns || "未作答"}；正確答案：(${ansLetter}) ${q.answer}）`}</strong></div>
-        <div style="margin-top:6px;">${q.explanation}</div>
+        ${sentenceZhHtml}
+        ${diffVocabHtml}
+        <div style="margin-top:6px;"><strong>解析：</strong>${q.explanation}</div>
         <ul style="margin:8px 0 0; padding-left:20px;">${detailsHtml}</ul>
       `;
 
@@ -3031,7 +3557,7 @@
                 <label
                   class="option-label"
                   title="點兩下可將「${opt}」加入錯題本"
-                  ondblclick="addWordByDoubleClick('${opt.replace(/'/g, "\\'")}', '${opt === q.answer ? (q.phrase || "").replace(/'/g, "\\'") : ""}')"
+                  ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
                 >
                   <input
                     type="radio"
@@ -3055,7 +3581,6 @@
                 <div class="q-header">
                   <div>
                     <strong>第 ${q.num} 題</strong>
-                    ${q.phrase ? '<span class="phrase-q-tag">片語搭配題</span>' : ""}
                     ${isTopPriority ? '<span class="priority-tag">目前優先顯示</span>' : ""}
                   </div>
                   ${!isTopPriority ? `<button type="button" class="small secondary" onclick="prioritizeClozeQuestion('${set.key}', ${q.num}, false)">置頂此題</button>` : ""}
@@ -3108,8 +3633,12 @@
           const ok = userVal === q.answer;
           if (ok) {
             correct += 1;
-          } else {
-            recordMistakeItem(q.answer, q.phrase || "");
+          } else if (!q.isGrammarQuestion) {
+            if (q.phrase || isPhraseCandidate(q.answer)) {
+              recordMistakeItem("", q.phrase || q.answer);
+            } else {
+              recordMistakeItem(q.answer, "");
+            }
           }
 
           const fbContent = `
@@ -3348,7 +3877,7 @@
       const pCount = Object.keys(state.mistakePhrases || {}).length;
       if (wCount === 0 && pCount === 0) {
         document.getElementById("vocabStatus").textContent =
-          "錯題本目前沒有單字或片語，請先答錯、雙擊選項、反白拖曳片語或手動新增後再出題。";
+          "錯題本目前沒有單字或片語，請先答錯、雙擊選項、反白英文單字/片語拖曳或手動新增後再出題。";
         return;
       }
       performPart1Update(false, { fromNotebook: true });
@@ -3427,7 +3956,7 @@
       refreshQuotaUI();
 
       document.getElementById("part2SubStatus").textContent = pick.usedFallback
-        ? `已換克漏字第 ${setIndex === 0 ? "一" : "二"} 篇（題庫已全看過，改挑其他篇目）並保存為考卷 #${nextSheetNumber}。`
+        ? `已換克漏字第 ${setIndex === 0 ? "一" : "二"} 篇（已進入新一輪循環並避開同卷重複）並保存為考卷 #${nextSheetNumber}。`
         : `已優先挑選未寫過的克漏字第 ${setIndex === 0 ? "一" : "二"} 篇並保存為考卷 #${nextSheetNumber}。`;
     }
 
@@ -3474,10 +4003,10 @@
       const p3UnseenCount = part3Pool.filter((p) => !(state.seenPart3Ids || []).includes(p.id)).length;
 
       if (p1Done) {
-        badge1.textContent = "第一部分：題庫已全出完（可改用錯題本出題）";
-        badge1.className = "quota-badge exhausted";
-        btn1.disabled = true;
-        if (noVocabBtn) noVocabBtn.disabled = true;
+        badge1.textContent = "第一部分：本輪題庫已全出完（再按更新將開啟新一輪不重複出題）";
+        badge1.className = "quota-badge";
+        btn1.disabled = false;
+        if (noVocabBtn) noVocabBtn.disabled = false;
       } else {
         badge1.textContent = `第一部分：未出題剩餘 ${p1UnseenCount} 題`;
         badge1.className = "quota-badge";
@@ -3526,20 +4055,16 @@
     }
 
     function handleUpdatePart1() {
-      if (isPart1Exhausted()) {
-        refreshQuotaUI();
-        document.getElementById("vocabStatus").textContent =
-          "第一部分題庫已全部出完；你可按「以錯題本出題」繼續練習錯題本單字與片語。";
-        return;
-      }
+      const wasExhausted = isPart1Exhausted();
       const res = performPart1Update(true);
       refreshQuotaUI();
       const sheetNum = getActivePart1Sheet().sheetNumber;
       const corrNote = res.corrections.length > 0
         ? `（已自動拼字修正：${res.corrections.join("、")}）`
         : "";
+      const cycleNote = wasExhausted ? "（已開啟新一輪不重複出題）" : "";
       document.getElementById("vocabStatus").textContent =
-        `已新增並保存第一部分考卷 #${sheetNum}${corrNote}（含單字與片語搭配題）。`;
+        `已新增並保存第一部分考卷 #${sheetNum}${corrNote}${cycleNote}。`;
     }
 
     function handleUpdatePart2() {
@@ -3552,7 +4077,7 @@
       const res = performPart2Update();
       refreshQuotaUI();
       const sheetNum = getActivePart2Sheet().sheetNumber;
-      const modeNote = res.usedFallback ? "（題庫已全看過，已挑其他篇目）" : "（已優先挑未寫過篇目）";
+      const modeNote = res.usedFallback ? "（已開啟新一輪循環並避開同卷重複）" : "（已優先挑未寫過篇目）";
       document.getElementById("vocabStatus").textContent = state.isVip
         ? `（特權模式）已新增並保存第二部分考卷 #${sheetNum}${modeNote}（不扣次數）。`
         : `已新增並保存第二部分考卷 #${sheetNum}${modeNote}（今日剩餘 ${getRemainingQuota("part2")} / ${DAILY_LIMIT} 次）。`;
@@ -3568,7 +4093,7 @@
       const res = performPart3Update();
       refreshQuotaUI();
       const sheetNum = getActivePart3Sheet().sheetNumber;
-      const modeNote = res.usedFallback ? "（題庫已全看過，已挑其他篇目）" : "（已優先挑未寫過篇目）";
+      const modeNote = res.usedFallback ? "（已開啟新一輪循環並避開同卷重複）" : "（已優先挑未寫過篇目）";
       document.getElementById("vocabStatus").textContent = state.isVip
         ? `（特權模式）已新增並保存第三部分考卷 #${sheetNum}${modeNote}（不扣次數）。`
         : `已新增並保存第三部分考卷 #${sheetNum}${modeNote}（今日剩餘 ${getRemainingQuota("part3")} / ${DAILY_LIMIT} 次）。`;
@@ -3576,14 +4101,9 @@
 
     function handleUpdateAll() {
       const notes = [];
-
-      if (isPart1Exhausted()) {
-        notes.push("第一部分題庫已全出完（可改用錯題本出題）");
-      } else {
-        const p1Res = performPart1Update(true);
-        const corrText = p1Res.corrections.length > 0 ? `，修正拼字 ${p1Res.corrections.join("、")}` : "";
-        notes.push(`第一部分已新增並保存考卷 #${getActivePart1Sheet().sheetNumber}${corrText}`);
-      }
+      const p1Res = performPart1Update(true);
+      const corrText = p1Res.corrections.length > 0 ? `，修正拼字 ${p1Res.corrections.join("、")}` : "";
+      notes.push(`第一部分已新增並保存考卷 #${getActivePart1Sheet().sheetNumber}${corrText}`);
 
       if (state.isVip || getRemainingQuota("part2") > 0) {
         performPart2Update();
@@ -3668,6 +4188,26 @@
       refreshTimerUI();
     }
 
+    function initGuideToggle() {
+      const btn = document.getElementById("toggleGuideDetailBtn");
+      const title = document.getElementById("guideModeTitle");
+      const quickView = document.getElementById("quickGuideView");
+      const fullView = document.getElementById("fullGuideView");
+      if (!btn || !title || !quickView || !fullView) return;
+
+      btn.addEventListener("click", () => {
+        const isExpanded = btn.getAttribute("aria-expanded") === "true";
+        const nextExpanded = !isExpanded;
+        btn.setAttribute("aria-expanded", String(nextExpanded));
+        quickView.style.display = nextExpanded ? "none" : "block";
+        fullView.style.display = nextExpanded ? "block" : "none";
+        title.textContent = nextExpanded
+          ? "完整使用說明（詳細功能與操作手冊）"
+          : "快速上手版（3 分鐘看懂怎麼練）";
+        btn.textContent = nextExpanded ? "收合回快速上手" : "詳細資訊";
+      });
+    }
+
     function initTimerControls() {
       const toggleBtn = document.getElementById("timerToggleBtn");
       const resetBtn = document.getElementById("timerResetBtn");
@@ -3691,9 +4231,9 @@
         setTimerMinutes(minInput.value);
       });
 
-      document.getElementById("preset15Btn").addEventListener("click", () => setTimerMinutes(15));
+      document.getElementById("preset5Btn").addEventListener("click", () => setTimerMinutes(5));
+      document.getElementById("preset20Btn").addEventListener("click", () => setTimerMinutes(20));
       document.getElementById("preset30Btn").addEventListener("click", () => setTimerMinutes(30));
-      document.getElementById("preset50Btn").addEventListener("click", () => setTimerMinutes(50));
 
       setInterval(() => {
         if (!state.timerRunning) return;
@@ -3732,11 +4272,15 @@
             {
               id: "imp_v1",
               prompt: "Scientists continue to ______ how sleep patterns influence memory consolidation.",
+              sentenceZh: "科學家持續檢視睡眠模式如何影響記憶鞏固。",
+              difficultVocab: [
+                { word: "consolidation", meaning: "(n.) 鞏固；合併" }
+              ],
               options: ["scrutinize", "fluctuate", "prohibit", "hesitate"],
               answer: "scrutinize",
               phrase: "",
               isPhraseQuestion: false,
-              explanation: "scrutinize 意為「仔細研究、檢視」，符合科學家持續研究睡眠對記憶的影響。"
+              explanation: "(v.) scrutinize 意為「仔細研究、檢視」，符合科學家持續研究睡眠對記憶的影響。"
             }
           ]
         };
@@ -3879,7 +4423,7 @@
           ? `（已自動修正拼字：${parsedWords.corrections.join("、")}）`
           : "";
         statusEl.textContent =
-          `已新增 ${parsedWords.words.length} 個單字與 ${phraseList.length} 個片語${corrNote}，並自動補充搭配詞與常用片語用法。`;
+          `已新增 ${parsedWords.words.length} 個單字與 ${phraseList.length} 個片語${corrNote}，並自動補充詞性並列中文與搭配詞。`;
       });
     }
 
@@ -4134,12 +4678,6 @@
     document.getElementById("updateClozeSet1Btn").addEventListener("click", () => updateSingleClozeSet(1));
 
     document.getElementById("noNewVocabBtn").addEventListener("click", () => {
-      if (isPart1Exhausted()) {
-        refreshQuotaUI();
-        document.getElementById("vocabStatus").textContent =
-          "第一部分題庫已全部出完；你可按「以錯題本出題」繼續練習。";
-        return;
-      }
       state.customVocab = [];
       document.getElementById("vocabInput").value = "";
       performPart1Update(false);
@@ -4164,6 +4702,7 @@
     renderMistakeNotebook();
     refreshQuotaUI();
     refreshTimerUI();
+    initGuideToggle();
     initSelectionDragToNotebook();
     initTimerControls();
     initImporterControls();
@@ -4201,3 +4740,4 @@
   </script>
 </body>
 </html>
+
