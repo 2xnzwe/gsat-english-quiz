@@ -18,7 +18,27 @@
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --border: #e2e8f0;
+      --surface-alt: #f8fafc;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --code-bg: #f1f5f9;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --success: #4ade80;
+      --success-soft: rgba(21, 128, 61, 0.28);
+      --danger: #f87171;
+      --danger-soft: rgba(185, 28, 28, 0.28);
+      --border: #334155;
+      --surface-alt: #0f172a;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --code-bg: #334155;
     }
 
     * {
@@ -36,14 +56,14 @@
       color: var(--ink);
       line-height: 1.65;
       padding-bottom: 140px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
     }
@@ -64,6 +84,13 @@
       color: var(--primary);
     }
 
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .nav-pills {
       display: flex;
       flex-wrap: wrap;
@@ -73,7 +100,7 @@
     .nav-btn {
       text-decoration: none;
       color: var(--ink);
-      background: var(--bg);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 999px;
@@ -107,8 +134,7 @@
 
     .card.drop-target-active {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.22), var(--shadow);
-      background: #f8fbff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25), var(--shadow);
     }
 
     h1 {
@@ -140,7 +166,7 @@
       margin-top: 14px;
       padding: 14px 16px;
       border-radius: 12px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
     }
 
@@ -160,7 +186,7 @@
     }
 
     .guide-list li {
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .guide-detail-grid {
@@ -171,7 +197,7 @@
     }
 
     .guide-detail-card {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
@@ -190,7 +216,7 @@
     }
 
     .guide-detail-card li {
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .share-row {
@@ -206,7 +232,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.9rem;
-      background: #f8fafc;
+      background: var(--surface-alt);
       color: var(--ink);
     }
 
@@ -223,7 +249,7 @@
     }
 
     button:hover:not(:disabled) {
-      background: var(--primary-dark);
+      filter: brightness(1.08);
     }
 
     button:disabled {
@@ -232,12 +258,13 @@
     }
 
     button.secondary {
-      background: #e2e8f0;
+      background: var(--surface-alt);
       color: var(--ink);
+      border: 1px solid var(--border);
     }
 
     button.secondary:hover:not(:disabled) {
-      background: #cbd5e1;
+      border-color: var(--primary);
     }
 
     button.small {
@@ -254,6 +281,8 @@
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 0.92rem;
+      background: var(--card);
+      color: var(--ink);
     }
 
     textarea {
@@ -271,7 +300,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 14px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       margin-top: 12px;
@@ -282,7 +311,7 @@
       font-size: 1.15rem;
       font-weight: 700;
       color: var(--primary-dark);
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 8px;
@@ -291,7 +320,7 @@
     .timer-display.urgent {
       color: var(--danger);
       background: var(--danger-soft);
-      border-color: #fecaca;
+      border-color: var(--danger);
     }
 
     .importer-panel {
@@ -299,7 +328,7 @@
       margin-top: 12px;
       padding: 14px;
       border-radius: 12px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
     }
 
@@ -319,7 +348,7 @@
       margin-top: 14px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
     }
 
@@ -338,7 +367,7 @@
       color: var(--muted);
       font-size: 0.78rem;
       font-weight: 500;
-      opacity: 0.55;
+      opacity: 0.65;
       text-decoration: underline;
       text-underline-offset: 2px;
     }
@@ -354,8 +383,8 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #ffffff;
-      border: 1px dashed #cbd5e1;
+      background: var(--card);
+      border: 1px dashed var(--border);
     }
 
     .secret-box.open {
@@ -371,13 +400,15 @@
       border-radius: 8px;
       font-size: 0.88rem;
       min-width: 190px;
+      background: var(--card);
+      color: var(--ink);
     }
 
     .vip-pill {
       display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--ink);
+      border: 1px solid #f59e0b;
       border-radius: 999px;
       padding: 2px 10px;
       font-size: 0.8rem;
@@ -392,7 +423,7 @@
     }
 
     .quota-badge {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 12px;
@@ -402,14 +433,13 @@
 
     .quota-badge.exhausted {
       background: var(--danger-soft);
-      border-color: #fecaca;
+      border-color: var(--danger);
       color: var(--danger);
     }
 
     .quota-badge.vip {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #92400e;
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
     }
 
     .exam-tabs-bar {
@@ -419,13 +449,13 @@
       gap: 8px;
       margin: 10px 0 14px;
       padding: 10px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
 
     .exam-tab-btn {
-      background: #fff;
+      background: var(--card);
       color: var(--ink);
       border: 1px solid var(--border);
       padding: 6px 12px;
@@ -453,30 +483,24 @@
       border-radius: 6px;
       background: var(--primary-soft);
       color: var(--primary-dark);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary);
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .cloze-blank-trigger:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
+    .cloze-blank-trigger:hover,
     .cloze-blank-trigger.prioritized {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
     }
 
     .priority-tag {
       display: inline-block;
       background: var(--primary-soft);
       color: var(--primary-dark);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary);
       border-radius: 999px;
       padding: 1px 8px;
       font-size: 0.78rem;
@@ -486,9 +510,9 @@
 
     .supplement-tag {
       display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--ink);
+      border: 1px solid #f59e0b;
       border-radius: 999px;
       padding: 1px 8px;
       font-size: 0.78rem;
@@ -539,7 +563,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       cursor: pointer;
-      background: #fff;
+      background: var(--card);
       user-select: none;
     }
 
@@ -552,7 +576,7 @@
       margin-top: 10px;
       padding: 12px 14px;
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border-left: 4px solid var(--primary);
       font-size: 0.92rem;
     }
@@ -568,7 +592,7 @@
     }
 
     .passage-box {
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
@@ -584,7 +608,7 @@
       margin: 0 2px;
       border-radius: 6px;
       border: 1.5px dashed var(--primary);
-      background: #fff;
+      background: var(--card);
       color: var(--primary-dark);
       font-weight: 700;
       cursor: pointer;
@@ -602,7 +626,7 @@
     }
 
     .manual-add-box {
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -624,14 +648,14 @@
     }
 
     .notebook-col {
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
 
     .notebook-entry {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -643,7 +667,6 @@
 
     .notebook-entry:hover {
       border-color: #f59e0b;
-      background: #fffbeb;
     }
 
     .notebook-term {
@@ -658,10 +681,10 @@
       bottom: 18px;
       width: 275px;
       max-width: calc(100vw - 36px);
-      background: #ffffff;
+      background: var(--card);
       border: 1.5px solid var(--primary);
       border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
       z-index: 80;
       overflow: hidden;
       opacity: 0;
@@ -700,6 +723,7 @@
       padding: 2px 8px;
       font-size: 0.8rem;
       background: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
 
     .floating-body {
@@ -719,7 +743,7 @@
       text-align: left;
       background: var(--primary-soft);
       color: var(--ink);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary);
     }
 
     .bank-word-btn:hover:not(:disabled) {
@@ -735,10 +759,10 @@
       width: 320px;
       max-width: calc(100vw - 36px);
       max-height: 62vh;
-      background: #ffffff;
+      background: var(--card);
       border: 1.5px solid var(--primary-dark);
       border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
       z-index: 85;
       overflow: hidden;
     }
@@ -748,7 +772,7 @@
     }
 
     .floating-notebook.drop-target-active {
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35), 0 12px 32px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     .floating-notebook-body {
@@ -763,9 +787,9 @@
     }
 
     .notice {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #78350f;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid #f59e0b;
+      color: var(--ink);
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 0.9rem;
@@ -773,7 +797,7 @@
     }
 
     code {
-      background: #f1f5f9;
+      background: var(--code-bg);
       padding: 1px 5px;
       border-radius: 4px;
       font-size: 0.88em;
@@ -784,12 +808,15 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">學測英文每日特訓</div>
-      <nav class="nav-pills" aria-label="測驗區塊跳轉">
-        <a class="nav-btn active" href="#part1" data-nav="part1">第一部分：詞彙與搭配</a>
-        <a class="nav-btn" href="#part2" data-nav="part2">第二部分：克漏字</a>
-        <a class="nav-btn" href="#part3" data-nav="part3">第三部分：文意選填</a>
-        <a class="nav-btn" href="#mistakesSection" data-nav="mistakesSection">錯題本專區</a>
-      </nav>
+      <div class="topbar-right">
+        <nav class="nav-pills" aria-label="測驗區塊跳轉">
+          <a class="nav-btn active" href="#part1" data-nav="part1">第一部分：詞彙與搭配</a>
+          <a class="nav-btn" href="#part2" data-nav="part2">第二部分：克漏字</a>
+          <a class="nav-btn" href="#part3" data-nav="part3">第三部分：文意選填</a>
+          <a class="nav-btn" href="#mistakesSection" data-nav="mistakesSection">錯題本專區</a>
+        </nav>
+        <button id="themeToggleBtn" type="button" class="small secondary">深色模式</button>
+      </div>
     </div>
   </header>
 
@@ -806,9 +833,9 @@
 
         <div id="quickGuideView">
           <ul class="guide-list">
-            <li><strong>1. 設定新單字與計時</strong>：可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
-            <li><strong>2. 作答與批改</strong>：第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
-            <li><strong>3. 錯題本與刷新</strong>：答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上<strong>點兩下可從錯題本內刪除</strong>；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
+            <li><strong>1. 設定新單字與計時：</strong>可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
+            <li><strong>2. 作答與批改：</strong>第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
+            <li><strong>3. 錯題本與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上<strong>點兩下可從錯題本內刪除</strong>；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
           </ul>
           <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前區塊當份作答。</p>
         </div>
@@ -818,7 +845,7 @@
             <div class="guide-detail-card">
               <strong>一、導覽、分享與計時器</strong>
               <ul>
-                <li>頂部導覽列可平滑跳轉至三大測驗區塊與錯題本專區。</li>
+                <li>頂部導覽列可平滑跳轉至三大測驗區塊與錯題本專區，並可隨時切換深色或淺色模式。</li>
                 <li>「複製分享網址」會帶入目前各部分考卷編號並移除特權參數。</li>
                 <li>計時器預設 30:00，支援開始／暫停、重設、自訂 1～180 分鐘與 5／20／30 分鐘快選；最後 3 分鐘紅色警示。</li>
                 <li>「匯入題庫」可套用自訂 JSON 題庫或還原預設；「清除本機暫存」可回到初始考卷 #1。</li>
@@ -828,9 +855,9 @@
             <div class="guide-detail-card">
               <strong>二、新單字、出題優先與 04:00 刷新</strong>
               <ul>
-                <li>輸入新單字（逗號、空白或換行分隔）會自動比對拼字修正，並融入第一部分考卷。</li>
-                <li>每次出新考卷皆優先挑「尚未寫過」的題目／篇目並避免同卷重複，減少重複感。</li>
-                <li>第二、三部分每日各 2 次更新額度，每天 <strong>04:00 (GMT+8)</strong> 自動重置並刷新：<strong>已批改保留</strong>，<strong>未批改回流題庫</strong>。</li>
+                <li>輸入新單字（逗號、空白或換行分隔）會自動比對拼字修正，並可搭配「以新匯入單字出題」生成專屬混淆詞選項題目。</li>
+                <li>每次出新考卷皆從獨立單題池隨機抽取「尚未寫過」的題目／篇目並避免同卷重複，減少重複感。</li>
+                <li>第二、三部分每日各 2 次更新額度，每天 <strong>04:00 (GMT+8)</strong> 自動重置並刷新：<strong>已批改考卷會保留，未批改考卷會回流題庫</strong>。</li>
                 <li>「特權」按鈕輸入通行碼可啟用或關閉無限更新模式。</li>
               </ul>
             </div>
@@ -838,7 +865,7 @@
             <div class="guide-detail-card">
               <strong>三、三大測驗區塊操作</strong>
               <ul>
-                <li><strong>第一部分</strong>：每卷 10 題（含 1～2 題片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
+                <li><strong>第一部分</strong>：每卷 10 題共 40 個選項皆不重複（含 1～2 題片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
                 <li><strong>第二部分</strong>：每卷 2 篇（各 5 題，整部分含 1 題文法題），可單篇換題或分篇／全卷批改；點文章題號可置頂對應題目。</li>
                 <li><strong>第三部分</strong>：1 篇 10 格，滑動至此時右下角浮現字庫視窗（可拖曳、閉合）；點已填空格可清除重選。</li>
               </ul>
@@ -886,7 +913,7 @@
 
       <div id="importerPanel" class="importer-panel">
         <strong>供提供者匯入題庫（JSON 格式）</strong>
-        <p class="muted" style="margin-top:4px;">可貼上包含 <code>vocabQuestions</code>、<code>clozeSets</code> 或 <code>part3Sets</code> 的 JSON 資料並套用至本機題庫。</p>
+        <p class="muted" style="margin-top:4px;">可貼上包含 <code>vocabQuestions</code>、<code>clozeSets</code> 或 <code>part3Sets</code> 的 JSON 資料並套用至本機題庫（新增單字也會自動納入新匯入單字出題池）。</p>
         <div class="controls-row" style="margin-bottom:8px;">
           <button id="fillSampleJsonBtn" type="button" class="small secondary">填入匯入範例</button>
           <button id="applyImportedBankBtn" type="button" class="small">套用匯入題庫</button>
@@ -919,12 +946,13 @@
         </div>
 
         <div class="quota-badges">
-          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 60 題</span>
+          <span id="quotaPart1Badge" class="quota-badge">第一部分：未出題剩餘 80 題</span>
           <span id="quotaPart2Badge" class="quota-badge">第二部分：剩餘 2 / 2 次（共 18 篇）</span>
           <span id="quotaPart3Badge" class="quota-badge">第三部分：剩餘 2 / 2 次（共 16 篇）</span>
         </div>
         <div class="controls-row">
           <button id="updatePart1Btn" type="button">更新第一部分</button>
+          <button id="updatePart1FromImportedBtn" type="button" class="secondary">以新匯入單字出題</button>
           <button id="updatePart1FromNotebookBtn" type="button" class="secondary">以錯題本出題（彈性題數）</button>
           <button id="updatePart2Btn" type="button" class="secondary">更新第二部分</button>
           <button id="updatePart3Btn" type="button" class="secondary">更新第三部分</button>
@@ -935,7 +963,7 @@
       </div>
 
       <div class="notice">
-        出題與保存規則：每次出新考卷時，<strong>只要題庫還有未寫過的題組就先出未寫過的</strong>，並避免同份考卷重複出題；在 <strong>04:00 (GMT+8)</strong> 刷新時，<strong>已送出批改</strong>的考卷視為已寫過並保留，<strong>未送出批改</strong>的考卷視為未寫過並可回流題庫。
+        出題與保存規則：每次出新考卷時，<strong>從單題池隨機抽選未寫過題目並避免同卷重複，40 個選項皆不重複</strong>；在 <strong>04:00 (GMT+8)</strong> 刷新時，<strong>已送出批改</strong>的考卷視為已寫過並保留，<strong>未送出批改</strong>的考卷視為未寫過並可回流題庫。
       </div>
     </section>
 
@@ -943,6 +971,7 @@
       <div class="section-title-row">
         <h2>第一部分：詞彙與片語搭配（每卷 10 題）</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="part1ImportedQuizBtn" type="button" class="small secondary">以新匯入單字出題</button>
           <button id="part1NotebookQuizBtn" type="button" class="small secondary">以錯題本出題</button>
           <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
         </div>
@@ -1063,8 +1092,9 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v3";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v15";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v16";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
+    const THEME_STORAGE_KEY = "gsat_daily_quiz_theme_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
     const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
@@ -1072,296 +1102,373 @@
       visualize: {
         posZh: "(v.) 想像；在腦海中描繪",
         zh: "(v.) 想像；在腦海中描繪",
+        confusables: ["simulate", "articulate", "illustrate", "demonstrate"],
         collocations: ["visualize the outcome / process（想像結果／過程）", "easily visualize（容易在腦中描繪）"],
         commonPhrases: ["visualize oneself + V-ing（想像自己正在做……）", "visualize clearly（清楚描繪出……）"]
       },
       consequence: {
         posZh: "(n.) 後果；結果；重要性",
         zh: "(n.) 後果；結果；重要性",
+        confusables: ["discrepancy", "consensus", "conclusion", "requirement"],
         collocations: ["face the consequences（承擔後果）", "serious consequences（嚴重後果）", "as a consequence of（由於……的結果）"],
         commonPhrases: ["as a consequence of + N（由於……的結果）", "in consequence（因此；結果）"]
       },
       reluctant: {
         posZh: "(adj.) 勉強的；不情願的",
         zh: "(adj.) 勉強的；不情願的",
+        confusables: ["hesitant", "eager", "eligible", "ambiguous"],
         collocations: ["be reluctant to + V（不情願做……）", "reluctant acceptance（勉強接受）"],
         commonPhrases: ["be reluctant to + 原形動詞（不情願做……）", "feel reluctant about + N（對……感到猶豫不願）"]
       },
       sustain: {
         posZh: "(v.) 維持；支撐；承受",
         zh: "(v.) 維持；支撐；承受",
+        confusables: ["retain", "endure", "bolster", "foster"],
         collocations: ["sustain growth / life（維持成長／生命）", "sustain momentum（維持動能）"],
         commonPhrases: ["sustain oneself on + N（靠……維生／維持能量）", "sustain long-term development（維持長期發展）"]
       },
       alleviate: {
         posZh: "(v.) 減輕；緩解",
         zh: "(v.) 減輕；緩解",
+        confusables: ["mitigate", "diminish", "exacerbate", "deteriorate"],
         collocations: ["alleviate stress / pain（緩解壓力／疼痛）", "alleviate congestion（紓解壅塞）"],
         commonPhrases: ["alleviate the burden on + N（減輕對……的負擔）", "help alleviate symptoms（有助緩解症狀）"]
       },
       ambiguous: {
         posZh: "(adj.) 模稜兩可的；含糊不清的",
         zh: "(adj.) 模稜兩可的；含糊不清的",
+        confusables: ["explicit", "plausible", "pervasive", "obsolete"],
         collocations: ["ambiguous wording / instructions（含糊的措辭／指令）", "remain ambiguous（保持不明確）"],
         commonPhrases: ["leave little room for ambiguity（幾乎不留含糊空間）", "deliberately ambiguous（刻意模稜兩可）"]
       },
       feasible: {
         posZh: "(adj.) 可行的；行得通的",
         zh: "(adj.) 可行的；行得通的",
+        confusables: ["plausible", "eligible", "viable", "compatible"],
         collocations: ["financially feasible（財務上可行的）", "a feasible solution（可行的解決方案）"],
         commonPhrases: ["prove feasible in practice（在實務上證明可行）", "economically / technically feasible（經濟／技術上可行）"]
       },
       inevitable: {
         posZh: "(adj.) 不可避免的；必然的；(n.) 必然的事",
         zh: "(adj.) 不可避免的；必然的；(n.) 必然的事",
+        confusables: ["incredible", "invincible", "ineffective", "indispensable"],
         collocations: ["an inevitable outcome（必然的結果）", "seem inevitable（看似無可避免）"],
         commonPhrases: ["it is inevitable that...（……是無可避免的）", "inevitable consequence（必然結果）"]
       },
       consensus: {
         posZh: "(n.) 共識；一致的意見",
         zh: "(n.) 共識；一致的意見",
+        confusables: ["consequence", "discrepancy", "consent", "compromise"],
         collocations: ["reach a consensus on（就……達成共識）", "broad consensus（廣泛共識）"],
         commonPhrases: ["reach a consensus on / about（就……達成共識）", "build a consensus among（在……之間建立共識）"]
       },
       fluctuate: {
         posZh: "(v.) 波動；起伏",
         zh: "(v.) 波動；起伏",
+        confusables: ["accumulate", "culminate", "accelerate", "negotiate"],
         collocations: ["fluctuate sharply / widely（劇烈／大幅波動）", "seasonal fluctuations（季節性起伏）"],
         commonPhrases: ["fluctuate between A and B（在 A 與 B 之間起伏）", "fluctuate over time（隨時間波動）"]
       },
       eligible: {
         posZh: "(adj.) 有資格的；合格的",
         zh: "(adj.) 有資格的；合格的",
+        confusables: ["illegible", "feasible", "reluctant", "liable"],
         collocations: ["be eligible for（有資格獲得……）", "eligible applicants（合格申請者）"],
         commonPhrases: ["be eligible for + N（有資格參與／獲得……）", "be eligible to + V（有資格做……）"]
       },
       vulnerable: {
         posZh: "(adj.) 易受傷的；脆弱的",
         zh: "(adj.) 易受傷的；脆弱的",
+        confusables: ["resilient", "detrimental", "reluctant", "susceptible"],
         collocations: ["be vulnerable to（容易受到……影響／傷害）", "vulnerable groups（弱勢／易受衝擊群體）"],
         commonPhrases: ["be vulnerable to + N（易受……傷害或影響）", "financially / environmentally vulnerable（財務／環境上脆弱）"]
       },
       implement: {
         posZh: "(v.) 實施；執行；(n.) 工具；器具",
         zh: "(v.) 實施；執行；(n.) 工具；器具",
+        confusables: ["supplement", "compliment", "execute", "enforce"],
         collocations: ["implement a policy / plan（推行政策／計畫）", "effectively implement（有效落實）"],
         commonPhrases: ["implement a measure / strategy（實施措施／策略）", "put into practice / implement（付諸實行）"]
       },
       diminish: {
         posZh: "(v.) 減少；減弱；貶低",
         zh: "(v.) 減少；減弱；貶低",
+        confusables: ["mitigate", "alleviate", "vanish", "undermine"],
         collocations: ["diminish the risk / impact（降低風險／衝擊）", "gradually diminish（逐漸減弱）"],
         commonPhrases: ["diminish in importance / value（重要性／價值減弱）", "diminish the likelihood of（降低……的可能性）"]
       },
       explicit: {
         posZh: "(adj.) 明確的；清楚說明的；坦率的",
         zh: "(adj.) 明確的；清楚說明的；坦率的",
+        confusables: ["implicit", "ambiguous", "apparent", "distinct"],
         collocations: ["explicit guidelines / criteria（明確的準則／標準）", "make explicit（清楚說明）"],
         commonPhrases: ["make one's intent explicit（把意圖說清楚）", "explicitly state / mention（明確指出）"]
       },
       undermine: {
         posZh: "(v.) 削弱；破壞；在……下方挖掘",
         zh: "(v.) 削弱；破壞；在……下方挖掘",
+        confusables: ["underestimate", "underline", "bolster", "exacerbate"],
         collocations: ["undermine trust / confidence（削弱信任／信心）", "undermine stability（破壞穩定）"],
         commonPhrases: ["undermine public confidence（削弱公眾信心）", "undermine the foundation of（動搖……的根基）"]
       },
       profound: {
         posZh: "(adj.) 深遠的；深刻的；淵博的",
         zh: "(adj.) 深遠的；深刻的；淵博的",
+        confusables: ["proficient", "prolific", "prominent", "superficial"],
         collocations: ["have a profound impact on（對……產生深遠影響）", "profound change（深刻轉變）"],
         commonPhrases: ["have a profound impact / influence on（對……產生深遠影響）", "a profound shift in（……的深刻轉變）"]
       },
       scrutinize: {
         posZh: "(v.) 仔細檢查；詳細審查",
         zh: "(v.) 仔細檢查；詳細審查",
+        confusables: ["verify", "substantiate", "evaluate", "inspect"],
         collocations: ["scrutinize evidence / details（仔細檢視證據／細節）", "closely scrutinize（嚴格審查）"],
         commonPhrases: ["scrutinize every detail（仔細檢視每個細節）", "come under close scrutiny（受到嚴格檢視）"]
       },
       resilient: {
         posZh: "(adj.) 有韌性的；能迅速恢復的",
         zh: "(adj.) 有韌性的；能迅速恢復的",
+        confusables: ["resistant", "vulnerable", "persistent", "consistent"],
         collocations: ["a resilient community / system（具韌性的社群／系統）", "remain resilient（保持韌性）"],
         commonPhrases: ["bounce back / remain resilient（迅速恢復／保持韌性）", "build resilience against（建立對……的韌性）"]
       },
       allocate: {
         posZh: "(v.) 分配；撥出",
         zh: "(v.) 分配；撥出",
+        confusables: ["distribute", "assign", "accumulate", "reconcile"],
         collocations: ["allocate resources / funds to（將資源／經費分配給……）", "fairly allocate（公平分配）"],
         commonPhrases: ["allocate + 資源／時間 + to + 對象（分配……給……）", "allocate a budget for（為……編列／分配預算）"]
       },
       spontaneous: {
         posZh: "(adj.) 自發的；非刻意的；自然的",
         zh: "(adj.) 自發的；非刻意的；自然的",
+        confusables: ["simultaneous", "deliberate", "voluntary", "instantaneous"],
         collocations: ["spontaneous applause / response（自發的掌聲／回應）", "spontaneous idea（自發想法）"],
         commonPhrases: ["a spontaneous reaction / gesture（自發的反應／舉動）", "on a spontaneous impulse（出於一時自發衝動）"]
       },
       prohibit: {
         posZh: "(v.) 禁止；阻止",
         zh: "(v.) 禁止；阻止",
+        confusables: ["forbid", "inhibit", "prevent", "restrict"],
         collocations: ["prohibit + O + from + V-ing（禁止……做某事）", "strictly prohibit（嚴格禁止）"],
         commonPhrases: ["prohibit sb. from doing sth.（禁止某人做某事）", "be strictly prohibited by law（依法嚴格禁止）"]
       },
       hesitate: {
         posZh: "(v.) 猶豫；躊躇",
         zh: "(v.) 猶豫；躊躇",
+        confusables: ["reluctant", "postpone", "pause", "waver"],
         collocations: ["hesitate to + V（猶豫是否做……）", "without hesitation（毫不猶豫）"],
         commonPhrases: ["without hesitation（毫不猶豫）", "hesitate to + 原形動詞（猶豫做……）"]
       },
       accumulate: {
         posZh: "(v.) 累積；積聚",
         zh: "(v.) 累積；積聚",
+        confusables: ["accommodate", "fluctuate", "gather", "compile"],
         collocations: ["accumulate experience / data（累積經驗／數據）", "gradually accumulate（逐漸累積）"],
         commonPhrases: ["accumulate wealth / knowledge over time（隨時間累積財富／知識）", "pile up / accumulate（堆積／累積）"]
       },
       mitigate: {
         posZh: "(v.) 減輕；緩和",
         zh: "(v.) 減輕；緩和",
+        confusables: ["alleviate", "diminish", "aggravate", "exacerbate"],
         collocations: ["mitigate risks / impacts（減輕風險／衝擊）", "mitigate damage（減緩損害）"],
         commonPhrases: ["mitigate the effects of（減輕……的影響）", "take steps to mitigate（採取措施減緩）"]
       },
       compelling: {
         posZh: "(adj.) 令人信服的；引人入勝的",
         zh: "(adj.) 令人信服的；引人入勝的",
+        confusables: ["convincing", "plausible", "persuasive", "profound"],
         collocations: ["compelling evidence / argument（令人信服的證據／論點）", "a compelling reason（充分理由）"],
         commonPhrases: ["a compelling argument / case（令人信服的論點／理由）", "find sth. compelling（覺得某事很有說服力／吸引人）"]
       },
       deteriorate: {
         posZh: "(v.) 惡化；變壞",
         zh: "(v.) 惡化；變壞",
+        confusables: ["exacerbate", "worsen", "degrade", "diminish"],
         collocations: ["deteriorate rapidly（迅速惡化）", "condition deteriorates（狀況惡化）"],
         commonPhrases: ["deteriorate into + N（惡化成……）", "go from bad to worse / deteriorate（惡化）"]
       },
       foster: {
         posZh: "(v.) 促進；培養；(adj.) 寄養的",
         zh: "(v.) 促進；培養；(adj.) 寄養的",
+        confusables: ["bolster", "nurture", "cultivate", "sustain"],
         collocations: ["foster innovation / cooperation（促進創新／合作）", "foster trust（培養信任）"],
         commonPhrases: ["foster a sense of belonging（培養歸屬感）", "foster mutual understanding（促進相互理解）"]
       },
       verify: {
         posZh: "(v.) 核實；查證",
         zh: "(v.) 核實；查證",
+        confusables: ["substantiate", "scrutinize", "confirm", "validate"],
         collocations: ["verify accuracy / sources（核實準確度／來源）", "independently verify（獨立查證）"],
         commonPhrases: ["verify sth. against + N（對照……核實某事）", "verify the authenticity of（查證……的真實性）"]
       },
       adhere: {
         posZh: "(v.) 遵守；黏附；堅持",
         zh: "(v.) 遵守；黏附；堅持",
+        confusables: ["comply", "conform", "persist", "cohere"],
         collocations: ["adhere to standards / rules（遵守標準／規定）", "adhere to a schedule（遵循時程）"],
         commonPhrases: ["adhere to principles / regulations（遵守原則／法規）", "stick to / adhere to（堅守／遵守）"]
       },
       exacerbate: {
         posZh: "(v.) 使惡化；加劇",
         zh: "(v.) 使惡化；加劇",
+        confusables: ["deteriorate", "aggravate", "alleviate", "mitigate"],
         collocations: ["exacerbate tensions / problems（加劇緊張／問題）", "further exacerbate（進一步惡化）"],
         commonPhrases: ["exacerbate an existing problem（加劇既有問題）", "add fuel to the fire / exacerbate（火上加油／加劇）"]
       },
       endorse: {
         posZh: "(v.) 背書；支持；認可",
         zh: "(v.) 背書；支持；認可",
+        confusables: ["approve", "advocate", "bolster", "reconcile"],
         collocations: ["endorse a policy / candidate（支持政策／候選人）", "widely endorsed（獲廣泛認可）"],
         commonPhrases: ["endorse a proposal / standard（認可提案／標準）", "give one's endorsement to（給予……背書支持）"]
       },
       reconcile: {
         posZh: "(v.) 調和；使一致；使和解",
         zh: "(v.) 調和；使一致；使和解",
+        confusables: ["resolve", "mediate", "allocate", "harmonize"],
         collocations: ["reconcile differences（調和分歧）", "reconcile A with B（使 A 與 B 協調一致）"],
         commonPhrases: ["reconcile A with B（使 A 與 B 相容／一致）", "reconcile differences between（調和……之間的分歧）"]
       },
       obsolete: {
         posZh: "(adj.) 過時的；淘汰的；(v.) 使淘汰",
         zh: "(adj.) 過時的；淘汰的；(v.) 使淘汰",
+        confusables: ["outdated", "antiquated", "ambiguous", "explicit"],
         collocations: ["become obsolete（變得過時）", "obsolete equipment / methods（淘汰的設備／方法）"],
         commonPhrases: ["render sth. obsolete（使某物淘汰／過時）", "out of date / obsolete（過時的）"]
       },
       stringent: {
         posZh: "(adj.) 嚴格的；苛刻的",
         zh: "(adj.) 嚴格的；苛刻的",
+        confusables: ["strict", "rigorous", "severe", "strenuous"],
         collocations: ["stringent regulations / standards（嚴格的法規／標準）", "enforce stringent rules（執行嚴格規定）"],
         commonPhrases: ["impose / enforce stringent controls（實施／執行嚴格管制）", "meet stringent requirements（符合嚴格要求）"]
       },
       plausible: {
         posZh: "(adj.) 看似合理的；可信的",
         zh: "(adj.) 看似合理的；可信的",
+        confusables: ["feasible", "credible", "ambiguous", "compelling"],
         collocations: ["a plausible explanation（看似合理的解釋）", "sound plausible（聽起來合理）"],
         commonPhrases: ["a plausible excuse / theory（看似合理的藉口／理論）", "seem plausible at first glance（乍看之下合理）"]
       },
       culminate: {
         posZh: "(v.) 達到頂點；以……告終",
         zh: "(v.) 達到頂點；以……告終",
+        confusables: ["accumulate", "fluctuate", "conclude", "peak"],
         collocations: ["culminate in（最終演變為／以……告終）", "culminate in success（最終圓滿成功）"],
         commonPhrases: ["culminate in + N（最終以……收場／達成……）", "reach a climax / culminate（達到高潮／頂點）"]
       },
       discrepancy: {
         posZh: "(n.) 差異；不一致",
         zh: "(n.) 差異；不一致",
+        confusables: ["consensus", "consequence", "variance", "deviation"],
         collocations: ["a discrepancy between A and B（A 與 B 之間的差異）", "explain the discrepancy（解釋差異）"],
         commonPhrases: ["a discrepancy between A and B（A 與 B 之間的落差）", "account for a discrepancy（解釋差異原因）"]
       },
       pervasive: {
         posZh: "(adj.) 普遍存在的；滲透的",
         zh: "(adj.) 普遍存在的；滲透的",
+        confusables: ["prevalent", "widespread", "persuasive", "ambiguous"],
         collocations: ["a pervasive influence（普遍存在的影響）", "pervasive use（普遍使用）"],
         commonPhrases: ["have a pervasive influence on（對……有普遍影響）", "become pervasive across（在……普遍存在）"]
       },
       bolster: {
         posZh: "(v.) 加強；支持；提振；(n.) 靠墊；支撐物",
         zh: "(v.) 加強；支持；提振；(n.) 靠墊；支撐物",
+        confusables: ["foster", "sustain", "undermine", "strengthen"],
         collocations: ["bolster confidence / morale（提振信心／士氣）", "bolster defenses（加強防禦）"],
         commonPhrases: ["bolster one's confidence（提振信心）", "bolster support for（加強對……的支持）"]
       },
       detrimental: {
         posZh: "(adj.) 有害的；不利的",
         zh: "(adj.) 有害的；不利的",
+        confusables: ["harmful", "adverse", "vulnerable", "beneficial"],
         collocations: ["be detrimental to（對……有害）", "detrimental effects（不良影響）"],
         commonPhrases: ["be detrimental to + N（對……有害／不利）", "do harm to / be detrimental to（損害……）"]
       },
       anticipate: {
         posZh: "(v.) 預期；預料；期待",
         zh: "(v.) 預期；預料；期待",
+        confusables: ["foresee", "predict", "participate", "emulate"],
         collocations: ["anticipate demand / challenges（預期需求／挑戰）", "widely anticipated（備受預期）"],
         commonPhrases: ["anticipate problems in advance（預先料到問題）", "look forward to / anticipate（期待／預料）"]
       },
       comprehend: {
         posZh: "(v.) 理解；領會",
         zh: "(v.) 理解；領會",
+        confusables: ["apprehend", "grasp", "interpret", "distinguish"],
         collocations: ["comprehend instructions / concepts（理解指令／概念）", "readily comprehend（迅速理解）"],
         commonPhrases: ["beyond comprehension（難以理解的）", "fully comprehend the meaning（充分理解含義）"]
       },
       substantiate: {
         posZh: "(v.) 證實；提供證據支持",
         zh: "(v.) 證實；提供證據支持",
+        confusables: ["verify", "scrutinize", "corroborate", "refute"],
         collocations: ["substantiate a claim / theory（證實說法／理論）", "substantiate findings（佐證研究結果）"],
         commonPhrases: ["substantiate a claim with evidence（以證據佐證說法）", "back up / substantiate（支持／證實）"]
       },
       distinguish: {
         posZh: "(v.) 區分；辨別",
         zh: "(v.) 區分；辨別",
+        confusables: ["extinguish", "differentiate", "discern", "comprehend"],
         collocations: ["distinguish A from B（區分 A 與 B）", "distinguish between A and B（分辨 A 與 B 之間差異）"],
         commonPhrases: ["distinguish ... from ...（將……與……區分開來）", "distinguish between ... and ...（區分……與……）"]
       },
       forbid: {
         posZh: "(v.) 禁止；不准",
         zh: "(v.) 禁止；不准",
+        confusables: ["prohibit", "ban", "permit", "postpone"],
         collocations: ["forbid + O + to V（禁止……做某事）", "strictly forbidden（嚴格禁止）"],
         commonPhrases: ["forbid sb. from doing sth.（禁止某人做某事）", "weather permitting / forbidden（視天氣而定／禁止）"]
       },
       postpone: {
         posZh: "(v.) 延期；延後",
         zh: "(v.) 延期；延後",
+        confusables: ["prolong", "defer", "hesitate", "expedite"],
         collocations: ["postpone a meeting / trip（延後會議／行程）", "postpone doing sth.（延後做某事）"],
         commonPhrases: ["put off / postpone（延後）", "postpone until + 時間（延至……）"]
       },
       eager: {
         posZh: "(adj.) 渴望的；熱切的",
         zh: "(adj.) 渴望的；熱切的",
+        confusables: ["reluctant", "keen", "anxious", "hesitant"],
         collocations: ["be eager to + V（渴望做……）", "eager learners（求知若渴的學習者）"],
         commonPhrases: ["be eager for + N（渴望獲得……）", "be eager to + V（急切想做……）"]
       },
       endure: {
         posZh: "(v.) 忍受；持久；持續存在",
         zh: "(v.) 忍受；持久；持續存在",
+        confusables: ["sustain", "persist", "tolerate", "indure"],
         collocations: ["endure hardships（忍受艱苦）", "endure over time（隨時間持續）"],
         commonPhrases: ["endure for decades（持續數十年）", "endure through + 困境（熬過……）"]
+      },
+      simulate: {
+        posZh: "(v.) 模擬；假裝",
+        zh: "(v.) 模擬；假裝",
+        confusables: ["stimulate", "visualize", "emulate", "fabricate"],
+        collocations: ["simulate real conditions（模擬真實情境）"],
+        commonPhrases: ["simulate an environment（模擬環境）"]
+      },
+      articulate: {
+        posZh: "(v.) 清楚表達；清晰發音；(adj.) 口齒伶俐的；表達清晰的",
+        zh: "(v.) 清楚表達；清晰發音；(adj.) 口齒伶俐的；表達清晰的",
+        confusables: ["illustrate", "visualize", "formulate", "eloquent"],
+        collocations: ["articulate ideas clearly（清楚表達想法）"],
+        commonPhrases: ["articulate one's stance（闡明立場）"]
+      },
+      illustrate: {
+        posZh: "(v.) 說明；舉例闡明；為……畫插圖",
+        zh: "(v.) 說明；舉例闡明；為……畫插圖",
+        confusables: ["demonstrate", "articulate", "visualize", "elaborate"],
+        collocations: ["illustrate a point（舉例說明論點）"],
+        commonPhrases: ["illustrate with examples（以實例說明）"]
+      },
+      demonstrate: {
+        posZh: "(v.) 證明；示範；遊行抗議",
+        zh: "(v.) 證明；示範；遊行抗議",
+        confusables: ["illustrate", "substantiate", "exhibit", "remonstrate"],
+        collocations: ["demonstrate effectiveness（展現成效）"],
+        commonPhrases: ["demonstrate that...（證明……）"]
       }
     };
 
@@ -1405,7 +1512,7 @@
       "responsive to": {
         zh: "(phr.) 對……有反應的；敏銳回應……的",
         collocations: ["be responsive to needs / changes（對需求／變化作出回應）"],
-        related: ["react to（對……作出反應）", "sensitive to（對……敏感的）"],
+        related: ["react to（對……作出反應）", "sensitive to（對……敏感）"],
         usage: "形容人或系統對外界刺激、需求或變化能迅速作出回應。"
       },
       "considerate of": {
@@ -1494,6 +1601,65 @@
         return `(adv.) ${w} 相關副詞`;
       }
       return `(v. / n.) ${w}（核心詞彙）`;
+    }
+
+    function getSystemThemePreference() {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+      return "light";
+    }
+
+    function applyTheme(theme) {
+      const safeTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", safeTheme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.textContent = safeTheme === "dark" ? "淺色模式" : "深色模式";
+      }
+    }
+
+    function initThemeControls() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch (err) {
+        saved = null;
+      }
+      const initialTheme = saved === "dark" || saved === "light" ? saved : getSystemThemePreference();
+      applyTheme(initialTheme);
+
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const current = document.documentElement.getAttribute("data-theme") || "light";
+          const next = current === "dark" ? "light" : "dark";
+          applyTheme(next);
+          try {
+            localStorage.setItem(THEME_STORAGE_KEY, next);
+          } catch (err) {
+            // Ignore
+          }
+        });
+      }
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const handleChange = (e) => {
+          try {
+            if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+              applyTheme(e.matches ? "dark" : "light");
+            }
+          } catch (err) {
+            applyTheme(e.matches ? "dark" : "light");
+          }
+        };
+        if (mq.addEventListener) {
+          mq.addEventListener("change", handleChange);
+        } else if (mq.addListener) {
+          mq.addListener(handleChange);
+        }
+      }
     }
 
     function isPureEnglishSelection(rawText) {
@@ -1808,7 +1974,7 @@
           { word: "crew", meaning: "(n.) 工作人員；機組人員；(v.) 擔任船員／組員" },
           { word: "severe", meaning: "(adj.) 嚴重的；嚴厲的" }
         ],
-        options: ["consequence", "consensus", "fluctuate", "spontaneous"],
+        options: ["consequence", "consensus", "discrepancy", "conclusion"],
         answer: "consequence",
         phrase: "",
         isPhraseQuestion: false,
@@ -1823,7 +1989,7 @@
           { word: "essential", meaning: "(adj.) 必要的；至關重要的；(n.) 必需品" },
           { word: "biodiversity", meaning: "(n.) 生物多樣性" }
         ],
-        options: ["sustain", "diminish", "undermine", "scrutinize"],
+        options: ["sustain", "endure", "bolster", "foster"],
         answer: "sustain",
         phrase: "",
         isPhraseQuestion: false,
@@ -1838,7 +2004,7 @@
           { word: "marathon", meaning: "(n.) 馬拉松；長時間耐力活動；(adj.) 馬拉松式的" },
           { word: "strain", meaning: "(n.) 疲勞；壓力；拉傷；(v.) 緊張；拉傷" }
         ],
-        options: ["alleviate", "fluctuate", "allocate", "implement"],
+        options: ["alleviate", "mitigate", "diminish", "exacerbate"],
         answer: "alleviate",
         phrase: "",
         isPhraseQuestion: false,
@@ -1853,7 +2019,7 @@
           { word: "interpreted", meaning: "(v.) 解讀；詮釋；口譯" },
           { word: "clause", meaning: "(n.) 條款；子句" }
         ],
-        options: ["ambiguous", "resilient", "profound", "eligible"],
+        options: ["ambiguous", "explicit", "plausible", "pervasive"],
         answer: "ambiguous",
         phrase: "",
         isPhraseQuestion: false,
@@ -1868,7 +2034,7 @@
           { word: "renovation", meaning: "(n.) 整修；翻新" },
           { word: "financially", meaning: "(adv.) 在財務上；在資金上" }
         ],
-        options: ["feasible", "vulnerable", "spontaneous", "reluctant"],
+        options: ["feasible", "plausible", "eligible", "reluctant"],
         answer: "feasible",
         phrase: "",
         isPhraseQuestion: false,
@@ -1882,7 +2048,7 @@
           { word: "periodic", meaning: "(adj.) 定期的；週期性的" },
           { word: "adjustments", meaning: "(n.) 調整；適應" }
         ],
-        options: ["inevitable", "ambiguous", "resilient", "explicit"],
+        options: ["inevitable", "incredible", "invincible", "ineffective"],
         answer: "inevitable",
         phrase: "",
         isPhraseQuestion: false,
@@ -1897,7 +2063,7 @@
           { word: "seasonal", meaning: "(adj.) 季節性的" },
           { word: "sharply", meaning: "(adv.) 劇烈地；急遽地；銳利地" }
         ],
-        options: ["fluctuate", "allocate", "sustain", "alleviate"],
+        options: ["fluctuate", "accumulate", "culminate", "accelerate"],
         answer: "fluctuate",
         phrase: "",
         isPhraseQuestion: false,
@@ -1911,7 +2077,7 @@
           { word: "administrators", meaning: "(n.) 行政人員；管理員" },
           { word: "semester", meaning: "(n.) 學期" }
         ],
-        options: ["implement", "diminish", "fluctuate", "reluctant"],
+        options: ["implement", "supplement", "compliment", "postpone"],
         answer: "implement",
         phrase: "",
         isPhraseQuestion: false,
@@ -1926,7 +2092,7 @@
           { word: "rumors", meaning: "(n.) 謠言；傳聞" },
           { word: "agencies", meaning: "(n.) 機構；代理處" }
         ],
-        options: ["undermine", "bolster", "verify", "foster"],
+        options: ["undermine", "underestimate", "underline", "deteriorate"],
         answer: "undermine",
         phrase: "",
         isPhraseQuestion: false,
@@ -1940,7 +2106,7 @@
           { word: "experimental", meaning: "(adj.) 實驗性的；實驗的" },
           { word: "conclusions", meaning: "(n.) 結論；推論；結束" }
         ],
-        options: ["verify", "exacerbate", "prohibit", "hesitate"],
+        options: ["verify", "substantiate", "scrutinize", "simulate"],
         answer: "verify",
         phrase: "",
         isPhraseQuestion: false,
@@ -1954,7 +2120,7 @@
           { word: "barriers", meaning: "(n.) 障礙；屏障；(v.) 以柵欄圍住" },
           { word: "coastal", meaning: "(adj.) 沿海的；海岸的" }
         ],
-        options: ["mitigate", "deteriorate", "fluctuate", "obsolete"],
+        options: ["mitigate", "alleviate", "diminish", "exacerbate"],
         answer: "mitigate",
         phrase: "",
         isPhraseQuestion: false,
@@ -1969,33 +2135,96 @@
           { word: "requirement", meaning: "(n.) 要求；必要條件" },
           { word: "grant", meaning: "(n.) 補助款；獎助金；(v.) 給予；准予" }
         ],
-        options: ["eligible", "ambiguous", "stringent", "plausible"],
+        options: ["eligible", "illegible", "feasible", "reluctant"],
         answer: "eligible",
         phrase: "",
         isPhraseQuestion: false,
         explanation: "(adj.) eligible 意為「有資格的；合格的」，常搭配 be eligible for。"
+      },
+      {
+        id: "sw_13",
+        prompt: "The speaker delivered a ______ argument supported by clear field measurements.",
+        sentenceZh: "演講者提出了一個有明確實地測量數據支持的論點，相當具說服力。",
+        difficultVocab: [
+          { word: "delivered", meaning: "(v.) 發表；遞送；分娩" },
+          { word: "measurements", meaning: "(n.) 測量；尺寸" }
+        ],
+        options: ["compelling", "plausible", "profound", "stringent"],
+        answer: "compelling",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(adj.) compelling 意為「令人信服的；引人入勝的」。"
+      },
+      {
+        id: "sw_14",
+        prompt: "Without proper drainage, road conditions can ______ rapidly during heavy rain.",
+        sentenceZh: "若缺乏適當排水，道路狀況在豪雨期間可能會迅速惡化。",
+        difficultVocab: [
+          { word: "drainage", meaning: "(n.) 排水系統；排水" },
+          { word: "rapidly", meaning: "(adv.) 迅速地" }
+        ],
+        options: ["deteriorate", "exacerbate", "undermine", "postpone"],
+        answer: "deteriorate",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) deteriorate 意為「惡化；變壞」。"
+      },
+      {
+        id: "sw_15",
+        prompt: "Group projects can ______ collaboration when members share clear roles.",
+        sentenceZh: "當成員分擔明確角色時，小組專題能促進彼此的合作。",
+        difficultVocab: [
+          { word: "collaboration", meaning: "(n.) 合作；協作" },
+          { word: "roles", meaning: "(n.) 角色；職責" }
+        ],
+        options: ["foster", "bolster", "sustain", "visualize"],
+        answer: "foster",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) foster 意為「促進；培養」。"
+      },
+      {
+        id: "sw_16",
+        prompt: "All participants must ______ safety guidelines inside the chemistry laboratory.",
+        sentenceZh: "所有參與者都必須遵守化學實驗室内的安全規範。",
+        difficultVocab: [
+          { word: "participants", meaning: "(n.) 參與者" },
+          { word: "laboratory", meaning: "(n.) 實驗室" }
+        ],
+        options: ["adhere", "persist", "endure", "forbid"],
+        answer: "adhere",
+        phrase: "",
+        isPhraseQuestion: false,
+        explanation: "(v.) adhere 意為「遵守；堅持」，常搭配 adhere to。"
       }
     ];
 
-    const BASE_VOCAB_BANK = Array.from({ length: 60 }, (_, idx) => {
-      const phrasePositions = new Set([1, 6]);
-      if (phrasePositions.has(idx % 10)) {
-        const pq = PHRASE_QUESTIONS_POOL[idx % PHRASE_QUESTIONS_POOL.length];
-        return {
-          ...pq,
-          id: `v${idx + 1}`,
-          prompt: idx < 10 ? pq.prompt : `${pq.prompt} (Set ${Math.floor(idx / 10) + 1})`,
-          isPhraseQuestion: true
-        };
+    function buildExpandedVocabBank() {
+      const items = [];
+      for (let idx = 0; idx < 80; idx++) {
+        const phrasePositions = new Set([1, 6]);
+        if (phrasePositions.has(idx % 10)) {
+          const pq = PHRASE_QUESTIONS_POOL[idx % PHRASE_QUESTIONS_POOL.length];
+          items.push({
+            ...pq,
+            id: `v_item_${idx + 1}`,
+            prompt: idx < 4 ? pq.prompt : `${pq.prompt} (練習 ${idx + 1})`,
+            isPhraseQuestion: true
+          });
+        } else {
+          const sw = SINGLE_WORD_POOL[idx % SINGLE_WORD_POOL.length];
+          items.push({
+            ...sw,
+            id: `v_item_${idx + 1}`,
+            prompt: idx < 16 ? sw.prompt : `${sw.prompt} (第 ${idx + 1} 題)`,
+            isPhraseQuestion: false
+          });
+        }
       }
-      const sw = SINGLE_WORD_POOL[idx % SINGLE_WORD_POOL.length];
-      return {
-        ...sw,
-        id: `v${idx + 1}`,
-        prompt: idx < 12 ? sw.prompt : `${sw.prompt} [Item #${idx + 1}]`,
-        isPhraseQuestion: false
-      };
-    });
+      return items;
+    }
+
+    const BASE_VOCAB_BANK = buildExpandedVocabBank();
 
     const DEFAULT_CLOZE_POOL = [
       {
@@ -2224,6 +2453,15 @@
       })
     ];
 
+    function shuffleArray(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     function isValidOptionDistribution(letters) {
       for (let i = 0; i < letters.length; i++) {
         if (i >= 2 && letters[i] === letters[i - 1] && letters[i] === letters[i - 2]) {
@@ -2248,44 +2486,76 @@
 
     function generateDistributedLetterSequence(length, seedOffset = 0) {
       const seq = [];
+      const rotatedLetters = CHOICE_LETTERS.map((_, idx) => CHOICE_LETTERS[(idx + seedOffset) % CHOICE_LETTERS.length]);
       for (let i = 0; i < length; i++) {
         let chosen = null;
-        for (let attempt = 0; attempt < CHOICE_LETTERS.length; attempt++) {
-          const candidate = CHOICE_LETTERS[(i * 2 + seedOffset + attempt) % CHOICE_LETTERS.length];
+        for (let attempt = 0; attempt < rotatedLetters.length; attempt++) {
+          const candidate = rotatedLetters[(i * 2 + attempt) % rotatedLetters.length];
           if (isValidOptionDistribution([...seq, candidate])) {
             chosen = candidate;
             break;
           }
         }
         if (!chosen) {
-          for (const candidate of CHOICE_LETTERS) {
+          for (const candidate of rotatedLetters) {
             if (seq.length < 2 || !(candidate === seq[seq.length - 1] && candidate === seq[seq.length - 2])) {
               chosen = candidate;
               break;
             }
           }
         }
-        seq.push(chosen || CHOICE_LETTERS[i % CHOICE_LETTERS.length]);
+        seq.push(chosen || rotatedLetters[i % rotatedLetters.length]);
       }
       return seq;
     }
 
-    function arrangeOptionsForAnswer(rawOptions, correctAnswer, targetLetter) {
-      const uniqueList = [];
-      for (const item of rawOptions) {
-        if (!uniqueList.includes(item)) uniqueList.push(item);
+    function arrangeUniqueOptionsForAnswer(rawOptions, correctAnswer, targetLetter, usedOptionSet) {
+      const normalizedAnswer = String(correctAnswer || "").trim();
+      const candidates = [];
+
+      for (const item of rawOptions || []) {
+        const clean = String(item || "").trim();
+        if (clean && clean.toLowerCase() !== normalizedAnswer.toLowerCase() && !candidates.includes(clean)) {
+          candidates.push(clean);
+        }
       }
-      if (!uniqueList.includes(correctAnswer)) {
-        uniqueList.unshift(correctAnswer);
+
+      const fallbackPool = shuffleArray([
+        ...Object.keys(WORD_GLOSSARY),
+        ...Object.keys(PHRASE_GLOSSARY)
+      ]);
+      for (const word of fallbackPool) {
+        if (candidates.length >= 12) break;
+        if (word.toLowerCase() !== normalizedAnswer.toLowerCase() && !candidates.includes(word)) {
+          candidates.push(word);
+        }
       }
-      const distractors = uniqueList.filter((w) => w !== correctAnswer);
+
+      const distractors = [];
+      for (const cand of candidates) {
+        if (distractors.length >= 3) break;
+        if (!usedOptionSet.has(cand.toLowerCase())) {
+          distractors.push(cand);
+          usedOptionSet.add(cand.toLowerCase());
+        }
+      }
+
+      for (const cand of candidates) {
+        if (distractors.length >= 3) break;
+        if (!distractors.includes(cand)) {
+          distractors.push(cand);
+        }
+      }
+
+      usedOptionSet.add(normalizedAnswer.toLowerCase());
+
       const targetIdx = Math.max(0, Math.min(3, CHOICE_LETTERS.indexOf(targetLetter)));
       const arranged = new Array(4);
-      arranged[targetIdx] = correctAnswer;
+      arranged[targetIdx] = normalizedAnswer;
       let dIdx = 0;
       for (let i = 0; i < 4; i++) {
         if (i === targetIdx) continue;
-        arranged[i] = distractors[dIdx] || `option_${i + 1}`;
+        arranged[i] = distractors[dIdx] || `choice_${i + 1}`;
         dIdx += 1;
       }
       return arranged;
@@ -2294,6 +2564,33 @@
     let questionBank = [...BASE_VOCAB_BANK];
     let clozePool = [...DEFAULT_CLOZE_POOL];
     let part3Pool = [...DEFAULT_PART3_POOL];
+    let importedVocabWords = [];
+
+    function extractWordsFromImportedBank(data) {
+      const collected = [];
+      const addWord = (w) => {
+        const clean = String(w || "").trim().toLowerCase().replace(/[^a-z'-]/g, "");
+        if (clean && !collected.includes(clean)) {
+          collected.push(clean);
+        }
+      };
+
+      if (Array.isArray(data.vocabQuestions)) {
+        for (const q of data.vocabQuestions) {
+          if (q && q.answer && !isPhraseCandidate(q.answer)) {
+            addWord(q.answer);
+          }
+          if (Array.isArray(q && q.options)) {
+            for (const opt of q.options) {
+              if (opt && !isPhraseCandidate(opt)) {
+                addWord(opt);
+              }
+            }
+          }
+        }
+      }
+      return collected;
+    }
 
     function loadCustomBankIfAny() {
       try {
@@ -2302,21 +2599,74 @@
         const data = JSON.parse(raw);
         let applied = false;
         if (Array.isArray(data.vocabQuestions) && data.vocabQuestions.length > 0) {
-          questionBank = data.vocabQuestions;
+          questionBank = [...data.vocabQuestions, ...BASE_VOCAB_BANK];
+          importedVocabWords = extractWordsFromImportedBank(data);
           applied = true;
         }
         if (Array.isArray(data.clozeSets) && data.clozeSets.length > 0) {
-          clozePool = data.clozeSets;
+          clozePool = [...data.clozeSets, ...DEFAULT_CLOZE_POOL];
           applied = true;
         }
         if (Array.isArray(data.part3Sets) && data.part3Sets.length > 0) {
-          part3Pool = data.part3Sets;
+          part3Pool = [...data.part3Sets, ...DEFAULT_PART3_POOL];
           applied = true;
         }
         return applied;
       } catch (err) {
         return false;
       }
+    }
+
+    function getConfusableOptionsForTarget(targetWord, candidatePoolWords = []) {
+      const cleanTarget = String(targetWord || "").trim().toLowerCase();
+      const gloss = WORD_GLOSSARY[cleanTarget];
+      const pool = [];
+
+      const pushUnique = (w) => {
+        const cw = String(w || "").trim().toLowerCase();
+        if (!cw || cw === cleanTarget || isPhraseCandidate(cw)) return;
+        if (!pool.includes(cw)) pool.push(cw);
+      };
+
+      if (gloss && Array.isArray(gloss.confusables)) {
+        gloss.confusables.forEach(pushUnique);
+      }
+      candidatePoolWords.forEach(pushUnique);
+
+      const similarByLength = Object.keys(WORD_GLOSSARY).filter((w) => {
+        if (w === cleanTarget || isPhraseCandidate(w)) return false;
+        return Math.abs(w.length - cleanTarget.length) <= 2 || w[0] === cleanTarget[0];
+      });
+      shuffleArray(similarByLength).forEach(pushUnique);
+
+      shuffleArray(Object.keys(WORD_GLOSSARY)).forEach(pushUnique);
+
+      return pool.slice(0, 6);
+    }
+
+    function buildSingleTargetVocabQuestion(targetWord, index, sheetNumber, poolWords = []) {
+      const cleanTarget = String(targetWord || "").trim().toLowerCase();
+      const info = WORD_GLOSSARY[cleanTarget];
+      const posZh = info ? (info.posZh || info.zh) : formatPosAndMeaning(cleanTarget);
+      const distractors = getConfusableOptionsForTarget(cleanTarget, poolWords);
+      const confusableListText = distractors.slice(0, 3).map((d) => `${d}（${formatPosAndMeaning(d)}）`).join("、");
+
+      return {
+        id: `target_q_${sheetNumber}_${index}_${cleanTarget}`,
+        prompt: `In academic writing, choosing "${cleanTarget}" accurately helps the author ______ subtle differences between closely related ideas.`,
+        sentenceZh: `在學術寫作中，準確使用「${cleanTarget}」（${posZh}）有助於作者清楚呈現相近概念之間的細微差異。`,
+        difficultVocab: [
+          { word: cleanTarget, meaning: posZh },
+          { word: "subtle", meaning: "(adj.) 微妙的；細微的" }
+        ],
+        options: [cleanTarget, ...distractors.slice(0, 3)],
+        answer: cleanTarget,
+        phrase: "",
+        isPhraseQuestion: false,
+        isImportedFocused: true,
+        isSupplement: false,
+        explanation: `本題正確答案為「${cleanTarget}」（${posZh}）。其餘選項皆為易混淆干擾詞（${confusableListText}），在語意與搭配上不符合句意。`
+      };
     }
 
     function getCurrentGmt8CycleKey(nowMs = Date.now()) {
@@ -2459,46 +2809,32 @@
 
     function buildPart1SheetWithState(targetState, sheetNumber, customVocab, options = {}) {
       const forceNotebookMode = Boolean(options.fromNotebook);
-      let seenSet = new Set(targetState.seenVocabIds || []);
-      const wrongSet = new Set(targetState.wrongVocabIds || []);
+      const forceImportedMode = Boolean(options.fromImported);
+      const usedOptionSet = new Set();
 
       if (forceNotebookMode) {
         const nbWords = Object.values(targetState.mistakeVocab || {});
         const nbPhrases = Object.values(targetState.mistakePhrases || {});
+        const nbWordNames = nbWords.map((w) => w.word);
         const flexibleQuestions = [];
 
-        nbWords.forEach((wObj, idx) => {
+        shuffleArray(nbWords).forEach((wObj, idx) => {
           const word = wObj.word;
-          const poolWords = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
-          flexibleQuestions.push({
-            id: `nb_word_${sheetNumber}_${idx}_${word}`,
-            prompt: `Careful learners review "${word}" in context to avoid confusion during exams.`,
-            sentenceZh: `細心的學習者在考試期間會在語境中複習「${word}」，以避免混淆。`,
-            difficultVocab: [
-              { word, meaning: wObj.zh || formatPosAndMeaning(word) },
-              { word: "context", meaning: "(n.) 語境；上下文" }
-            ],
-            options: [
-              word,
-              poolWords[(idx * 3 + 1) % poolWords.length],
-              poolWords[(idx * 5 + 2) % poolWords.length],
-              poolWords[(idx * 7 + 3) % poolWords.length]
-            ],
-            answer: word,
-            phrase: "",
-            isPhraseQuestion: false,
-            isSupplement: true,
-            explanation: `錯題本單字續考「${word}」（${wObj.zh}）。常見搭配：${(wObj.collocations || []).join("；")}。`
-          });
+          const qObj = buildSingleTargetVocabQuestion(word, idx, sheetNumber, nbWordNames);
+          qObj.id = `nb_word_${sheetNumber}_${idx}_${word}`;
+          qObj.isImportedFocused = false;
+          qObj.isNotebookFocused = true;
+          qObj.isSupplement = true;
+          flexibleQuestions.push(qObj);
         });
 
-        nbPhrases.forEach((pObj, idx) => {
+        shuffleArray(nbPhrases).forEach((pObj, idx) => {
           const ph = pObj.phrase;
-          const allPhraseKeys = Object.keys(PHRASE_GLOSSARY).filter((k) => k !== ph);
+          const allPhraseKeys = shuffleArray(Object.keys(PHRASE_GLOSSARY).filter((k) => k !== ph));
           const distractors = [
-            allPhraseKeys[idx % allPhraseKeys.length] || "in other words",
-            allPhraseKeys[(idx + 1) % allPhraseKeys.length] || "responsive to",
-            allPhraseKeys[(idx + 2) % allPhraseKeys.length] || "meant to be"
+            allPhraseKeys[0] || "in other words",
+            allPhraseKeys[1] || "responsive to",
+            allPhraseKeys[2] || "meant to be"
           ];
           flexibleQuestions.push({
             id: `nb_phrase_${sheetNumber}_${idx}`,
@@ -2509,22 +2845,25 @@
             answer: ph,
             phrase: ph,
             isPhraseQuestion: true,
+            isImportedFocused: false,
+            isNotebookFocused: true,
             isSupplement: true,
             explanation: `錯題本片語續考「${ph}」（${pObj.zh}）。${pObj.usage}`
           });
         });
 
         if (flexibleQuestions.length > 0) {
-          const letters = generateDistributedLetterSequence(flexibleQuestions.length, sheetNumber);
+          const letters = generateDistributedLetterSequence(flexibleQuestions.length, sheetNumber + Math.floor(Math.random() * 4));
           return {
             sheetNumber,
             isNotebookQuiz: true,
+            isImportedQuiz: false,
             customVocab: [],
             questions: flexibleQuestions.map((q, idx) => ({
               ...q,
               displayNum: idx + 1,
               correctLetter: letters[idx],
-              options: arrangeOptionsForAnswer(q.options, q.answer, letters[idx])
+              options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
             })),
             answers: {},
             graded: false,
@@ -2533,14 +2872,49 @@
         }
       }
 
-      let unseenSingle = questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id));
-      let unseenPhrase = questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id));
+      if (forceImportedMode) {
+        const targetList = Array.isArray(options.targetWords) && options.targetWords.length > 0
+          ? options.targetWords
+          : [];
+        const qCount = Math.min(10, Math.max(1, targetList.length));
+        const selectedTargets = shuffleArray(targetList).slice(0, qCount);
+        const importedQs = selectedTargets.map((word, idx) => {
+          const qObj = buildSingleTargetVocabQuestion(word, idx, sheetNumber, targetList);
+          qObj.id = `imp_focus_${sheetNumber}_${idx}_${word}`;
+          qObj.isImportedFocused = true;
+          qObj.isSupplement = false;
+          return qObj;
+        });
+
+        const letters = generateDistributedLetterSequence(importedQs.length, sheetNumber + Math.floor(Math.random() * 4));
+        return {
+          sheetNumber,
+          isNotebookQuiz: false,
+          isImportedQuiz: true,
+          customVocab: [...selectedTargets],
+          questions: importedQs.map((q, idx) => ({
+            ...q,
+            displayNum: idx + 1,
+            correctLetter: letters[idx],
+            options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
+          })),
+          answers: {},
+          graded: false,
+          scoreText: ""
+        };
+      }
+
+      let seenSet = new Set(targetState.seenVocabIds || []);
+      const wrongSet = new Set(targetState.wrongVocabIds || []);
+
+      let unseenSingle = shuffleArray(questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id)));
+      let unseenPhrase = shuffleArray(questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id)));
 
       if (unseenSingle.length + unseenPhrase.length < 10) {
         const keepNonCustom = (targetState.seenVocabIds || []).filter((id) => id.startsWith("custom_"));
         seenSet = new Set(keepNonCustom);
-        unseenSingle = questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id));
-        unseenPhrase = questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id));
+        unseenSingle = shuffleArray(questionBank.filter((q) => !q.isPhraseQuestion && !seenSet.has(q.id)));
+        unseenPhrase = shuffleArray(questionBank.filter((q) => q.isPhraseQuestion && !seenSet.has(q.id)));
       }
 
       const targetPhraseCount = Math.min(2, unseenPhrase.length);
@@ -2559,11 +2933,11 @@
       }));
       pickedSingles.forEach((q) => seenSet.add(q.id));
 
-      const picked = [...pickedSingles.slice(0, 4), ...pickedPhrases, ...pickedSingles.slice(4)];
+      const picked = shuffleArray([...pickedSingles, ...pickedPhrases]);
       const pickedIds = new Set(picked.map((item) => item.id));
 
       if (picked.length < 10) {
-        const wrongCandidates = questionBank.filter((q) => wrongSet.has(q.id) && !pickedIds.has(q.id));
+        const wrongCandidates = shuffleArray(questionBank.filter((q) => wrongSet.has(q.id) && !pickedIds.has(q.id)));
         for (const q of wrongCandidates) {
           if (picked.length >= 10) break;
           picked.push({ ...q, isSupplement: true });
@@ -2572,7 +2946,7 @@
       }
 
       if (picked.length < 10) {
-        for (const q of questionBank) {
+        for (const q of shuffleArray(questionBank)) {
           if (picked.length >= 10) break;
           if (!pickedIds.has(q.id)) {
             picked.push({ ...q, isSupplement: true });
@@ -2587,29 +2961,10 @@
         const count = Math.min(3, customVocab.length, picked.length);
         for (let i = 0; i < count; i++) {
           const word = customVocab[i];
-          const distractorPool = Object.keys(WORD_GLOSSARY).filter((w) => w !== word);
-          const opts = [
-            word,
-            distractorPool[(i * 3 + sheetNumber) % distractorPool.length],
-            distractorPool[(i * 5 + 1 + sheetNumber) % distractorPool.length],
-            distractorPool[(i * 7 + 2 + sheetNumber) % distractorPool.length]
-          ];
-          const glossaryItem = WORD_GLOSSARY[word];
-          picked[i] = {
-            id: `custom_${sheetNumber}_${i}_${word}`,
-            prompt: `The committee decided to ______ the proposal carefully before voting on the final budget.`,
-            sentenceZh: `委員會決定在表決最終預算前，仔細${glossaryItem ? glossaryItem.zh.replace(/^\([^)]+\)\s*/, "") : "審慎處理"}這項提案。`,
-            difficultVocab: [
-              { word: "committee", meaning: "(n.) 委員會" },
-              { word: "proposal", meaning: "(n.) 提案；建議" }
-            ],
-            options: opts,
-            answer: word,
-            phrase: "",
-            isPhraseQuestion: false,
-            isSupplement: false,
-            explanation: `${glossaryItem ? glossaryItem.posZh : formatPosAndMeaning(word)}：在句中搭配提案語境最為恰當。`
-          };
+          const qObj = buildSingleTargetVocabQuestion(word, i, sheetNumber, customVocab);
+          qObj.id = `custom_${sheetNumber}_${i}_${word}`;
+          qObj.isImportedFocused = true;
+          picked[i] = qObj;
         }
       }
 
@@ -2628,16 +2983,17 @@
         }
       }
 
-      const letters = generateDistributedLetterSequence(picked.length, sheetNumber);
+      const letters = generateDistributedLetterSequence(picked.length, sheetNumber + Math.floor(Math.random() * 4));
       return {
         sheetNumber,
         isNotebookQuiz: false,
+        isImportedQuiz: false,
         customVocab: [...(customVocab || [])],
         questions: picked.map((q, idx) => ({
           ...q,
           displayNum: idx + 1,
           correctLetter: letters[idx],
-          options: arrangeOptionsForAnswer(q.options, q.answer, letters[idx])
+          options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters[idx], usedOptionSet)
         })),
         answers: {},
         graded: false,
@@ -2651,7 +3007,8 @@
 
     function pickUnseenOrFallbackClozeIndex(excludeSet = new Set()) {
       const seen = new Set(state.seenClozeIds || []);
-      for (let i = 0; i < clozePool.length; i++) {
+      const candidateIndices = shuffleArray(Array.from({ length: clozePool.length }, (_, i) => i));
+      for (const i of candidateIndices) {
         const setObj = clozePool[i];
         if (!seen.has(setObj.id) && !excludeSet.has(setObj.id)) {
           return { index: i, usedFallback: false };
@@ -2660,7 +3017,7 @@
       if (seen.size >= clozePool.length) {
         state.seenClozeIds = Array.from(excludeSet);
       }
-      for (let i = 0; i < clozePool.length; i++) {
+      for (const i of candidateIndices) {
         if (!excludeSet.has(clozePool[i].id)) {
           return { index: i, usedFallback: true };
         }
@@ -2676,13 +3033,14 @@
 
       const letters0 = generateDistributedLetterSequence(firstSet.questions.length, safeIdx0 + sheetNumber);
       const letters1 = generateDistributedLetterSequence(secondSet.questions.length, safeIdx1 + sheetNumber + 2);
+      const usedSet = new Set();
 
       const mapped0 = firstSet.questions.map((q, idx) => ({
         ...q,
         num: 11 + idx,
         isGrammarQuestion: false,
         correctLetter: letters0[idx],
-        options: arrangeOptionsForAnswer(q.options, q.answer, letters0[idx])
+        options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters0[idx], usedSet)
       }));
 
       const mapped1 = secondSet.questions.map((q, idx) => ({
@@ -2690,7 +3048,7 @@
         num: 16 + idx,
         isGrammarQuestion: false,
         correctLetter: letters1[idx],
-        options: arrangeOptionsForAnswer(q.options, q.answer, letters1[idx])
+        options: arrangeUniqueOptionsForAnswer(q.options, q.answer, letters1[idx], usedSet)
       }));
 
       const grammarTarget = mapped1[mapped1.length - 1];
@@ -2698,10 +3056,11 @@
         grammarTarget.isGrammarQuestion = true;
         grammarTarget.phrase = "";
         grammarTarget.answer = "more resilient";
-        grammarTarget.options = arrangeOptionsForAnswer(
+        grammarTarget.options = arrangeUniqueOptionsForAnswer(
           ["more resilient", "most resilient", "resiliently", "resilience"],
           "more resilient",
-          grammarTarget.correctLetter
+          grammarTarget.correctLetter,
+          new Set()
         );
         grammarTarget.zh = "文法結構解析：此處需填比較級形容詞片語 more resilient，搭配前文語境表示比以往更具韌性。";
       }
@@ -2737,7 +3096,8 @@
 
     function pickUnseenOrFallbackPart3Index() {
       const seen = new Set(state.seenPart3Ids || []);
-      for (let i = 0; i < part3Pool.length; i++) {
+      const indices = shuffleArray(Array.from({ length: part3Pool.length }, (_, i) => i));
+      for (const i of indices) {
         if (!seen.has(part3Pool[i].id)) {
           return { index: i, usedFallback: false };
         }
@@ -2772,14 +3132,14 @@
 
       const activeP1 = state.part1Sheets[state.activePart1SheetIdx] || state.part1Sheets[state.part1Sheets.length - 1];
       if (activeP1 && !isPart1SheetGraded(activeP1)) {
-        if (!activeP1.isNotebookQuiz) {
+        if (!activeP1.isNotebookQuiz && !activeP1.isImportedQuiz) {
           const sheetQIds = (activeP1.questions || []).map((q) => q.id).filter((id) => !id.startsWith("custom_"));
           state.seenVocabIds = (state.seenVocabIds || []).filter((id) => !sheetQIds.includes(id));
         }
         state.part1Sheets = state.part1Sheets.filter((s) => s !== activeP1);
-        notes.push("第一部分未批改考卷不計入已寫過並回流題庫");
+        notes.push("第一部分未批改考卷回流題庫");
       } else if (activeP1) {
-        notes.push(`第一部分考卷 #${activeP1.sheetNumber} 已送出批改並保留`);
+        notes.push(`第一部分考卷 #${activeP1.sheetNumber} 已批改保留`);
       }
 
       const nextP1Num = state.part1Sheets.length + 1;
@@ -2793,9 +3153,9 @@
         );
         state.seenClozeIds = (state.seenClozeIds || []).filter((id) => !ungradedIds.has(id));
         state.part2Sheets = state.part2Sheets.filter((s) => s !== activeP2);
-        notes.push("第二部分未批改考卷不計入已寫過並回流題庫");
+        notes.push("第二部分未批改考卷回流題庫");
       } else if (activeP2) {
-        notes.push(`第二部分考卷 #${activeP2.sheetNumber} 已送出批改並保留`);
+        notes.push(`第二部分考卷 #${activeP2.sheetNumber} 已批改保留`);
       }
 
       const nextP2Num = state.part2Sheets.length + 1;
@@ -2817,9 +3177,9 @@
           state.seenPart3Ids = (state.seenPart3Ids || []).filter((id) => id !== ungradedP3Id);
         }
         state.part3Sheets = state.part3Sheets.filter((s) => s !== activeP3);
-        notes.push("第三部分未批改考卷不計入已寫過並回流題庫");
+        notes.push("第三部分未批改考卷回流題庫");
       } else if (activeP3) {
-        notes.push(`第三部分考卷 #${activeP3.sheetNumber} 已送出批改並保留`);
+        notes.push(`第三部分考卷 #${activeP3.sheetNumber} 已批改保留`);
       }
 
       const nextP3Num = state.part3Sheets.length + 1;
@@ -2901,6 +3261,7 @@
       }
     }
 
+    initThemeControls();
     loadCustomBankIfAny();
     let state = createInitialState();
     const restoredProgress = loadSavedProgress();
@@ -3283,9 +3644,11 @@
           const gradedTag = isPart1SheetGraded(sheet) ? " [已批改]" : "";
           const modeTag = sheet.isNotebookQuiz
             ? `（錯題本 ${sheet.questions.length} 題）`
-            : sheet.customVocab && sheet.customVocab.length > 0
-              ? `（含 ${sheet.customVocab.length} 新字）`
-              : "";
+            : sheet.isImportedQuiz
+              ? `（新匯入單字 ${sheet.questions.length} 題）`
+              : sheet.customVocab && sheet.customVocab.length > 0
+                ? `（含 ${sheet.customVocab.length} 新字）`
+                : "";
           return `
             <button
               type="button"
@@ -3320,7 +3683,13 @@
         const infoDiv = document.createElement("div");
         infoDiv.className = "notice";
         infoDiv.style.marginBottom = "12px";
-        infoDiv.textContent = `目前為「錯題本續考模式」，共收錄錯題本 ${sheet.questions.length} 題（依錯題本現有單字與片語出題，不強制湊滿 10 題）。`;
+        infoDiv.textContent = `目前為「錯題本續考模式」，共 ${sheet.questions.length} 題（依錯題本現有單字與片語出題，選項含易混淆詞且每題僅單一正確答案）。`;
+        container.appendChild(infoDiv);
+      } else if (sheet.isImportedQuiz) {
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "notice";
+        infoDiv.style.marginBottom = "12px";
+        infoDiv.textContent = `目前為「新匯入單字出題模式」，共 ${sheet.questions.length} 題（已標註匯入單字題目，選項為匯入單字與相似易混淆詞，每題僅單一正確答案）。`;
         container.appendChild(infoDiv);
       }
 
@@ -3351,11 +3720,17 @@
           )
           .join("");
 
+        const tagHtml = q.isImportedFocused
+          ? `<span class="priority-tag">匯入單字：${q.answer}</span>`
+          : q.isSupplement
+            ? '<span class="supplement-tag">補題／錯題複習</span>'
+            : "";
+
         div.innerHTML = `
           <div class="q-header">
             <div>
               <strong>第 ${q.displayNum} 題（考卷 #${sheet.sheetNumber}）</strong>
-              ${q.isSupplement ? '<span class="supplement-tag">補題／錯題複習</span>' : ""}
+              ${tagHtml}
             </div>
             <button type="button" class="small secondary" onclick="gradeSinglePart1(${q.displayNum})">批改此題</button>
           </div>
@@ -3391,7 +3766,7 @@
 
       const wrongSet = new Set(state.wrongVocabIds || []);
       if (!isCorrect) {
-        if (!q.id.startsWith("custom_") && !q.id.startsWith("nb_")) {
+        if (!q.id.startsWith("custom_") && !q.id.startsWith("nb_") && !q.id.startsWith("imp_focus_")) {
           wrongSet.add(q.id);
         }
         if (q.isPhraseQuestion || isPhraseCandidate(q.answer)) {
@@ -3850,11 +4225,11 @@
     }
 
     function performPart1Update(fromVocabInput = true, options = {}) {
-      if (!options.fromNotebook && isPart1Exhausted()) {
+      if (!options.fromNotebook && !options.fromImported && isPart1Exhausted()) {
         return { ok: false, corrections: [], fallbackToNotebook: true };
       }
       let corrections = [];
-      if (fromVocabInput && !options.fromNotebook) {
+      if (fromVocabInput && !options.fromNotebook && !options.fromImported) {
         const raw = document.getElementById("vocabInput").value;
         const parsed = parseAndCorrectVocabInput(raw);
         state.customVocab = parsed.words;
@@ -3869,7 +4244,40 @@
       state.activePart1SheetIdx = state.part1Sheets.length - 1;
       persistProgress();
       renderPart1();
-      return { ok: true, corrections, isNotebookQuiz: Boolean(newSheet.isNotebookQuiz) };
+      return {
+        ok: true,
+        corrections,
+        isNotebookQuiz: Boolean(newSheet.isNotebookQuiz),
+        isImportedQuiz: Boolean(newSheet.isImportedQuiz)
+      };
+    }
+
+    function getAvailableImportedTargetWords() {
+      const parsedInput = parseAndCorrectVocabInput(document.getElementById("vocabInput").value);
+      const merged = [];
+      for (const w of importedVocabWords) {
+        if (!merged.includes(w)) merged.push(w);
+      }
+      for (const w of parsedInput.words) {
+        if (!merged.includes(w)) merged.push(w);
+      }
+      return { words: merged, corrections: parsedInput.corrections };
+    }
+
+    function handleStartImportedQuiz() {
+      const { words, corrections } = getAvailableImportedTargetWords();
+      if (words.length === 0) {
+        document.getElementById("vocabStatus").textContent =
+          "目前沒有可出題的新匯入單字：請先在「匯入題庫」匯入 JSON 單字，或在「今日新單字設定」輸入單字。";
+        return;
+      }
+      performPart1Update(false, { fromImported: true, targetWords: words });
+      refreshQuotaUI();
+      const sheet = getActivePart1Sheet();
+      const corrNote = corrections.length > 0 ? `（已自動修正拼字：${corrections.join("、")}）` : "";
+      document.getElementById("vocabStatus").textContent =
+        `已用新匯入單字建立第一部分考卷 #${sheet.sheetNumber}（共 ${sheet.questions.length} 題，選項皆為匯入單字與易混淆詞）${corrNote}。`;
+      document.getElementById("part1").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function handleStartNotebookQuiz() {
@@ -3884,7 +4292,7 @@
       refreshQuotaUI();
       const sheet = getActivePart1Sheet();
       document.getElementById("vocabStatus").textContent =
-        `已用錯題本建立第一部分考卷 #${sheet.sheetNumber}，共 ${sheet.questions.length} 題（有幾題出幾題，含單字與片語）。`;
+        `已用錯題本建立第一部分考卷 #${sheet.sheetNumber}，共 ${sheet.questions.length} 題（依錯題本現有項目出題，含易混淆選項與單一正確答案）。`;
       document.getElementById("part1").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -4276,7 +4684,7 @@
               difficultVocab: [
                 { word: "consolidation", meaning: "(n.) 鞏固；合併" }
               ],
-              options: ["scrutinize", "fluctuate", "prohibit", "hesitate"],
+              options: ["scrutinize", "verify", "substantiate", "fluctuate"],
               answer: "scrutinize",
               phrase: "",
               isPhraseQuestion: false,
@@ -4299,6 +4707,7 @@
           let updatedCount = 0;
           if (Array.isArray(parsed.vocabQuestions) && parsed.vocabQuestions.length > 0) {
             questionBank = [...parsed.vocabQuestions, ...BASE_VOCAB_BANK];
+            importedVocabWords = extractWordsFromImportedBank(parsed);
             updatedCount += parsed.vocabQuestions.length;
           }
           if (Array.isArray(parsed.clozeSets) && parsed.clozeSets.length > 0) {
@@ -4333,7 +4742,7 @@
           renderPart3();
           renderMistakeNotebook();
           refreshQuotaUI();
-          statusEl.textContent = `已匯入並套用 ${updatedCount} 項新題組（已存至本機瀏覽器）。`;
+          statusEl.textContent = `已匯入並套用 ${updatedCount} 項新題組（已存至本機瀏覽器，可使用「以新匯入單字出題」）。`;
         } catch (err) {
           statusEl.textContent = `JSON 解析失敗：${err.message}`;
         }
@@ -4344,6 +4753,7 @@
         questionBank = [...BASE_VOCAB_BANK];
         clozePool = [...DEFAULT_CLOZE_POOL];
         part3Pool = [...DEFAULT_PART3_POOL];
+        importedVocabWords = [];
 
         const keepVip = state.isVip;
         const keepQuota = { ...state.quota };
@@ -4668,6 +5078,8 @@
 
     document.getElementById("copyUrlBtn").addEventListener("click", copyShareUrl);
     document.getElementById("updatePart1Btn").addEventListener("click", handleUpdatePart1);
+    document.getElementById("updatePart1FromImportedBtn").addEventListener("click", handleStartImportedQuiz);
+    document.getElementById("part1ImportedQuizBtn").addEventListener("click", handleStartImportedQuiz);
     document.getElementById("updatePart1FromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
     document.getElementById("part1NotebookQuizBtn").addEventListener("click", handleStartNotebookQuiz);
     document.getElementById("quizFromNotebookBtn").addEventListener("click", handleStartNotebookQuiz);
@@ -4740,4 +5152,3 @@
   </script>
 </body>
 </html>
-
