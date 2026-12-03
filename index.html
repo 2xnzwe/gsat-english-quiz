@@ -204,7 +204,7 @@
       font-size: 0.9rem;
     }
 
-    .guide-detail-card strong {
+    .guide-detail-card strong.card-heading {
       display: block;
       color: var(--primary-dark);
       margin-bottom: 6px;
@@ -709,6 +709,7 @@
       gap: 6px;
       cursor: move;
       user-select: none;
+      touch-action: none;
       font-size: 0.9rem;
       font-weight: 700;
     }
@@ -751,24 +752,83 @@
       color: #fff;
     }
 
+    .dynamic-island-orb {
+      position: fixed;
+      left: 18px;
+      bottom: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      border: 2px solid var(--primary);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 0;
+      z-index: 90;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dynamic-island-orb:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .dynamic-island-orb.avoid-bank {
+      bottom: 292px;
+    }
+
+    .orb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .orb-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .orb-count {
+      font-size: 0.65rem;
+      color: #93c5fd;
+      line-height: 1.1;
+    }
+
     .floating-notebook {
       display: none;
       position: fixed;
       left: 18px;
-      bottom: 18px;
+      bottom: 90px;
       width: 320px;
       max-width: calc(100vw - 36px);
-      max-height: 62vh;
+      max-height: 56vh;
       background: var(--card);
       border: 1.5px solid var(--primary-dark);
       border-radius: 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-      z-index: 85;
+      z-index: 88;
       overflow: hidden;
     }
 
     .floating-notebook.open {
       display: block;
+    }
+
+    .floating-notebook.avoid-bank {
+      bottom: 292px;
+      max-height: calc(100vh - 312px);
     }
 
     .floating-notebook.drop-target-active {
@@ -777,7 +837,7 @@
 
     .floating-notebook-body {
       padding: 10px 12px;
-      max-height: calc(62vh - 44px);
+      max-height: calc(56vh - 44px);
       overflow-y: auto;
       font-size: 0.88rem;
     }
@@ -835,15 +895,15 @@
           <ul class="guide-list">
             <li><strong>1. 設定新單字與計時：</strong>可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
             <li><strong>2. 作答與批改：</strong>第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
-            <li><strong>3. 錯題本與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上<strong>點兩下可從錯題本內刪除</strong>；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
+            <li><strong>3. 錯題本與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上點兩下可從錯題本內刪除；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
           </ul>
-          <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前區塊當份作答。</p>
+          <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</p>
         </div>
 
         <div id="fullGuideView" style="display:none;">
           <div class="guide-detail-grid">
             <div class="guide-detail-card">
-              <strong>一、導覽、分享與計時器</strong>
+              <strong class="card-heading">一、導覽、分享與計時器</strong>
               <ul>
                 <li>頂部導覽列可平滑跳轉至三大測驗區塊與錯題本專區，並可隨時切換深色或淺色模式。</li>
                 <li>「複製分享網址」會帶入目前各部分考卷編號並移除特權參數。</li>
@@ -853,17 +913,17 @@
             </div>
 
             <div class="guide-detail-card">
-              <strong>二、新單字、出題優先與 04:00 刷新</strong>
+              <strong class="card-heading">二、新單字、出題優先與 04:00 刷新</strong>
               <ul>
                 <li>輸入新單字（逗號、空白或換行分隔）會自動比對拼字修正，並可搭配「以新匯入單字出題」生成專屬混淆詞選項題目。</li>
                 <li>每次出新考卷皆從獨立單題池隨機抽取「尚未寫過」的題目／篇目並避免同卷重複，減少重複感。</li>
-                <li>第二、三部分每日各 2 次更新額度，每天 <strong>04:00 (GMT+8)</strong> 自動重置並刷新：<strong>已批改考卷會保留，未批改考卷會回流題庫</strong>。</li>
+                <li>第二、三部分每日各 2 次更新額度，每天 <strong>04:00 (GMT+8)</strong> 自動重置並刷新：已批改考卷會保留，未批改考卷會回流題庫。</li>
                 <li>「特權」按鈕輸入通行碼可啟用或關閉無限更新模式。</li>
               </ul>
             </div>
 
             <div class="guide-detail-card">
-              <strong>三、三大測驗區塊操作</strong>
+              <strong class="card-heading">三、三大測驗區塊操作</strong>
               <ul>
                 <li><strong>第一部分</strong>：每卷 10 題共 40 個選項皆不重複（含 1～2 題片語搭配），批改後先給本句翻譯與難字中文補充，再列各選項詞性與釋義。</li>
                 <li><strong>第二部分</strong>：每卷 2 篇（各 5 題，整部分含 1 題文法題），可單篇換題或分篇／全卷批改；點文章題號可置頂對應題目。</li>
@@ -872,10 +932,10 @@
             </div>
 
             <div class="guide-detail-card">
-              <strong>四、錯題本專區與快捷鍵</strong>
+              <strong class="card-heading">四、錯題本專區與快捷鍵</strong>
               <ul>
-                <li>反白英文單字拖曳進錯題本會入<strong>單字區</strong>；反白長句或片語拖曳會自動擷取片語入<strong>片語區</strong>並偵測中文與搭配詞；非英文內容會被防呆攔截。</li>
-                <li>在任何選項上<strong>點兩下</strong>會自動判斷單字或片語並加入對應錯題本區；在錯題本項目上<strong>點兩下可從錯題本內刪除</strong>。</li>
+                <li>反白英文單字拖曳進錯題本會入單字區；反白長句或片語拖曳會自動擷取片語入片語區並偵測中文與搭配詞；非英文內容會被防呆攔截。</li>
+                <li>在任何選項上點兩下會自動判斷單字或片語並加入對應錯題本區且跳出錯題本浮動視窗；在錯題本項目上點兩下可從錯題本內刪除。</li>
                 <li>快捷鍵：<code>1–4</code> 或 <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</li>
               </ul>
             </div>
@@ -973,10 +1033,9 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="part1ImportedQuizBtn" type="button" class="small secondary">以新匯入單字出題</button>
           <button id="part1NotebookQuizBtn" type="button" class="small secondary">以錯題本出題</button>
-          <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
         </div>
       </div>
-      <p class="muted">可點擊下方考卷標籤切換不同份考卷；在選項上點兩下可加入錯題本（單字進單字區、片語進片語區），或在題目反白英文單字/片語拖曳至錯題本區。</p>
+      <p class="muted">可點擊下方考卷標籤切換不同份考卷；在選項上點兩下可加入錯題本並跳出錯題本視窗，或在題目反白英文單字/片語拖曳至錯題本區。</p>
       <div id="part1ExamTabs" class="exam-tabs-bar"></div>
       <div id="part1Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -988,7 +1047,6 @@
     <section id="part2" class="card">
       <div class="section-title-row">
         <h2>第二部分：綜合測驗／克漏字（每卷 2 篇，每篇 5 題）</h2>
-        <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
       </div>
       <p class="muted">點擊文章中任一題號格子（如 <code>(13)</code>），下方該題就會優先拉到最上方顯示；將文章或選項中的英文單字或片語反白拖曳至錯題本區即可自動收錄。</p>
       <div id="part2ExamTabs" class="exam-tabs-bar"></div>
@@ -1008,9 +1066,8 @@
     <section id="part3" class="card">
       <div class="section-title-row">
         <h2>第三部分：文意選填（每卷 1 篇，10 個空格）</h2>
-        <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
       </div>
-      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；點選「錯題本浮動視窗」會在左下角開啟，兩者預設分開不重疊，且皆可隨意拖曳。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
+      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；左下角錯題本靈動球與視窗會自動避開字庫視窗不重疊，且皆可隨意拖曳。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -1024,11 +1081,10 @@
       <div class="q-header">
         <div>
           <h2 style="margin-bottom:4px;">錯題本專區（單字區 &amp; 片語區）</h2>
-          <p class="muted" style="margin-bottom:0;">支援反白英文單字/片語拖曳至此自動分流、手動新增單字/片語，以及在項目上<strong>點兩下可從錯題本內刪除</strong>。</p>
+          <p class="muted" style="margin-bottom:0;">支援反白英文單字/片語拖曳至此自動分流、手動新增單字/片語，以及在項目上點兩下可從錯題本內刪除。</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="quizFromNotebookBtn" type="button" class="small">用錯題本出第一部分考題</button>
-          <button type="button" class="small secondary open-notebook-float-btn">錯題本浮動視窗</button>
           <button id="clearMistakesBtn" type="button" class="small secondary">清空錯題本</button>
         </div>
       </div>
@@ -1064,6 +1120,19 @@
     </section>
   </main>
 
+  <button
+    id="notebookIslandOrb"
+    type="button"
+    class="dynamic-island-orb drop-zone-target"
+    data-drop-zone="notebook"
+    title="拖曳可移動位置；點按開啟／收合錯題本浮動視窗"
+    aria-label="錯題本靈動球"
+  >
+    <span class="orb-dot"></span>
+    <span class="orb-label">錯題本</span>
+    <span id="orbBadgeCount" class="orb-count">0</span>
+  </button>
+
   <aside id="floatingNotebook" class="floating-notebook drop-zone-target" data-drop-zone="notebook" aria-label="錯題本浮動視窗">
     <div id="floatingNotebookHeader" class="floating-header">
       <span>錯題本專區（可拖曳放入英文單字/片語）</span>
@@ -1092,7 +1161,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v3";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v16";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v17";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const THEME_STORAGE_KEY = "gsat_daily_quiz_theme_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
@@ -2229,7 +2298,7 @@
     const DEFAULT_CLOZE_POOL = [
       {
         id: "cloze_0",
-        title: "克漏字 1：社區綠地與社區韌性",
+        title: "Passage A",
         passage: "Community gardens have gained popularity in dense cities. Beyond providing fresh herbs, they offer residents a quiet space to __11__ stress. However, maintaining shared plots requires clear rules so disputes do not __12__ cooperation. When neighbors __13__ tasks fairly, the garden often becomes a hub for mutual support. City planners now recognize that green pockets can __14__ heat island effects, making neighborhoods __15__ during heat waves.",
         questions: [
           { num: 11, options: ["alleviate", "expand", "postpone", "forbid"], answer: "alleviate", phrase: "", zh: "(v.) alleviate 意為「緩解、減輕」，alleviate stress 為「緩解壓力」。" },
@@ -2241,7 +2310,7 @@
       },
       {
         id: "cloze_1",
-        title: "克漏字 2：手寫筆記與學習策略",
+        title: "Passage B",
         passage: "Digital note-taking apps allow students to organize lectures quickly, yet handwriting still holds distinct cognitive advantages. Writing by hand encourages learners to summarize ideas rather than copy every word, which can lead to a more __16__ understanding of complex concepts. Moreover, paper notes are less likely to distract users with notifications. Still, many students find a hybrid approach most __17__ for exam review. The key is to set __18__ goals for each study block instead of drifting aimlessly. Over time, consistent habits produce lasting __19__ rather than short-lived cramming gains, even when schedules __20__.",
         questions: [
           { num: 16, options: ["profound", "casual", "hollow", "trivial"], answer: "profound", phrase: "", zh: "(adj.) profound 意為「深遠的、深刻的」，指對複雜概念有更深入理解。" },
@@ -2253,7 +2322,7 @@
       },
       {
         id: "cloze_2",
-        title: "克漏字 3：海洋潮汐與沿海生態",
+        title: "Passage C",
         passage: "Tidal marshes along coastlines act as natural buffers during storms. As seawater rises and falls, plants in these wetlands filter sediments and absorb excess nutrients. __11__, these marshes provide nurseries for young fish and shrimp. Local conservationists work closely with fishermen to __12__ net use in sensitive zones. When policymakers listen to both scientists and coastal residents, they can __13__ conservation and livelihoods. Over time, protecting tidal marshes proves __14__ to nearby towns facing rising sea levels, as it helps __15__ flood damage.",
         questions: [
           { num: 11, options: ["what is more", "in other words", "it turns out", "all in all"], answer: "what is more", phrase: "what is more", zh: "(phr.) what is more 意為「此外、更重要的是」，補充潮汐沼澤對魚蝦育苗的功能。" },
@@ -2265,7 +2334,7 @@
       },
       {
         id: "cloze_3",
-        title: "克漏字 4：公眾科學與鳥類觀測",
+        title: "Passage D",
         passage: "Citizen science projects invite everyday volunteers to record wildlife sightings on mobile apps. A single bird count may seem small; __16__, thousands of observations across regions reveal migration shifts earlier than isolated studies. Volunteers learn to __17__ closely related species by checking plumage and calls. Researchers also __18__ unusual records before adding them to open databases. __19__, public participation strengthens environmental awareness while giving scientists valuable long-term data that would otherwise __20__.",
         questions: [
           { num: 16, options: ["it turns out", "all in all", "in other words", "meant to be"], answer: "it turns out", phrase: "it turns out", zh: "(phr.) it turns out 意為「結果發現／原來」，帶出大量觀測能提早揭露遷徙變化。" },
@@ -2277,21 +2346,31 @@
       },
       ...Array.from({ length: 14 }, (_, i) => {
         const idx = i + 4;
-        const topics = [
-          "圖書館數位典藏", "城市單車道規劃", "校園能源管理", "在地農業市集",
-          "跨文化溝通禮儀", "防災演練與應變", "科普寫作與傳播", "青少年志工服務",
-          "博物館無障礙設計", "老屋活化與保存", "睡眠品質與專注力", "團隊分工與協作",
-          "氣候調適與建築", "終身學習與閱讀"
-        ];
-        const topicName = topics[i % topics.length];
         const isFirst = idx % 2 === 0;
         const baseNum = isFirst ? 11 : 16;
+        const englishContexts = [
+          "digital archive curation",
+          "urban bike lane planning",
+          "campus energy management",
+          "local farmers markets",
+          "cross-cultural etiquette",
+          "emergency drill coordination",
+          "science communication",
+          "youth volunteer programs",
+          "accessible museum design",
+          "historic building preservation",
+          "sleep quality and focus",
+          "team task coordination",
+          "climate-adaptive architecture",
+          "lifelong reading habits"
+        ];
+        const ctx = englishContexts[i % englishContexts.length];
         return {
           id: `cloze_${idx}`,
-          title: `克漏字 ${idx + 1}：${topicName}`,
+          title: `Passage ${String.fromCharCode(69 + i)}`,
           passage: isFirst
-            ? `In modern planning around ${topicName}, clear communication helps participants __11__ realistic expectations. Organizers often __12__ time and materials to practical tasks that solve daily bottlenecks. When differences arise, teams try to __13__ conflicting needs through open dialogue. __14__, steady progress depends on habits that __15__ over time rather than one-day events.`
-            : `Discussions on ${topicName} show why careful preparation matters before launching a program. Coordinators review feedback to __16__ core priorities from minor distractions. __17__, participants learn how small adjustments can __18__ unnecessary friction. When rules stay __19__, members feel more confident and __20__ to contribute ideas.`,
+            ? `In modern planning around ${ctx}, clear communication helps participants __11__ realistic expectations. Organizers often __12__ time and materials to practical tasks that solve daily bottlenecks. When differences arise, teams try to __13__ conflicting needs through open dialogue. __14__, steady progress depends on habits that __15__ over time rather than one-day events.`
+            : `Discussions on ${ctx} show why careful preparation matters before launching a program. Coordinators review feedback to __16__ core priorities from minor distractions. __17__, participants learn how small adjustments can __18__ unnecessary friction. When rules stay __19__, members feel more confident and __20__ to contribute ideas.`,
           questions: [
             {
               num: baseNum,
@@ -2356,7 +2435,7 @@
     const DEFAULT_PART3_POOL = [
       {
         id: "p3_0",
-        title: "文意選填 1：社區圖書館轉型",
+        title: "Reading Set 1",
         words: [
           "sustain", "reluctant", "consensus", "vulnerable", "implement",
           "spontaneous", "scrutinize", "inevitable", "alleviate", "feasible"
@@ -2398,13 +2477,24 @@
       },
       ...Array.from({ length: 15 }, (_, idx) => {
         const pIdx = idx + 1;
-        const themes = [
-          "校園節能與綠建築", "夜間公車與通勤安全", "在地食材與食農教育", "數位素養與事實查核",
-          "社區防災地圖繪製", "舊書交換與循環閱讀", "博物館導覽與互動設計", "青年職涯探索工作坊",
-          "河岸生態復育計畫", "高齡友善公共空間", "科學社團與實作實驗", "音樂與藝術共融活動",
-          "城市自行車路網優化", "地方文史保存與口述歷史", "跨校合作與專題研究"
+        const englishTopics = [
+          "campus energy conservation",
+          "night bus commuting",
+          "local food education",
+          "digital fact-checking",
+          "neighborhood safety mapping",
+          "book swap initiatives",
+          "interactive museum tours",
+          "career exploration workshops",
+          "riverbank habitat restoration",
+          "age-friendly public spaces",
+          "hands-on science clubs",
+          "community arts events",
+          "urban cycling networks",
+          "local oral history projects",
+          "inter-school research teams"
         ];
-        const themeName = themes[idx % themes.length];
+        const topicPhrase = englishTopics[idx % englishTopics.length];
         const words = [
           "distinguish", "allocate", "profound", "eligible", "diminish",
           "explicit", "undermine", "resilient", "consequence", "fluctuate"
@@ -2415,13 +2505,13 @@
         ];
         return {
           id: `p3_${pIdx}`,
-          title: `文意選填 ${pIdx + 1}：${themeName}`,
+          title: `Reading Set ${pIdx + 1}`,
           words,
           passageParts: [
-            `Initiatives focused on ${themeName} work best when organizers set `,
+            `Initiatives focused on ${topicPhrase} work best when organizers set `,
             " goals so participants know what to expect. Project leads then ",
             " funds and tools where they are needed most. Unclear guidelines can ",
-            ` teamwork in ${themeName}, whereas careful analysis helps members `,
+            ` teamwork in ${topicPhrase}, whereas careful analysis helps members `,
             " reliable evidence from guesswork. Well-run programs often leave a ",
             " mark on daily habits. Even when demand tends to ",
             ", steady routines help ",
@@ -3074,7 +3164,7 @@
             key: "set0",
             poolId: firstSet.id,
             priorityNum: null,
-            title: `第一篇（第 11–15 題）— ${firstSet.title}`,
+            title: `Passage 1 (Q11–Q15) — ${firstSet.title}`,
             passage: firstSet.passage,
             questions: mapped0
           },
@@ -3082,7 +3172,7 @@
             key: "set1",
             poolId: secondSet.id,
             priorityNum: null,
-            title: `第二篇（第 16–20 題）— ${secondSet.title}`,
+            title: `Passage 2 (Q16–Q20) — ${secondSet.title}`,
             passage: secondSet.passage,
             questions: mapped1
           }
@@ -3352,6 +3442,18 @@
       }
     }
 
+    function openFloatingNotebook() {
+      const nbBox = document.getElementById("floatingNotebook");
+      const nbBody = document.getElementById("floatingNotebookBody");
+      const nbCollapseBtn = document.getElementById("toggleNotebookCollapseBtn");
+      if (!nbBox) return;
+      nbBox.classList.add("open");
+      if (nbBody) nbBody.classList.remove("collapsed");
+      if (nbCollapseBtn) nbCollapseBtn.textContent = "閉合";
+      renderMistakeNotebook();
+      updateAvoidFloatingBankLayout();
+    }
+
     function removeMistakeVocab(word) {
       const key = String(word || "").trim().toLowerCase();
       if (!key || !state.mistakeVocab[key]) return;
@@ -3384,15 +3486,17 @@
         recordMistakeItem("", detectPhraseFromSelection(targetPhrase) || targetPhrase);
         persistProgress();
         renderMistakeNotebook();
+        openFloatingNotebook();
         document.getElementById("vocabStatus").textContent =
-          `已雙擊判斷為片語，將「${targetPhrase}」加入錯題本片語區並補充中文與搭配詞。`;
+          `已雙擊判斷為片語，將「${targetPhrase}」加入錯題本片語區並開啟錯題本浮動視窗。`;
       } else {
         const cleanWord = text.toLowerCase().replace(/[^a-z'-]/g, "");
         recordMistakeItem(cleanWord, "");
         persistProgress();
         renderMistakeNotebook();
+        openFloatingNotebook();
         document.getElementById("vocabStatus").textContent =
-          `已雙擊判斷為單字，將「${cleanWord}」加入錯題本單字區並補充詞性並列中文與搭配詞。`;
+          `已雙擊判斷為單字，將「${cleanWord}」加入錯題本單字區並開啟錯題本浮動視窗。`;
       }
     }
 
@@ -3400,9 +3504,14 @@
       const vocabEl = document.getElementById("vocabMistakesList");
       const phraseEl = document.getElementById("phraseMistakesList");
       const floatBody = document.getElementById("floatingNotebookBody");
+      const orbCountEl = document.getElementById("orbBadgeCount");
 
       const vocabEntries = Object.values(state.mistakeVocab || {});
       const phraseEntries = Object.values(state.mistakePhrases || {});
+
+      if (orbCountEl) {
+        orbCountEl.textContent = String(vocabEntries.length + phraseEntries.length);
+      }
 
       if (vocabEl) {
         if (vocabEntries.length === 0) {
@@ -3704,7 +3813,7 @@
             (opt, oIdx) => `
             <label
               class="option-label"
-              title="點兩下可將「${opt}」加入錯題本"
+              title="點兩下可將「${opt}」加入錯題本並開啟浮動視窗"
               ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
             >
               <input
@@ -3931,7 +4040,7 @@
                 (opt, idx) => `
                 <label
                   class="option-label"
-                  title="點兩下可將「${opt}」加入錯題本"
+                  title="點兩下可將「${opt}」加入錯題本並開啟浮動視窗"
                   ondblclick="addOptionByDoubleClick('${opt.replace(/'/g, "\\'")}', '${(q.phrase || "").replace(/'/g, "\\'")}', '${(q.answer || "").replace(/'/g, "\\'")}')"
                 >
                   <input
@@ -4107,7 +4216,7 @@
       if (!currentP3 || !container) return;
       document.getElementById("part3Score").textContent = sheet.scoreText || "";
 
-      let html = `<div class="muted" style="margin-bottom:6px;">目前：考卷 #${sheet.sheetNumber} — ${currentP3.title}</div><div class="passage-box">`;
+      let html = `<div class="muted" style="margin-bottom:6px;">Sheet #${sheet.sheetNumber} — ${currentP3.title}</div><div class="passage-box">`;
 
       for (let i = 0; i < 10; i++) {
         const slotNum = 21 + i;
@@ -5012,6 +5121,102 @@
       });
     }
 
+    function rectsOverlap(r1, r2, pad = 8) {
+      return !(
+        r1.right + pad < r2.left ||
+        r1.left - pad > r2.right ||
+        r1.bottom + pad < r2.top ||
+        r1.top - pad > r2.bottom
+      );
+    }
+
+    function updateAvoidFloatingBankLayout() {
+      const bankEl = document.getElementById("floatingBank");
+      const orbEl = document.getElementById("notebookIslandOrb");
+      const nbBox = document.getElementById("floatingNotebook");
+      if (!bankEl || !orbEl || !nbBox) return;
+
+      const bankActive = bankEl.classList.contains("visible-in-part3");
+      orbEl.classList.remove("avoid-bank");
+      nbBox.classList.remove("avoid-bank");
+
+      if (!bankActive) return;
+
+      const bankRect = bankEl.getBoundingClientRect();
+      const orbRect = orbEl.getBoundingClientRect();
+      if (rectsOverlap(orbRect, bankRect, 10)) {
+        orbEl.classList.add("avoid-bank");
+      }
+
+      if (nbBox.classList.contains("open")) {
+        const nbRect = nbBox.getBoundingClientRect();
+        if (rectsOverlap(nbRect, bankRect, 10)) {
+          nbBox.classList.add("avoid-bank");
+        }
+      }
+    }
+
+    function initDynamicIslandOrb(orbEl, nbBox) {
+      let pointerDown = false;
+      let dragged = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      const onPointerDown = (e) => {
+        pointerDown = true;
+        dragged = false;
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        const rect = orbEl.getBoundingClientRect();
+        startX = pt.clientX;
+        startY = pt.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      };
+
+      const onPointerMove = (e) => {
+        if (!pointerDown) return;
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          dragged = true;
+        }
+        if (dragged) {
+          orbEl.classList.remove("avoid-bank");
+          const maxLeft = Math.max(8, window.innerWidth - orbEl.offsetWidth - 8);
+          const maxTop = Math.max(64, window.innerHeight - orbEl.offsetHeight - 8);
+          const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + dx));
+          const nextTop = Math.min(maxTop, Math.max(64, origTop + dy));
+          orbEl.style.left = `${nextLeft}px`;
+          orbEl.style.top = `${nextTop}px`;
+          orbEl.style.right = "auto";
+          orbEl.style.bottom = "auto";
+        }
+      };
+
+      const onPointerUp = () => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        if (!dragged) {
+          if (nbBox.classList.contains("open")) {
+            nbBox.classList.remove("open");
+          } else {
+            openFloatingNotebook();
+          }
+        }
+      };
+
+      orbEl.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+
+      orbEl.addEventListener("touchstart", onPointerDown, { passive: true });
+      window.addEventListener("touchmove", onPointerMove, { passive: true });
+      window.addEventListener("touchend", onPointerUp);
+    }
+
     function initFloatingWindows() {
       const bankBox = document.getElementById("floatingBank");
       const bankHeader = document.getElementById("floatingHeader");
@@ -5021,8 +5226,10 @@
         const body = document.getElementById("floatingBody");
         const isCollapsed = body.classList.toggle("collapsed");
         e.target.textContent = isCollapsed ? "展開" : "閉合";
+        setTimeout(updateAvoidFloatingBankLayout, 60);
       });
 
+      const orbEl = document.getElementById("notebookIslandOrb");
       const nbBox = document.getElementById("floatingNotebook");
       const nbHeader = document.getElementById("floatingNotebookHeader");
       const nbBody = document.getElementById("floatingNotebookBody");
@@ -5030,15 +5237,7 @@
       const nbCloseBtn = document.getElementById("closeNotebookFloatBtn");
 
       makeFloatingDraggable(nbBox, nbHeader);
-
-      document.querySelectorAll(".open-notebook-float-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          nbBox.classList.add("open");
-          nbBody.classList.remove("collapsed");
-          nbCollapseBtn.textContent = "閉合";
-          renderMistakeNotebook();
-        });
-      });
+      initDynamicIslandOrb(orbEl, nbBox);
 
       nbCollapseBtn.addEventListener("click", () => {
         const isCollapsed = nbBody.classList.toggle("collapsed");
@@ -5060,6 +5259,7 @@
       const isInPart3 = rect.top < viewHeight * 0.78 && rect.bottom > viewHeight * 0.18;
 
       bankEl.classList.toggle("visible-in-part3", isInPart3);
+      updateAvoidFloatingBankLayout();
     }
 
     function initNavigationHighlight() {
@@ -5145,8 +5345,7 @@
         document.getElementById("vocabStatus").textContent =
           `已到達 04:00 (GMT+8)，每日額度已重置並刷新考卷：${liveRefresh.notes.join("；")}。`;
       } else if (prevCycleId !== state.quota.cycleId) {
-        document.getElementById("vocabStatus").textContent =
-          "已到達 04:00 (GMT+8)，第二、三部分每日更新次數已自動重置為各 2 次。";
+        document.getElementById("vocabStatus").textContent = "已到達每日 04:00 (GMT+8)，額度已自動重置。";
       }
     }, 30000);
   </script>
