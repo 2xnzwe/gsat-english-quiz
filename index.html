@@ -842,10 +842,6 @@
       font-size: 0.88rem;
     }
 
-    .floating-notebook-body.collapsed {
-      display: none;
-    }
-
     .notice {
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid #f59e0b;
@@ -895,7 +891,7 @@
           <ul class="guide-list">
             <li><strong>1. 設定新單字與計時：</strong>可輸入今天想練的新單字（拼錯會自動提示修正）並調整計時器（預設 30 分鐘）。</li>
             <li><strong>2. 作答與批改：</strong>第一部分可逐題或全卷批改（詳解含句譯與難字補充）；第二部分點文章題號（如 <code>(13)</code>）可將該題拉到最上方優先作答；第三部分先點空格再點字庫（或按 <code>A–J</code>）填入。</li>
-            <li><strong>3. 錯題本與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄，在項目上點兩下可從錯題本內刪除；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
+            <li><strong>3. 錯題本靈動球與刷新：</strong>答錯、雙擊選項或反白英文單字/片語拖曳到錯題本區會自動分流收錄；畫面上的「錯題本」靈動球可拖曳移動，點按可開啟／關閉錯題本浮動視窗，在項目上點兩下可從錯題本內刪除；每天 <strong>04:00 (GMT+8)</strong> 刷新時，已批改考卷會保留，未批改考卷會回流題庫。</li>
           </ul>
           <p class="muted" style="margin:8px 0 0;">快捷鍵：<code>1–4</code> / <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</p>
         </div>
@@ -932,8 +928,9 @@
             </div>
 
             <div class="guide-detail-card">
-              <strong class="card-heading">四、錯題本專區與快捷鍵</strong>
+              <strong class="card-heading">四、錯題本靈動球、專區與快捷鍵</strong>
               <ul>
+                <li>畫面上的「錯題本」靈動球會隨畫面顯示，可拖曳至任意位置；<strong>點按靈動球即可開啟錯題本浮動視窗，再按一次靈動球即可關閉</strong>，且在第三部分會自動避開右下角字庫視窗不重疊。</li>
                 <li>反白英文單字拖曳進錯題本會入單字區；反白長句或片語拖曳會自動擷取片語入片語區並偵測中文與搭配詞；非英文內容會被防呆攔截。</li>
                 <li>在任何選項上點兩下會自動判斷單字或片語並加入對應錯題本區且跳出錯題本浮動視窗；在錯題本項目上點兩下可從錯題本內刪除。</li>
                 <li>快捷鍵：<code>1–4</code> 或 <code>A–D</code> 選選項、<code>A–J</code> 填文意選填、<code>R</code> 清空目前所在區塊當份作答。</li>
@@ -1067,7 +1064,7 @@
       <div class="section-title-row">
         <h2>第三部分：文意選填（每卷 1 篇，10 個空格）</h2>
       </div>
-      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；左下角錯題本靈動球與視窗會自動避開字庫視窗不重疊，且皆可隨意拖曳。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
+      <p class="muted">滑動到此區塊時右下角會顯示浮動字彙視窗；錯題本靈動球與視窗會自動避開字庫視窗不重疊，且皆可隨意拖曳。先點擊空格（如 <code>(21)</code>），再點字庫單字（或按 <code>A–J</code>）填入。</p>
       <div id="part3ExamTabs" class="exam-tabs-bar"></div>
       <div id="part3Container"></div>
       <div class="controls-row" style="margin-top:18px;">
@@ -1125,7 +1122,7 @@
     type="button"
     class="dynamic-island-orb drop-zone-target"
     data-drop-zone="notebook"
-    title="拖曳可移動位置；點按開啟／收合錯題本浮動視窗"
+    title="拖曳可移動位置；點按開啟或關閉錯題本浮動視窗"
     aria-label="錯題本靈動球"
   >
     <span class="orb-dot"></span>
@@ -1135,11 +1132,7 @@
 
   <aside id="floatingNotebook" class="floating-notebook drop-zone-target" data-drop-zone="notebook" aria-label="錯題本浮動視窗">
     <div id="floatingNotebookHeader" class="floating-header">
-      <span>錯題本專區（可拖曳放入英文單字/片語）</span>
-      <div class="floating-header-actions">
-        <button id="toggleNotebookCollapseBtn" type="button">閉合</button>
-        <button id="closeNotebookFloatBtn" type="button">關閉</button>
-      </div>
+      <span>錯題本專區（再按一次靈動球可關閉）</span>
     </div>
     <div id="floatingNotebookBody" class="floating-notebook-body"></div>
   </aside>
@@ -1161,7 +1154,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "gsat_daily_quiz_quota_v3";
     const VIP_STORAGE_KEY = "gsat_daily_quiz_vip_v1";
-    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v17";
+    const PROGRESS_STORAGE_KEY = "gsat_daily_quiz_progress_v18";
     const CUSTOM_BANK_STORAGE_KEY = "gsat_daily_quiz_custom_bank_v1";
     const THEME_STORAGE_KEY = "gsat_daily_quiz_theme_v1";
     const ADMIN_PASSCODE = "GSAT-VIP-2026";
@@ -2277,7 +2270,7 @@
           items.push({
             ...pq,
             id: `v_item_${idx + 1}`,
-            prompt: idx < 4 ? pq.prompt : `${pq.prompt} (練習 ${idx + 1})`,
+            prompt: pq.prompt,
             isPhraseQuestion: true
           });
         } else {
@@ -2285,7 +2278,7 @@
           items.push({
             ...sw,
             id: `v_item_${idx + 1}`,
-            prompt: idx < 16 ? sw.prompt : `${sw.prompt} (第 ${idx + 1} 題)`,
+            prompt: sw.prompt,
             isPhraseQuestion: false
           });
         }
@@ -3444,12 +3437,8 @@
 
     function openFloatingNotebook() {
       const nbBox = document.getElementById("floatingNotebook");
-      const nbBody = document.getElementById("floatingNotebookBody");
-      const nbCollapseBtn = document.getElementById("toggleNotebookCollapseBtn");
       if (!nbBox) return;
       nbBox.classList.add("open");
-      if (nbBody) nbBody.classList.remove("collapsed");
-      if (nbCollapseBtn) nbCollapseBtn.textContent = "閉合";
       renderMistakeNotebook();
       updateAvoidFloatingBankLayout();
     }
@@ -5232,21 +5221,9 @@
       const orbEl = document.getElementById("notebookIslandOrb");
       const nbBox = document.getElementById("floatingNotebook");
       const nbHeader = document.getElementById("floatingNotebookHeader");
-      const nbBody = document.getElementById("floatingNotebookBody");
-      const nbCollapseBtn = document.getElementById("toggleNotebookCollapseBtn");
-      const nbCloseBtn = document.getElementById("closeNotebookFloatBtn");
 
       makeFloatingDraggable(nbBox, nbHeader);
       initDynamicIslandOrb(orbEl, nbBox);
-
-      nbCollapseBtn.addEventListener("click", () => {
-        const isCollapsed = nbBody.classList.toggle("collapsed");
-        nbCollapseBtn.textContent = isCollapsed ? "展開" : "閉合";
-      });
-
-      nbCloseBtn.addEventListener("click", () => {
-        nbBox.classList.remove("open");
-      });
     }
 
     function updatePart3BankVisibility() {
